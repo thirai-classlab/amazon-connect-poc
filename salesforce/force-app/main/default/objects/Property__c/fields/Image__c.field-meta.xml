@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Image__c</fullName>
+    <label>写真</label>
+    <type>Text</type>
+    <formula>IF(ISBLANK(ImageUrl__c), &quot;&quot;, IMAGE(ImageUrl__c, Name, 66, 88))</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+</CustomField>
