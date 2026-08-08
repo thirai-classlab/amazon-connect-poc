@@ -12,7 +12,7 @@ Amazon Connect + Salesforce による賃貸管理会社の CRM + AI 問い合わ
 | パス | 内容 | 状態 |
 |---|---|---|
 | `docs/draft/overview-design.md` | CRM + ボット概要設計(ユースケース・データモデル・SMS 送付) | 承認済み rev.3 |
-| `docs/draft/bot-architecture-2026.md` | **AWS ボットアーキテクチャ**: AI agents(MCP)+ agentic voice(東京)、ルーティング決定 6 Step、AI 委任マトリクス、全機能採用マップ、CRM 追加 7 項目、Phase 0-3 計画 | **承認済み rev.3(2026-08-08)** |
+| `docs/draft/bot-architecture-2026.md` | **AWS ボットアーキテクチャ**: AI agents(MCP = AgentCore Gateway 経由)+ agentic voice(東京)、ルーティング決定 6 Step、AI 委任マトリクス、全機能採用マップ、CRM 追加 7 項目、Phase 0-3 計画 | **承認済み rev.4(2026-08-09)** |
 | `docs/architecture/business-coverage-tree.md` | 業務棚卸しツリー(経営→アルバイト × 川上→川下、54 業務のカバレッジ) | 確定 |
 | `docs/architecture/itandi-bb-mapping.md` | ITANDI BB API との項目・enum マッピング(将来の同期仕様) | 確定 |
 
@@ -43,18 +43,18 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **Terraform apply 済み(26 リソース・ドリフトなし)**: アカウント 350655711289 / プロファイル `person-aws` / ap-northeast-1
 - **Connect インスタンス ACTIVE**: `813195c2-d918-4568-804a-be9ee1413b17`(alias: amazon-connect-poc-350655711289)+ 営業時間 + キュー 5 本
 - **米国番号取得済み**: `+1 402-810-7536`(PhoneNumberId: 52f1f8c9-2745-4a21-b947-a245818f8d98、$0.06/日。フロー未紐付け。050 移行時に release)
-- Lambda: mcp-server(ヘルスチェック疎通 OK)/ **faq-sync 完全疎通(2026-08-09)**: secret 実値投入済み → invoke で `{"fetched":3,"synced":3}` → S3 に FAQ 3 件(frontmatter 付き Markdown)同期確認済み。S3 KB: `amazon-connect-poc-kb-350655711289`
-- **JWT 認証稼働中**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`(管理者事前承認・PropertyBot_Integration 許可)。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要
-- **Phase 0 残り**: Connect コンソール手動設定のみ(runbook §6: AI agents 有効化 / チャット Widget / Customer authentication(Cognito))→ 完了後 Phase 1(チャットボット)へ。**Phase 1 着手前に MCP=AgentCore Gateway 経由の設計反映 + 再承認が必要**
-- terraform_user のインラインポリシー: `amazonconnect`(番号操作)+ `connect-poc-terraform-extra`(apply 用に追加: connect:*/DS/events/secretsmanager 限定。**PoC 撤収時に削除**)
-- **Runbook 作成済み**: `docs/runbook/aws-phase0-setup.md`(KYC 申請 → IAM → terraform apply → JWT 実値投入 → コンソール手動設定 → 検証 9 項目 → destroy)
-- **設計へのフィードバック(要確認・runbook §0)**: ①番号リードタイムは公式 2〜6 週(設計想定より長い)②サードパーティ MCP ツールは **Bedrock AgentCore Gateway 経由**で Connect に登録(Discovery URL + allowed audiences、30 秒タイムアウト)— Lambda MCP 設計は可能だが接続点が Gateway になるため **Phase 1 着手前に bot-architecture-2026.md への反映と再承認が必要**。③Bedrock モデルアクセス許可は不要(Connect マネージド)
+- Lambda: **mcp-server = MCP ツール 4 種実装済み**(identify / unit-availability / create-case / send-doc、sms-otp は Phase 2 スタブ。TDD 50 テスト + 敵対的レビュー 8 findings 修正済み、実 org E2E 検証済み)/ faq-sync 稼働中(⚠ 出力 .md → **.txt への修正が必要** — KB のインポート対象は .pdf/.txt/.docx/.html のみ。S3 上は .txt 置換済み)
+- **AgentCore Gateway 稼働(2026-08-09)**: `amazon-connect-poc-mcp-bmuhek7jll` READY(2 段階 apply 完了・ツール 5 種登録済み)。MCP エンドポイント: `https://amazon-connect-poc-mcp-bmuhek7jll.gateway.bedrock-agentcore.ap-northeast-1.amazonaws.com/mcp`。terraform.tfvars(gitignore)に Gateway ID
+- **Q in Connect 稼働(2026-08-09・すべて CLI 構築)**: ドメイン `amazon-connect-poc-assistant`(39192a4e-…)/ AI エージェント `poc-self-service`(ORCHESTRATION・ja_JP・v1 公開・デフォルト設定済み)/ KB `faq-s3-kb`(EXTERNAL・S3 連携・FAQ 3 件 ACTIVE・search-content 確認済み・専用 CMK 約 $1/月)。S3 同期は EventBridge イベント駆動(新規/更新は自動、既存はインプレースコピーで発火)
+- **JWT 認証稼働中**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要
+- **Phase 1 残り**: ① faq-sync の .txt 化 ② MCP 統合登録(app-integrations create-application MCP_SERVER + connect create-integration-association APPLICATION — API 可能と確認済み)③ poc-self-service への MCP ツール 5 種追加(update-ai-agent → 新版 → デフォルト差替)④ チャット Widget 作成(コンソールのみ・ユーザー作業)⑤ フローに Q in Connect ブロック配置 ⑥ 会話テスト API で回帰テスト
+- **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
+- **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
 
 ### Phase 1 以降(設計書 §7 のとおり)
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
 
 ### 提案済み・未着手(ユーザー承認待ち)
-- **【Phase 1 前提】MCP 接続の AgentCore Gateway 経由化**(`docs/draft/mcp-agentcore-gateway-update.md`、[MDV](https://mdv.sandboxes.jp/docs/amazon-connect-poc-mcp-agentcore-gateway-update))— Lambda 書き直し不要(Lambda target)・東京提供あり・コスト +$0.01/月・Terraform 管理可(aws >= 6.18)。承認後 bot-architecture-2026.md rev.4 に反映して Phase 1 着手
 - 管理業務報告書拡張(業法 20 条: OwnerStatement に維持保全実績 + Case 実績を自動転記)— 業務ツリーの優先度「高」
 - 法定点検の要否自動判定(物件属性 → 14 種周期 → タスク自動生成 Flow)— 同「高」
 

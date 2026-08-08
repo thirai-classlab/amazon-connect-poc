@@ -1,7 +1,8 @@
 # AWS ボットアーキテクチャ概要設計(2026-08 版)
 
-- ステータス: **承認済み**(approved_at: 2026-08-08)rev.3
+- ステータス: **rev.4(2026-08-09)承認済み**
 - 起案日: 2026-08-08(rev.3: 全機能棚卸し 2 調査を反映 — Voice ID EOL・MCP 標準化・新料金体系・標準コールバック等)
+- 改訂履歴: rev.4(2026-08-09)MCP 接続を Bedrock AgentCore Gateway 経由に変更(承認済み起案 [`mcp-agentcore-gateway-update.md`](./mcp-agentcore-gateway-update.md) の差分を反映。機能・業務ロジック・AI 委任マトリクスは不変)
 - ユーザー決定事項: Salesforce Contact Center with Amazon Connect は不使用
 - 設計原理(第一原理): **顧客は最短で解決したい(待たない・たらい回されない・二度言わない)/ 管理会社は人の時間を判断と交渉だけに使いたい / 生命・財産リスクは全てに優先**
 
@@ -10,7 +11,7 @@
 | # | 事実 | 設計への反映 |
 |---|---|---|
 | 1 | **日本語 agentic voice(Nova Sonic S2S)が東京で利用可能**(2026-07 言語拡大 + 公式リージョン表で東京確認) | 電話も AI agents で構成(Lex IVR は補助) |
-| 2 | **AI agents のツールは MCP が正式方式** + Bedrock Knowledge Bases 複数接続 | Salesforce 連携は MCP ツールで実装 |
+| 2 | **AI agents のツールは MCP が正式方式** + Bedrock Knowledge Bases 複数接続(接続は [AI agent MCP tools](https://docs.aws.amazon.com/connect/latest/adminguide/ai-agent-mcp-tools.html) / [MCP サーバ統合](https://docs.aws.amazon.com/connect/latest/adminguide/3p-apps-mcp-server.html) のとおり AgentCore Gateway 経由) | Salesforce 連携は MCP ツールで実装 |
 | 3 | **Voice ID(声紋認証)は 2026-05-20 で EOL** | 本人確認は SMS OTP(電話)+ Customer authentication(チャット・Cognito・追加費用なし)の二段構え |
 | 4 | **Queued callback が標準機能**(待ち順維持・リトライ・チャット/Email 起点の音声折り返し) | 折り返しは自作せず標準機能を採用 |
 | 5 | **Persistent chat(7 日継続)+ 添付(〜100MB)+ 既読 + Push** | マイソクはチャット添付で送付(SMS はリンク送付で補完) |
@@ -43,7 +44,8 @@ flowchart LR
         SUM["日本語ポストコンタクト要約"]
         TRC["AI agent traces + 自動評価"]
     end
-    subgraph TOOLS["MCP ツール層"]
+    GW["Bedrock AgentCore Gateway(東京)<br/>MCP エンドポイント<br/>inbound auth: Connect OIDC JWT<br/>(Discovery URL + aud=Gateway ID)"]
+    subgraph TOOLS["MCP ツール層(Lambda target)"]
         M1["identify(本人/業者特定)"]
         M2["unit-availability(物確)"]
         M3["create-case(復唱確認→起票)"]
@@ -61,16 +63,17 @@ flowchart LR
     TN --> N1 & WG
     BR --> N2 & N1
     N1 & N2 & WG --> FLOW --> AIA
-    AIA --> TOOLS --> REST
+    AIA -- "MCP(JWT・30 秒タイムアウト)" --> GW
+    GW -- "IAM(Gateway 実行ロール<br/>lambda:InvokeFunction)" --> TOOLS --> REST
     AIA --> K1
     AIA -->|エスカレーション| Q --> POP
     FLOW --> CB
     SUM --> ACT
 ```
 
-- 音声・チャットとも**同一の AI agent・同一の MCP ツール**。チャネル差はフローと音声設定のみ
+- 音声・チャットとも**同一の AI agent・同一の MCP ツール**。チャネル差はフローと音声設定のみ。**MCP 接続は AgentCore Gateway 経由。ツール実体は Lambda target**
 - Connect Cases / Customer Profiles(データ基盤としては)不使用 — 真実源は Salesforce。※Customer authentication のプロファイル自動作成は認証用途に限定
-- チャットの本人確認 = **Customer authentication(Cognito)**、電話の本人確認強化(鍵・入退室系)= **SMS OTP**(Voice ID は EOL のため)
+- チャットの本人確認 = **Customer authentication(Cognito)**、電話の本人確認強化(鍵・入退室系)= **SMS OTP**(Voice ID は EOL のため)。**Gateway inbound auth は Connect 自身の OIDC を使用し Cognito とは独立**
 
 ## 3. 重要ロジック: ルーティング決定(確定事項)
 
@@ -127,15 +130,15 @@ Step 6│待ち 3 分超 → Queued callback 提案(待ち順維持・標準機�
 
 ## 6. コスト(月 300 件: 音声 200 × 5 分 + チャット 100 × 20msg、Customer プラン)
 
-- 050 構成: **約 $64/月(約 9,600 円)** — AI agents・会話分析・日本語要約すべて込み
+- 050 構成: **約 $64/月(約 9,600 円)** — AI agents・会話分析・日本語要約すべて込み(AgentCore Gateway 約 $0.01/月を含む)
 - (参考)0120 構成: 約 $153/月。PoC は 050 × 2 本(代表 + 物確専用: 番号費 $6/月)
 
 ## 7. フェーズ計画
 
 | フェーズ | 内容 | 完了条件 |
 |---|---|---|
-| Phase 0 | §5 CRM 項目 + Apex REST /bot/*(TDD)+ MCP サーバ(Lambda)+ Terraform + 050 × 2 KYC 申請 + Cognito(チャット認証) | Apex green・MCP ツール疎通 |
-| Phase 1 | チャット: AI agents + MCP ツール + Customer authentication + 添付送付 + エスカレーション。**テスト・シミュレーション API で回帰テスト整備**、traces + 自動評価で解決率計測 | 物確/修繕/FAQ/家賃/解約がチャット完結 |
+| Phase 0 | §5 CRM 項目 + Apex REST /bot/*(TDD)+ MCP ツール実装(**AgentCore Gateway + Lambda target**)+ Terraform + 050 × 2 KYC 申請 + Cognito(チャット認証) | Apex green・**Gateway 経由での MCP ツール疎通**(Gateway の MCP エンドポイントに対する tools/list・tools/call 確認) |
+| Phase 1 | チャット: AI agents + **Gateway 登録済み MCP ツール**(Connect 統合登録 → AI agent へのツール追加 → security profile 割当)+ Customer authentication + 添付送付 + エスカレーション。**テスト・シミュレーション API で回帰テスト整備**、traces + 自動評価で解決率計測 | 物確/修繕/FAQ/家賃/解約がチャット完結 |
 | Phase 2 | 電話: agentic voice(日本語品質を音声テスト API で実測)+ 物確専用ダイヤル + SMS OTP + Queued callback + 時間外ルーティング + 要約の SF 転記 + CTI ポップ | 3-1 全 Step 動作 |
 | Phase 3 | Outbound Campaigns(更新・督促)/ Email チャネル / step-by-step guides / Contact Lens テーマ検出 | — |
 
@@ -145,5 +148,7 @@ Step 6│待ち 3 分超 → Queued callback 提案(待ち順維持・標準機�
 |---|---|
 | agentic voice 日本語品質 | Phase 2 冒頭に音声テスト API で実測。不足時は Lex(LLM インテント判定 + Wait & Continue 日本語)+ Bedrock へフォールバック(MCP ツール共通) |
 | AI 誤アクション | 復唱確認必須 + 金銭・契約・暗証番号はツール非搭載 + guardrails + traces 週次レビュー |
-| MCP サーバの運用 | Lambda ベースで Terraform 管理。Return to Control で人への安全弁を常設 |
+| MCP ツールの運用 | **AgentCore Gateway + Lambda target 構成。Gateway・target とも Terraform(`aws_bedrockagentcore_gateway(_target)`)で管理**。Return to Control で人への安全弁を常設 |
+| MCP ツール 30 秒タイムアウト(Connect 側制約) | ツールは 1 呼び出し 1 責務に分割済み(5 種)。Lambda timeout を 25 秒に設定しタイムアウト前に自前のエラー応答を返す。SF 側は既存 REST の応答性能で十分 |
+| 1 Gateway = 1 Connect インスタンス・1 MCP 統合の制約 | PoC は単一インスタンスのため影響なし。本番で複数インスタンス化する場合はインスタンス毎に Gateway を用意 |
 | 番号取得リードタイム | 050 × 2 本を Phase 0 初日に申請 |

@@ -1,7 +1,7 @@
 # AWS Phase 0 セットアップ Runbook(Amazon Connect ボット PoC)
 
 - 対象: 管理者(AWS アカウント所有者)。この 1 枚を上から順に実行すれば Phase 0 の AWS 基盤が立ち上がる
-- 設計の正: [`docs/draft/bot-architecture-2026.md`](../draft/bot-architecture-2026.md)(承認済み rev.3)/ 現在地: [`docs/PROJECT-STATE.md`](../PROJECT-STATE.md)
+- 設計の正: [`docs/draft/bot-architecture-2026.md`](../draft/bot-architecture-2026.md)(承認済み rev.4)/ 現在地: [`docs/PROJECT-STATE.md`](../PROJECT-STATE.md)
 - リージョン: **ap-northeast-1(東京)** / プラン: **Connect Customer(次世代・AI 込み料金)** / 番号: **050 × 2(代表 + 物確専用)**
 - 作成日: 2026-08-08(Web 調査は同日時点の AWS 公式ドキュメントに基づく)
 
@@ -546,7 +546,7 @@ Connect Customer 管理画面で:
 
 完了確認: チャットのテストシミュレーター(管理画面の Test chat)で AI agent が応答し、`Escalate` でフローに制御が返ること。
 
-> Phase 0 の完了条件は「有効化と Constant ツールでの疎通」まで。MCP 実ツール接続(AgentCore Gateway 登録: [3p-apps-mcp-server](https://docs.aws.amazon.com/connect/latest/adminguide/3p-apps-mcp-server.html))は Phase 1。
+> Phase 0 の完了条件は「有効化と Constant ツールでの疎通」まで。MCP 実ツール接続(AgentCore Gateway 登録)は Phase 1(手順: §6-6)。
 
 ### 6-4. Customer authentication(Cognito 連携・チャット本人確認)
 
@@ -582,6 +582,27 @@ amazon_connect('authenticationParameters', {
 3. 生成されたスニペットを控える(→ §6-4 の authenticationParameters を追記)
 
 完了確認: テスト HTML にスニペットを貼り、チャットが起動して §6-3 の AI agent に接続されること。
+
+### 6-6. MCP 統合登録(AgentCore Gateway — Phase 1 着手時)
+
+**実行者: ユーザー手動 / 所要: 30 分**
+
+出典: [Integrate an MCP server with Connect(3p-apps-mcp-server)](https://docs.aws.amazon.com/connect/latest/adminguide/3p-apps-mcp-server.html) / [AI agent MCP tools](https://docs.aws.amazon.com/connect/latest/adminguide/ai-agent-mcp-tools.html)。設計の正: `docs/draft/bot-architecture-2026.md` rev.4(承認済み起案 `docs/draft/mcp-agentcore-gateway-update.md` §2 参照)。
+
+前提: Terraform で AgentCore Gateway + Lambda target(mcp-server Lambda・ツールスキーマ 5 種)が作成済みであること。
+
+1. **Gateway 側の Inbound Identity を設定**(Terraform 管理。2 段階 apply — 作成後に自身の Gateway ID を allowed audiences へ反映):
+   - **Discovery URL**: `[Connect インスタンス URL]/.well-known/openid-configuration` 形式(例: `https://my-instance.my.connect.aws/.well-known/openid-configuration`)。**Connect インスタンス自身が OIDC IdP として JWT を発行**する
+   - **Allowed audiences**: **Gateway ID を追加**(Connect が送る JWT の `aud` クレームに Gateway ID が入る。**未設定だとトークン拒否でツール呼び出しが失敗**)。Connect 用に設定必須なのはこの 1 項目のみ(Allowed clients / scopes / custom claims は空で可)
+2. **Connect 管理画面で統合を登録**: **Add integration** → Integration type に **MCP server** を選択 → **既存の AgentCore Gateway を選択**(Gateway が Lambda を MCP 互換ツールに変換する)→ インスタンスを関連付け(後からでも可)
+3. **AI agent にツールを追加**: AI agent 設定画面(§6-3)の「connected namespaces」から Gateway のツールを追加し、**security profile** で AI agent が使えるツールを統制する
+
+制約(登録後の運用で常に意識する):
+
+- **MCP ツール呼び出しは 30 秒タイムアウト**(超過時はリクエスト失敗。Lambda timeout は 25 秒に設定し自前のエラー応答を返す)
+- **1 Gateway に関連付けられる Connect インスタンスは 1 つ**(1 Gateway = 1 MCP サーバ統合)
+
+完了確認: AI agent のテスト(Test chat)からツール呼び出しが成功し、AI agent traces にツール実行が記録されること。
 
 ---
 
