@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Category__c</fullName>
+    <description>Case レコードタイプのカテゴリ体系(修繕/家賃/更新・解約/物確・内見/鍵・入退室/その他)に揃える</description>
+    <label>カテゴリ</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>修繕</fullName>
+                <default>false</default>
+                <label>修繕</label>
+            </value>
+            <value>
+                <fullName>家賃</fullName>
+                <default>false</default>
+                <label>家賃</label>
+            </value>
+            <value>
+                <fullName>更新・解約</fullName>
+                <default>false</default>
+                <label>更新・解約</label>
+            </value>
+            <value>
+                <fullName>物確・内見</fullName>
+                <default>false</default>
+                <label>物確・内見</label>
+            </value>
+            <value>
+                <fullName>鍵・入退室</fullName>
+                <default>false</default>
+                <label>鍵・入退室</label>
+            </value>
+            <value>
+                <fullName>その他</fullName>
+                <default>false</default>
+                <label>その他</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

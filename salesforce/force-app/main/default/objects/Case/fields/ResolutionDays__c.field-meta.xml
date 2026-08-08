@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ResolutionDays__c</fullName>
-    <label>解決日数</label>
+    <externalId>false</externalId>
     <formula>IF(IsClosed, DATEVALUE(ClosedDate) - DATEVALUE(CreatedDate), NULL)</formula>
-    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
-    <precision>5</precision>
+    <label>解決日数</label>
+    <precision>18</precision>
+    <required>false</required>
     <scale>1</scale>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
     <type>Number</type>
     <unique>false</unique>
 </CustomField>

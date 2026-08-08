@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ConnectContactId__c</fullName>
+    <description>Amazon Connect の Contact ID。traces・録音追跡、再入電時の前回対応者ルーティングに使用</description>
+    <externalId>true</externalId>
+    <label>Connect コンタクトID</label>
+    <length>64</length>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

@@ -3,11 +3,7 @@
     <fullName>PoCStandard</fullName>
     <isActive>true</isActive>
     <values>
-        <fullName>New</fullName>
-        <default>true</default>
-    </values>
-    <values>
-        <fullName>Working</fullName>
+        <fullName>Closed</fullName>
         <default>false</default>
     </values>
     <values>
@@ -15,7 +11,11 @@
         <default>false</default>
     </values>
     <values>
-        <fullName>Closed</fullName>
+        <fullName>New</fullName>
+        <default>true</default>
+    </values>
+    <values>
+        <fullName>Working</fullName>
         <default>false</default>
     </values>
 </BusinessProcess>

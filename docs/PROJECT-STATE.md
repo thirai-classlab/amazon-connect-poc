@@ -33,9 +33,9 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 ## 4. 残タスク(優先順)
 
 ### 次にやる: ボット設計 Phase 0(承認済み・着手可)
-1. **CRM 追加 7 項目**(bot-architecture-2026.md §5): Faq__c + S3 同期 / PhoneE164__c(Contact・Account)/ Case.ConnectContactId__c / Property__c.EmergencyPhone__c / キュー 4 本 + 割当 / Case.CallbackRequestedAt__c / 仲介携帯データ
+1. ~~**CRM 追加 7 項目**~~ **完了(2026-08-08)**: Faq__c(+タブ・permission set)/ PhoneE164__c + 正規化 Flow 2 本(検証済)/ Case.ConnectContactId__c(externalId)/ Property__c.EmergencyPhone__c(既存 EmergencyContact__c は自由記述のため別項目)/ キュー 4 本 + 割当ルール ConnectBotRouting(旧 Standard ルールは無効化。クレーム/鍵/その他 RT は意図的に対象外)/ Case.CallbackRequestedAt__c + リストビュー / 仲介携帯 1 件投入。**残り: Faq__c→S3 同期スクリプト(Terraform タスクとセットで実装)、新規項目のページレイアウト配置**
 2. **Apex REST /bot/***(Task #3 相当・TDD): identify / unit-availability / create-case / send-doc 用データ照会。BotTestDataFactory.cls は org デプロイ済み
-3. **Terraform 基盤**(`aws/terraform/`): Connect インスタンス(東京・Customer プラン)/ Lambda(MCP サーバ)/ IAM / Secrets Manager(SF JWT)
+3. **Terraform 基盤**(`aws/terraform/`): Connect インスタンス(東京・Customer プラン)/ Lambda(MCP サーバ)/ IAM / Secrets Manager(SF JWT)+ Faq__c→S3 同期
 4. **050 × 2 番号の KYC 申請**(ユーザー作業: 法人書類 3 点。リードタイム数日〜週)
 5. Cognito(チャット Customer authentication 用)
 

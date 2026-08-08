@@ -2,5 +2,7 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>BuiltYearMonth__c</fullName>
     <label>築年月</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
     <type>Date</type>
 </CustomField>

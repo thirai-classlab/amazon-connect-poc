@@ -2,31 +2,33 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>InternetType__c</fullName>
     <label>インターネット設備</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
-                <value>
-                    <fullName>光回線(無料)</fullName>
-                    <default>false</default>
-                    <label>光回線(無料)</label>
-                </value>
-                <value>
-                    <fullName>光回線(個別契約)</fullName>
-                    <default>false</default>
-                    <label>光回線(個別契約)</label>
-                </value>
-                <value>
-                    <fullName>CATV</fullName>
-                    <default>false</default>
-                    <label>CATV</label>
-                </value>
-                <value>
-                    <fullName>なし</fullName>
-                    <default>false</default>
-                    <label>なし</label>
-                </value>
+            <value>
+                <fullName>光回線(無料)</fullName>
+                <default>false</default>
+                <label>光回線(無料)</label>
+            </value>
+            <value>
+                <fullName>光回線(個別契約)</fullName>
+                <default>false</default>
+                <label>光回線(個別契約)</label>
+            </value>
+            <value>
+                <fullName>CATV</fullName>
+                <default>false</default>
+                <label>CATV</label>
+            </value>
+            <value>
+                <fullName>なし</fullName>
+                <default>false</default>
+                <label>なし</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

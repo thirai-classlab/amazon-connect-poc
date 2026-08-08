@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>OccupancyRate__c</fullName>
-    <label>稼働率</label>
     <formula>IF(TotalUnitCount__c &gt; 0, (TotalUnitCount__c - VacantUnitCount__c) / TotalUnitCount__c, NULL)</formula>
-    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
-    <precision>5</precision>
+    <label>稼働率</label>
+    <precision>18</precision>
+    <required>false</required>
     <scale>1</scale>
+    <trackTrending>false</trackTrending>
     <type>Percent</type>
-    <unique>false</unique>
 </CustomField>

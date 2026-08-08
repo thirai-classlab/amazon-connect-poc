@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ImageUrl__c</fullName>
-    <label>画像URL</label>
-    <type>Text</type>
-    <length>255</length>
     <description>静的リソース(/resource/...)または外部URLの画像パス</description>
+    <externalId>false</externalId>
+    <label>画像URL</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
 </CustomField>

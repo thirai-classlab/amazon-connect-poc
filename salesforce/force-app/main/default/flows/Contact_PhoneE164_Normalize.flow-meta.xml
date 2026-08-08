@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <assignments>
+        <name>Set_Cleaned</name>
+        <label>整形済み番号を保持</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>varCleaned</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>F_CleanedPhone</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Set_PhoneE164</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Set_PhoneE164</name>
+        <label>PhoneE164 を設定</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignmentItems>
+            <assignToReference>$Record.PhoneE164__c</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>F_PhoneE164</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <description>Contact の Phone/MobilePhone を E.164 形式(+81)へ正規化して PhoneE164__c に自動設定する。MobilePhone 優先(ボットアーキテクチャ設計 §5-2 発信者特定)</description>
+    <environments>Default</environments>
+    <formulas>
+        <name>F_CleanedPhone</name>
+        <dataType>String</dataType>
+        <expression>SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(IF(NOT(ISBLANK({!$Record.MobilePhone})), {!$Record.MobilePhone}, {!$Record.Phone}), &quot;-&quot;, &quot;&quot;), &quot;−&quot;, &quot;&quot;), &quot; &quot;, &quot;&quot;), &quot;　&quot;, &quot;&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>F_PhoneE164</name>
+        <dataType>String</dataType>
+        <expression>IF(ISBLANK({!varCleaned}), &quot;&quot;, IF(LEFT({!varCleaned}, 1) = &quot;0&quot;, &quot;+81&quot; &amp; MID({!varCleaned}, 2, LEN({!varCleaned})), {!varCleaned}))</expression>
+    </formulas>
+    <interviewLabel>Contact 電話番号E.164正規化 {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Contact 電話番号E.164正規化</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Set_Cleaned</targetReference>
+        </connector>
+        <object>Contact</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <variables>
+        <name>varCleaned</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

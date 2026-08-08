@@ -2,26 +2,28 @@
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ContactRole__c</fullName>
     <label>種別</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
     <type>Picklist</type>
     <valueSet>
         <restricted>true</restricted>
         <valueSetDefinition>
             <sorted>false</sorted>
-                <value>
-                    <fullName>入居者</fullName>
-                    <default>false</default>
-                    <label>入居者</label>
-                </value>
-                <value>
-                    <fullName>仲介担当者</fullName>
-                    <default>false</default>
-                    <label>仲介担当者</label>
-                </value>
-                <value>
-                    <fullName>オーナー</fullName>
-                    <default>false</default>
-                    <label>オーナー</label>
-                </value>
+            <value>
+                <fullName>入居者</fullName>
+                <default>false</default>
+                <label>入居者</label>
+            </value>
+            <value>
+                <fullName>仲介担当者</fullName>
+                <default>false</default>
+                <label>仲介担当者</label>
+            </value>
+            <value>
+                <fullName>オーナー</fullName>
+                <default>false</default>
+                <label>オーナー</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

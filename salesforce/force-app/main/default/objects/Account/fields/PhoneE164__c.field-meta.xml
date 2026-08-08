@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PhoneE164__c</fullName>
+    <description>Connect 発信者特定用の E.164 形式電話番号。Phone から Flow(Account_PhoneE164_Normalize)が自動設定</description>
+    <label>電話番号(E.164)</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Phone</type>
+</CustomField>
