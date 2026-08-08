@@ -2,6 +2,12 @@
 
 Amazon Connect + Salesforce による CRM + ボイスボット + チャットボットの PoC。
 
+## セッション開始時のルール(必読)
+
+1. **最初に `docs/PROJECT-STATE.md` を読む** — 現在地(構築済み・残タスク・次アクション)と運用ルールの正はここ。作業完了時はこのファイルも更新する
+2. 設計の正(承認済み): `docs/draft/bot-architecture-2026.md`(AWS ボット設計・ルーティングロジック)/ `docs/draft/overview-design.md`(CRM 概要設計)。**承認済み設計から逸脱する変更は再承認が必要**
+3. 参照資料: `docs/architecture/business-coverage-tree.md`(業務棚卸し)/ `docs/architecture/itandi-bb-mapping.md`(ITANDI 連携仕様)
+
 ## ディレクトリ構成
 
 | パス | 責務 |
