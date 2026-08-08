@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>VrImageUrl__c</fullName>
+    <label>VR画像URL</label>
+    <type>Url</type>
+    <description>ITANDI BB の vr_image_url に対応。スペースリー社等の VR 内見画像 URL</description>
+</CustomField>

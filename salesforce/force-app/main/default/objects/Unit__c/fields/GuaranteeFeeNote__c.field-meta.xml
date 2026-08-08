@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GuaranteeFeeNote__c</fullName>
+    <label>保証料</label>
+    <type>Text</type>
+    <length>80</length>
+    <description>ITANDI BB の hoshoryo に対応。保証利用区分 + 備考の実務表現(例: 要保証会社加入: 初回総賃料の50%)</description>
+</CustomField>

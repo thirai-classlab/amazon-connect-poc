@@ -12,6 +12,7 @@ public with sharing class ImageGalleryController {
         @AuraEnabled public Id versionId;
         @AuraEnabled public String title;
         @AuraEnabled public Boolean isMain;
+        @AuraEnabled public String category;
     }
 
     @AuraEnabled
@@ -22,7 +23,8 @@ public with sharing class ImageGalleryController {
         String currentImageUrl = queryImageUrl(recordId);
         List<ContentDocumentLink> links = [
             SELECT ContentDocumentId, ContentDocument.LatestPublishedVersionId,
-                ContentDocument.Title, ContentDocument.FileExtension
+                ContentDocument.Title, ContentDocument.FileExtension,
+                ContentDocument.LatestPublishedVersion.ImageCategory__c
             FROM ContentDocumentLink
             WHERE LinkedEntityId = :recordId
             WITH USER_MODE
@@ -40,6 +42,7 @@ public with sharing class ImageGalleryController {
             info.contentDocumentId = link.ContentDocumentId;
             info.versionId = link.ContentDocument.LatestPublishedVersionId;
             info.title = link.ContentDocument.Title;
+            info.category = link.ContentDocument.LatestPublishedVersion.ImageCategory__c;
             info.isMain = currentImageUrl != null && currentImageUrl.contains(String.valueOf(info.versionId));
             images.add(info);
         }
@@ -64,6 +67,19 @@ public with sharing class ImageGalleryController {
             Database.update(record, AccessLevel.USER_MODE);
         } catch (Exception e) {
             throw new AuraHandledException('メイン画像の設定に失敗しました: ' + e.getMessage());
+        }
+    }
+
+    @AuraEnabled
+    public static void setImageCategory(Id versionId, String category) {
+        if (versionId == null) {
+            throw new AuraHandledException('versionId は必須です。');
+        }
+        ContentVersion version = new ContentVersion(Id = versionId, ImageCategory__c = category);
+        try {
+            Database.update(version, AccessLevel.USER_MODE);
+        } catch (Exception e) {
+            throw new AuraHandledException('画像区分の設定に失敗しました: ' + e.getMessage());
         }
     }
 

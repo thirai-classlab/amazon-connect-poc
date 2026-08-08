@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hoshokin__c</fullName>
+    <label>保証金</label>
+    <type>Currency</type>
+    <precision>18</precision>
+    <scale>0</scale>
+    <description>ITANDI BB の hoshokin に対応。関西圏等の商慣習における保証金(円)</description>
+</CustomField>

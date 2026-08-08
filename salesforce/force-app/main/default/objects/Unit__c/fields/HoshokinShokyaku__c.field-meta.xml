@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HoshokinShokyaku__c</fullName>
+    <label>保証金償却</label>
+    <type>Text</type>
+    <length>80</length>
+    <description>ITANDI BB の hoshokin_shokyaku に対応。支払時期区分(毎年/更新時/解約時)+ 金額(賃料Nヶ月/円/%)の実務表現(例: 解約時: 賃料1ヶ月)</description>
+</CustomField>

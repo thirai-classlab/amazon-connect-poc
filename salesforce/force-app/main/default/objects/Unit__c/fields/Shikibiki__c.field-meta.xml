@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Shikibiki__c</fullName>
+    <label>敷引</label>
+    <type>Text</type>
+    <length>80</length>
+    <description>ITANDI BB の shikibiki に対応。区分(金額指定/実費)+ 金額(賃料Nヶ月/円/%)の実務表現(例: 賃料1ヶ月、実費)</description>
+</CustomField>

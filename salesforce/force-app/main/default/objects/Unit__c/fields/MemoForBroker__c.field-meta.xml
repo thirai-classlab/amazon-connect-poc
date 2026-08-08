@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MemoForBroker__c</fullName>
+    <label>仲介向けメモ</label>
+    <type>LongTextArea</type>
+    <length>32768</length>
+    <visibleLines>3</visibleLines>
+    <description>ITANDI BB の memo_for_broker に対応。業者間情報のため入居者向けボット(PropertyBot_Integration)には非開示</description>
+</CustomField>

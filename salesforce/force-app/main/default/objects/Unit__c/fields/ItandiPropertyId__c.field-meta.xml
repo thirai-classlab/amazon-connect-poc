@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ItandiPropertyId__c</fullName>
+    <label>ITANDI物件ID</label>
+    <type>Text</type>
+    <length>40</length>
+    <unique>true</unique>
+    <externalId>true</externalId>
+    <description>ITANDI BB の property_id。同期実装時の upsert キー</description>
+</CustomField>

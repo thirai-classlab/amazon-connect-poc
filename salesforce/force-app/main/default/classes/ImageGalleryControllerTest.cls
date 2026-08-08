@@ -97,6 +97,44 @@ private class ImageGalleryControllerTest {
     }
 
     @IsTest
+    static void getImagesReturnsImageCategory() {
+        // Arrange: 外観画像に画像区分を設定
+        Id unitId = createUnitWithFiles();
+        ContentVersion exterior = [SELECT Id FROM ContentVersion WHERE Title = '外観' LIMIT 1];
+        exterior.ImageCategory__c = '外観';
+        update exterior;
+
+        // Act
+        Test.startTest();
+        List<ImageGalleryController.ImageInfo> images = ImageGalleryController.getImages(unitId);
+        Test.stopTest();
+
+        // Assert: 設定済みは区分を返し、未設定は null
+        Map<String, String> categoryByTitle = new Map<String, String>();
+        for (ImageGalleryController.ImageInfo info : images) {
+            categoryByTitle.put(info.title, info.category);
+        }
+        Assert.areEqual('外観', categoryByTitle.get('外観'), '設定した画像区分が返ること');
+        Assert.isNull(categoryByTitle.get('室内'), '未設定の画像区分は null であること');
+    }
+
+    @IsTest
+    static void setImageCategoryUpdatesContentVersion() {
+        // Arrange
+        Id unitId = createUnitWithFiles();
+        List<ImageGalleryController.ImageInfo> images = ImageGalleryController.getImages(unitId);
+
+        // Act
+        Test.startTest();
+        ImageGalleryController.setImageCategory(images[0].versionId, 'リビング');
+        Test.stopTest();
+
+        // Assert: ContentVersion の画像区分が更新される
+        ContentVersion updated = [SELECT ImageCategory__c FROM ContentVersion WHERE Id = :images[0].versionId];
+        Assert.areEqual('リビング', updated.ImageCategory__c, '画像区分が更新されること');
+    }
+
+    @IsTest
     static void setMainImageThrowsForUnsupportedObject() {
         // Arrange: ImageUrl__c を持たない Account
         Account acc = BotTestDataFactory.createOwnerAccount('画像非対応オーナー');

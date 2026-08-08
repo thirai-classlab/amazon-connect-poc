@@ -50,6 +50,10 @@
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
+                    <field>ViewingAvailableFrom__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
                     <field>KeyManagement__c</field>
                 </layoutItems>
             </layoutColumns>
@@ -147,11 +151,66 @@
                     <behavior>Edit</behavior>
                     <field>GuarantorCompanyRequirement__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>GuaranteeFeeNote__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ShikikinTsumimashi__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>Shikibiki__c</field>
+                </layoutItems>
             </layoutColumns>
             <layoutColumns>
                 <layoutItems>
                     <behavior>Edit</behavior>
+                    <field>Hoshokin__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>HoshokinShokyaku__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>WaterChargeType__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
                     <field>OtherInitialCostNote__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>業者間情報</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>KyakudukeMessage__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>MemoForBroker__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>VrImageUrl__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ItandiPropertyId__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>IsBukkakuNecessary__c</field>
                 </layoutItems>
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>

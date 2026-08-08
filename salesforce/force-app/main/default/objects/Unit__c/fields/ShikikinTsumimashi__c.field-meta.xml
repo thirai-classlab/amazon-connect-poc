@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ShikikinTsumimashi__c</fullName>
+    <label>敷金積増</label>
+    <type>Text</type>
+    <length>80</length>
+    <description>ITANDI BB の shikikin_tsumimashi に対応。区分(ペット飼育/喫煙者/子供)+ 金額(賃料Nヶ月/円/%)の実務表現(例: ペット飼育: 賃料1ヶ月)</description>
+</CustomField>

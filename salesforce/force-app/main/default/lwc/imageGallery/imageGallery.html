@@ -26,6 +26,9 @@
                             />
                             <div class="gallery-item-footer">
                                 <span class="gallery-title slds-truncate" title={image.title}>{image.title}</span>
+                                <template if:true={image.category}>
+                                    <lightning-badge class="category-badge" label={image.category}></lightning-badge>
+                                </template>
                                 <template if:true={image.isMain}>
                                     <lightning-badge label="メイン"></lightning-badge>
                                 </template>
@@ -37,6 +40,16 @@
                                     onclick={handleSetMain}
                                 ></lightning-button-icon>
                             </div>
+                            <lightning-combobox
+                                class="category-select"
+                                label="画像区分"
+                                variant="label-hidden"
+                                placeholder="画像区分を選択"
+                                value={image.category}
+                                options={categoryOptions}
+                                data-version-id={image.versionId}
+                                onchange={handleCategoryChange}
+                            ></lightning-combobox>
                         </div>
                     </template>
                 </div>

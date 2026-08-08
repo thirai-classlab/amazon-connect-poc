@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsBukkakuNecessary__c</fullName>
+    <label>物確必要</label>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>ITANDI BB の is_bukkaku_necessary。false なら空室情報を即答してよい</description>
+</CustomField>

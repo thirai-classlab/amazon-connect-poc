@@ -14,8 +14,8 @@ jest.mock(
 );
 
 const MOCK_IMAGES = [
-    { contentDocumentId: '069xx0000000001AAA', versionId: '068xx0000000001AAA', title: '外観', isMain: true },
-    { contentDocumentId: '069xx0000000002AAA', versionId: '068xx0000000002AAA', title: '室内', isMain: false }
+    { contentDocumentId: '069xx0000000001AAA', versionId: '068xx0000000001AAA', title: '外観', isMain: true, category: '外観' },
+    { contentDocumentId: '069xx0000000002AAA', versionId: '068xx0000000002AAA', title: '室内', isMain: false, category: null }
 ];
 
 function flushPromises() {
@@ -41,6 +41,19 @@ describe('c-image-gallery', () => {
         const imgs = element.shadowRoot.querySelectorAll('img');
         expect(imgs.length).toBe(2);
         expect(imgs[0].src).toContain(MOCK_IMAGES[0].versionId);
+    });
+
+    it('画像区分が設定された画像のみ区分バッジが描画される', async () => {
+        getImages.mockResolvedValue(MOCK_IMAGES);
+
+        const element = createElement('c-image-gallery', { is: ImageGallery });
+        element.recordId = '001xx000003DGb2AAG';
+        document.body.appendChild(element);
+        await flushPromises();
+
+        const badges = element.shadowRoot.querySelectorAll('.category-badge');
+        expect(badges.length).toBe(1);
+        expect(badges[0].label).toBe('外観');
     });
 
     it('画像 0 件時はメッセージを表示する', async () => {

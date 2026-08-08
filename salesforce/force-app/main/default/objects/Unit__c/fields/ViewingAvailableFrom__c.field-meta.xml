@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ViewingAvailableFrom__c</fullName>
+    <label>内見可能開始日</label>
+    <type>Date</type>
+    <description>ITANDI BB の viewing_available_from に対応。現況とあわせて内見予約ボットの可否判定に使用</description>
+</CustomField>
