@@ -149,6 +149,7 @@
             <fields>RoomNumber__c</fields>
             <fields>Status__c</fields>
             <fields>Rent__c</fields>
+            <fields>VacantDays__c</fields>
             <fields>AvailableDate__c</fields>
             <relatedList>Unit__c.Property__c</relatedList>
         </relatedLists>

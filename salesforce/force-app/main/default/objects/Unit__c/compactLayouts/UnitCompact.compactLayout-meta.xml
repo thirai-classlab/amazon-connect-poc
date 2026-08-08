@@ -4,6 +4,7 @@
     <fields>Name</fields>
     <fields>Status__c</fields>
     <fields>Rent__c</fields>
+    <fields>VacantDays__c</fields>
     <fields>AvailableDate__c</fields>
     <label>部屋要約</label>
 </CompactLayout>

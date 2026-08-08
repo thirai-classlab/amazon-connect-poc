@@ -24,11 +24,11 @@
     <label>管理会社アプリ</label>
     <navType>Standard</navType>
     <tabs>standard-Case</tabs>
-    <tabs>standard-Account</tabs>
-    <tabs>standard-Contact</tabs>
-    <tabs>Property__c</tabs>
     <tabs>Unit__c</tabs>
+    <tabs>Property__c</tabs>
     <tabs>LeaseContract__c</tabs>
     <tabs>RentInvoice__c</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Contact</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

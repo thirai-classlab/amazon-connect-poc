@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LongVacantUnits</fullName>
+    <columns>Image__c</columns>
+    <columns>NAME</columns>
+    <columns>RoomNumber__c</columns>
+    <columns>Rent__c</columns>
+    <columns>VacantDays__c</columns>
+    <columns>AvailableDate__c</columns>
+    <columns>AdFee__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>VacantDays__c</field>
+        <operation>greaterOrEqual</operation>
+        <value>60</value>
+    </filters>
+    <label>長期空室(60日以上)</label>
+</ListView>
