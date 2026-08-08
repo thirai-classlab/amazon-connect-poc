@@ -1,0 +1,8 @@
+{
+  "name": "amazon-connect-poc",
+  "version": "0.1.0",
+  "private": true,
+  "devDependencies": {
+    "@nizos/probity": "^1.10.0"
+  }
+}

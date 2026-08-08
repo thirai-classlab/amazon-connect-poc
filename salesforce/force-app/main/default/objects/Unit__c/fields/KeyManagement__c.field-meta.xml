@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>KeyManagement__c</fullName>
+    <label>鍵管理方法</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>キーボックス設置場所等。暗証番号そのものは記載しない(ボット非開示)</description>
+</CustomField>

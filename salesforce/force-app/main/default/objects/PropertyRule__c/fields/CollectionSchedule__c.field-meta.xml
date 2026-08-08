@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CollectionSchedule__c</fullName>
+    <label>収集スケジュール</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>ゴミ出しの収集曜日等</description>
+</CustomField>

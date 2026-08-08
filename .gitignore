@@ -1,0 +1,30 @@
+# Node
+node_modules/
+
+# Salesforce
+salesforce/.sf/
+salesforce/.sfdx/
+salesforce/.localdevserver/
+salesforce/deploy-options.json
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Probity
+.probity/
+salesforce/manifest/

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unit__c</fullName>
+    <label>部屋</label>
+    <required>true</required>
+    <type>Lookup</type>
+    <referenceTo>Unit__c</referenceTo>
+    <relationshipLabel>入居申込</relationshipLabel>
+    <relationshipName>Applications</relationshipName>
+    <deleteConstraint>Restrict</deleteConstraint>
+</CustomField>

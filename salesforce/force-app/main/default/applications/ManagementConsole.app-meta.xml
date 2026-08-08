@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>管理会社スタッフ用 Service Console。Case 対応・CTI 画面ポップの基盤(概要設計 §5-1)</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>管理会社コンソール</label>
+    <navType>Console</navType>
+    <tabs>standard-Case</tabs>
+    <tabs>standard-Account</tabs>
+    <tabs>standard-Contact</tabs>
+    <tabs>Property__c</tabs>
+    <tabs>Unit__c</tabs>
+    <tabs>LeaseContract__c</tabs>
+    <tabs>RentInvoice__c</tabs>
+    <uiType>Lightning</uiType>
+    <workspaceConfig>
+        <mappings>
+            <tab>standard-Case</tab>
+        </mappings>
+        <mappings>
+            <tab>standard-Account</tab>
+        </mappings>
+        <mappings>
+            <tab>standard-Contact</tab>
+        </mappings>
+        <mappings>
+            <tab>Property__c</tab>
+        </mappings>
+        <mappings>
+            <tab>Unit__c</tab>
+        </mappings>
+        <mappings>
+            <tab>LeaseContract__c</tab>
+        </mappings>
+        <mappings>
+            <tab>RentInvoice__c</tab>
+        </mappings>
+    </workspaceConfig>
+</CustomApplication>

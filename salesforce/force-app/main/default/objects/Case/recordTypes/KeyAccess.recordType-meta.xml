@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>KeyAccess</fullName>
+    <active>true</active>
+    <businessProcess>PoCStandard</businessProcess>
+    <label>鍵・入退室</label>
+    <picklistValues>
+        <picklist>Channel__c</picklist>
+        <values>
+            <fullName>電話</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>チャット</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>その他</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

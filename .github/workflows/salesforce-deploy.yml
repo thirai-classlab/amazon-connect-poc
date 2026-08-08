@@ -1,0 +1,39 @@
+# main マージ → PoC org へ自動デプロイ(参考: sf-cicd-gha-design §4-6 を簡約)
+# - validate→quick deploy は不採用: PoC 規模では直 deploy で十分(本番化時に再評価)
+# - GitHub Environments "salesforce-poc" に Required reviewers を設定すれば承認ゲートになる
+name: Salesforce Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "salesforce/**"
+
+concurrency:
+  group: sf-deploy
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: salesforce
+
+jobs:
+  deploy:
+    name: Deploy to PoC org
+    runs-on: ubuntu-latest
+    environment: salesforce-poc
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Authenticate to PoC org
+        run: echo "${{ secrets.SFDX_AUTH_URL }}" | sf org login sfdx-url --set-default --sfdx-url-stdin
+
+      - name: Deploy (RunLocalTests)
+        run: sf project deploy start --source-dir force-app --test-level RunLocalTests --wait 30

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LeaseContract__c</fullName>
+    <label>賃貸契約</label>
+    <type>Lookup</type>
+    <referenceTo>LeaseContract__c</referenceTo>
+    <relationshipLabel>問い合わせ</relationshipLabel>
+    <relationshipName>Cases</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

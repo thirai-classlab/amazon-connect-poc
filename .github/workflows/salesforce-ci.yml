@@ -1,0 +1,71 @@
+# Salesforce PR ゲート(参考: sf-cicd-gha-design の Tier0/1 + validate を PoC 規模に簡約)
+# - SGD(差分抽出)は不採用: PoC はメタデータ少量でフル validate が数分のため
+# - Scratch per PR / Claude review / 夜間 full は不採用(本番化フェーズで再評価)
+name: Salesforce CI
+
+on:
+  pull_request:
+    paths:
+      - "salesforce/**"
+
+concurrency:
+  group: sf-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: salesforce
+
+jobs:
+  # Tier1 相当: 静的チェック(数分・org 不要)
+  static:
+    name: Static (Prettier / ESLint / Jest / Code Analyzer)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Prettier check
+        run: npm run prettier:verify
+
+      - name: ESLint (LWC / Aura)
+        run: npm run lint -- --no-error-on-unmatched-pattern
+
+      - name: LWC Jest (coverage)
+        run: npm run test:unit:coverage -- --passWithNoTests
+
+      - name: Install Salesforce CLI + Code Analyzer
+        run: |
+          npm install -g @salesforce/cli
+          sf plugins install code-analyzer
+
+      - name: Code Analyzer (PMD Recommended)
+        run: sf code-analyzer run --workspace force-app --rule-selector "pmd:Recommended" --severity-threshold 2
+
+  # PR validate: 対象 org へ deploy validate + Apex テスト(static が緑のときだけ = fail-fast)
+  validate:
+    name: Deploy validate + Apex tests
+    runs-on: ubuntu-latest
+    needs: static
+    if: ${{ github.event.pull_request.head.repo.fork == false }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Salesforce CLI
+        run: npm install -g @salesforce/cli
+
+      - name: Authenticate to PoC org
+        run: echo "${{ secrets.SFDX_AUTH_URL }}" | sf org login sfdx-url --set-default --sfdx-url-stdin
+
+      - name: Deploy validate (RunLocalTests)
+        run: sf project deploy validate --source-dir force-app --test-level RunLocalTests --wait 30

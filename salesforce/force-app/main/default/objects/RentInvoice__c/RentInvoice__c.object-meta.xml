@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableActivities>true</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <label>家賃請求</label>
+    <nameField>
+        <displayFormat>INV-{00000}</displayFormat>
+        <label>請求番号</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>家賃請求</pluralLabel>
+    <sharingModel>ControlledByParent</sharingModel>
+</CustomObject>

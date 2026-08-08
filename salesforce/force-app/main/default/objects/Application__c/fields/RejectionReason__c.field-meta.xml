@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RejectionReason__c</fullName>
+    <label>否決理由</label>
+    <type>LongTextArea</type>
+    <length>32768</length>
+    <visibleLines>5</visibleLines>
+    <description>機微情報。ボット(Integration User)からは FLS で遮断・非開示</description>
+</CustomField>

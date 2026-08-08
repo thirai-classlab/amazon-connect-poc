@@ -1,0 +1,45 @@
+# amazon-connect-poc
+
+Amazon Connect + Salesforce による CRM + ボイスボット + チャットボットの PoC。
+
+## ディレクトリ構成
+
+| パス | 責務 |
+|---|---|
+| `aws/connect/` | Amazon Connect コンタクトフローの JSON export 保管(コンソール変更時は必ず export を保存) |
+| `aws/lex/` | Lex V2 ボット定義(ボイスボット / チャットボット) |
+| `aws/lambda/` | Connect ↔ Salesforce 連携の Lambda 関数 |
+| `aws/terraform/` | AWS リソースの IaC(Terraform) |
+| `salesforce/` | sf CLI プロジェクトルート(Apex / LWC / Flow) |
+| `docs/architecture/` | 構成図・シーケンス図・連携仕様 |
+| `docs/draft/` | 設計起案(起案 → 承認 → 実装) |
+| `docs/test-catalog/` | E2E テストカタログ |
+
+## 実行規約
+
+### Salesforce (sf CLI)
+- **sf コマンドは必ず `salesforce/` 内で実行する**(`cd salesforce && sf ...`)。sfdx-project.json がそこにある
+- 対象 org は `--target-org` で明示するか `sf config set target-org` で設定
+- 本番 org への直接 deploy 禁止。sandbox / scratch org を使う
+- Apex テスト: `sf apex run test --wait 10 --code-coverage`
+
+### AWS / Terraform
+- Terraform は `aws/terraform/` 内で実行。`plan` を確認してから `apply`
+- Connect のフローをコンソールで変更したら JSON export を `aws/connect/` に保存して差分管理
+
+## 開発プロセス
+
+1. **設計起案**: 新機能・仕様変更は `docs/draft/<slug>.md` に起案し、承認を得てから実装
+2. **TDD(Probity で強制)**: Apex / LWC / Lambda の実装コードは failing test を先に書く。
+   ルールは `probity.config.ts`、hook は `.claude/settings.json` に定義
+3. **E2E テスト**: 設計・計画時は `salesforce-e2e-testing` スキルを参照。
+   カタログは `docs/test-catalog/` で管理
+
+## インストール済みスキル (.claude/skills/)
+
+| スキル | 用途 |
+|---|---|
+| `terraform` | Terraform ベストプラクティス(モジュール / state / テスト / CI) |
+| `salesforce-cli` | sf CLI 操作リファレンス(SOQL / メタデータ / deploy / Apex 実行) |
+| `salesforce-development` | Apex / Trigger / LWC のコーディング規約 |
+| `salesforce-e2e-testing` | E2E テスト設計・観測・手順の標準(hirai-method 由来) |

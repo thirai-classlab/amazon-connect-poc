@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NameKana__c</fullName>
+    <label>物件名カナ</label>
+    <type>Text</type>
+    <length>255</length>
+    <description>ボットの物件名ゆらぎ吸収用(カナ・略称照合)</description>
+</CustomField>

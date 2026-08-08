@@ -1,0 +1,35 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Write|Edit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npx @nizos/probity --agent claude-code"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(sf org list:*)",
+      "Bash(sf org display:*)",
+      "Bash(sf data query:*)",
+      "Bash(sf sobject describe:*)",
+      "Bash(sf apex run test:*)",
+      "Bash(sf apex get test:*)",
+      "Bash(sf project deploy validate:*)",
+      "Bash(terraform fmt:*)",
+      "Bash(terraform validate:*)",
+      "Bash(terraform plan:*)",
+      "Bash(aws connect list-*)",
+      "Bash(aws connect describe-*)",
+      "Bash(aws lexv2-models list-*)",
+      "Bash(aws lexv2-models describe-*)",
+      "Bash(aws lambda list-*)",
+      "Bash(aws lambda get-*)"
+    ]
+  }
+}
