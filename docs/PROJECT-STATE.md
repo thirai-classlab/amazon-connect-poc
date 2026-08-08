@@ -36,8 +36,13 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 1. ~~**CRM 追加 7 項目**~~ **完了(2026-08-08)**: Faq__c(+タブ・permission set)/ PhoneE164__c + 正規化 Flow 2 本(検証済)/ Case.ConnectContactId__c(externalId)/ Property__c.EmergencyPhone__c(既存 EmergencyContact__c は自由記述のため別項目)/ キュー 4 本 + 割当ルール ConnectBotRouting(旧 Standard ルールは無効化。クレーム/鍵/その他 RT は意図的に対象外)/ Case.CallbackRequestedAt__c + リストビュー / 仲介携帯 1 件投入。**残り: Faq__c→S3 同期スクリプト(Terraform タスクとセットで実装)、新規項目のページレイアウト配置**
 2. **Apex REST /bot/***(Task #3 相当・TDD): identify / unit-availability / create-case / send-doc 用データ照会。BotTestDataFactory.cls は org デプロイ済み
 3. **Terraform 基盤**(`aws/terraform/`): Connect インスタンス(東京・Customer プラン)/ Lambda(MCP サーバ)/ IAM / Secrets Manager(SF JWT)+ Faq__c→S3 同期
-4. **050 × 2 番号の KYC 申請**(ユーザー作業: 法人書類 3 点。リードタイム数日〜週)
-5. Cognito(チャット Customer authentication 用)
+4. **050 × 2 番号の KYC 申請**(ユーザー作業: 法人書類 3 点 = 登記書類・代表者身分証・事業所住所証明、①③は発行 6 ヶ月以内。**公式リードタイム 2〜6 週間・最大 60 日** — Phase 2 電話のクリティカルパス。Phase 1 チャットは番号不要)→ 手順: `docs/runbook/aws-phase0-setup.md` §2
+5. Cognito(チャット Customer authentication 用。アプリクライアントは**シークレットなし**必須)
+
+### AWS 側の状態(2026-08-08)
+- **Terraform 完成・plan 済み(26 add / apply 未実行)**: アカウント 350655711289 / terraform_user / ap-northeast-1。Connect インスタンス + 営業時間 + キュー 5 本 + Lambda 2 本(mcp-server スタブ / faq-sync 実装済み・テスト 8/8)+ IAM + Secrets(`connect-poc/salesforce-jwt` プレースホルダ)+ S3 KB
+- **Runbook 作成済み**: `docs/runbook/aws-phase0-setup.md`(KYC 申請 → IAM → terraform apply → JWT 実値投入 → コンソール手動設定 → 検証 9 項目 → destroy)
+- **設計へのフィードバック(要確認・runbook §0)**: ①番号リードタイムは公式 2〜6 週(設計想定より長い)②サードパーティ MCP ツールは **Bedrock AgentCore Gateway 経由**で Connect に登録(Discovery URL + allowed audiences、30 秒タイムアウト)— Lambda MCP 設計は可能だが接続点が Gateway になるため **Phase 1 着手前に bot-architecture-2026.md への反映と再承認が必要**。③Bedrock モデルアクセス許可は不要(Connect マネージド)
 
 ### Phase 1 以降(設計書 §7 のとおり)
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
