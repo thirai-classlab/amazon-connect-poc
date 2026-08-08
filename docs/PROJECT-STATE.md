@@ -37,6 +37,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 2. ~~**Apex REST /bot/***~~ **完了(2026-08-08)**: BotRestApi(`/bot/*` ディスパッチャ)+ BotIdentifyService / BotUnitService / BotCaseService。TDD(39 テスト先行 → 全 52 テスト PASS・Org カバレッジ 94%)。受付番号 `R+JST日付+CaseNumber`、RecordType 3 段階解決、割当ルール発火、金銭・契約・暗証番号 API は構造的非搭載。既存 Contact/Account の PhoneE164 バックフィル済み(Contact 38 / Account 14 件)
 3. **Terraform 基盤**(`aws/terraform/`): Connect インスタンス(東京・Customer プラン)/ Lambda(MCP サーバ)/ IAM / Secrets Manager(SF JWT)+ Faq__c→S3 同期
 4. **050 × 2 番号の KYC 申請**(ユーザー作業: 法人書類 3 点 = 登記書類・代表者身分証・事業所住所証明、①③は発行 6 ヶ月以内。**公式リードタイム 2〜6 週間・最大 60 日** — Phase 2 電話のクリティカルパス。Phase 1 チャットは番号不要)→ 手順: `docs/runbook/aws-phase0-setup.md` §2
+   - **決定(2026-08-09)**: KYC 待ちの間、**米国番号(KYC 不要・即時・$0.06/日)を先行取得**して Phase 2 技術検証を進める(runbook §2.5)。東京インスタンスから取得可・公式確認済み。CLI 実行用 IAM ポリシーは runbook §2.5-3(terraform_user へアタッチ、SSO Admin なら不要)。050 承認後に差し替え・release
 5. Cognito(チャット Customer authentication 用。アプリクライアントは**シークレットなし**必須)
 
 ### AWS 側の状態(2026-08-08)

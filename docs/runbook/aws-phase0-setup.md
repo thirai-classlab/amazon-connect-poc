@@ -17,6 +17,7 @@
 | 4 | KYC 書類「法人 3 点」(PROJECT-STATE §4) | **確認**: 登記書類・代表者身分証・住所証明の 3 点(詳細は §2-1)。**すべて発行 6 ヶ月以内**、ZIP 1 ファイルにまとめる | 差分なし(発行 6 ヶ月以内の条件に注意) |
 | 5 | AI agents に Bedrock モデルアクセス許可が必要か(未確認だった) | **不要**。agentic self-service のセットアップ手順([agentic-self-service](https://docs.aws.amazon.com/connect/latest/adminguide/agentic-self-service.html))に Bedrock コンソールでのモデルアクセス有効化手順は存在しない。AI は Connect Customer 料金に込みでマネージド提供。**自前で Bedrock Knowledge Bases を構築する場合のみ** Bedrock 側の設定が必要になる | Phase 0 では Bedrock 操作不要。FAQ ナレッジは S3 同期 → Connect 側 KB 接続で対応 |
 | 6 | MCP サーバは Lambda 直結を想定(設計 §2) | サードパーティ MCP ツールは **Amazon Bedrock AgentCore Gateway 経由で Connect に登録**する方式([ai-agent-mcp-tools](https://docs.aws.amazon.com/connect/latest/adminguide/ai-agent-mcp-tools.html) / [3p-apps-mcp-server](https://docs.aws.amazon.com/connect/latest/adminguide/3p-apps-mcp-server.html))。Lambda を MCP サーバ実装にすること自体は可能だが、Connect への接続点は AgentCore Gateway(Discovery URL + allowed audiences)になる。MCP ツール呼び出しは **30 秒タイムアウト** | Terraform / Lambda 設計に AgentCore Gateway の登録を織り込む必要あり(Phase 1 着手前に要確認)。ほかに Flow module をそのまま MCP ツール化する簡易ルートもあり |
+| 7 | Phase 2(電話)は 050 の KYC 承認待ちが開始条件(設計 §8) | 米国番号は **KYC 書類不要・即時取得可**で、東京インスタンスからも取得できる(§2.5) | **PoC 検証は米国番号先行で進める決定(2026-08-09)**。KYC 待ちの間に Phase 2 の技術検証を開始し、050 承認後に差し替える(§2.5-6) |
 
 ---
 
@@ -110,6 +111,231 @@ proof of address) via the secured upload link.
 完了確認: ケース ID が発行され、ステータスが確認できること。以後**週 1 回ケースを確認**し、S3 リンク案内が来たら即提出する。
 
 > 補足: 番号取得のデフォルトクォータは 1 インスタンス 5 番号。今回は 2 本なので緩和申請不要。
+
+---
+
+## 2.5. 米国番号の即時取得(050 取得までのつなぎ・Phase 2 先行検証用)
+
+**決定(2026-08-09)**: 日本 050 の KYC(2〜6 週)を待つ間、**書類審査不要の米国番号を即時取得**して Phase 2(電話)の技術検証(コンタクトフロー・Lex ボイスボット・Lambda 連携の疎通)を先行する。KYC 承認後に 050 へ差し替え、米国番号は解放する(§2.5-6)。
+
+> **位置づけ**: あくまで技術検証用のつなぎ番号。**日本の顧客向けの公開・案内には使わない**(発信者番号が +1 表示になり、日本からの架電は国際通話になるため)。
+
+### 2.5-1. 公式確認結果(2026-08-09 時点)
+
+| # | 確認事項 | 結果 | 出典 |
+|---|---|---|---|
+| 1 | 東京(ap-northeast-1)インスタンスから米国番号を取得できるか | **可**。米国 DID / Toll-free の Region Availability は「**All regions**」(例外なし)。要件ページも「All AWS Regions are supported—except Africa (Cape Town) and AWS GovCloud (US-West)—unless noted otherwise」で米国に例外記載なし | [Telecoms Country Coverage Guide (PDF)](https://d1v2gagwb6hfe1.cloudfront.net/Amazon_Connect_Telecoms_Coverage.pdf) United States 行 / [phone-number-requirements](https://docs.aws.amazon.com/connect/latest/adminguide/phone-number-requirements.html) |
+| 2 | 米国番号に KYC(書類)要件があるか | **なし**。United States は Local(DID)・Toll-free とも「Are there ID requirements? **No**」— サポートケース不要で**コンソール / API から即時取得** | [phone-number-requirements — United States (US)](https://docs.aws.amazon.com/connect/latest/adminguide/phone-number-requirements.html#us-requirements) |
+| 3 | claim API の実行リージョン | **インスタンスと同じリージョン(ap-northeast-1)で実行**。「You can call this API only in the same AWS Region where the … instance … was created」 | [ClaimPhoneNumber API](https://docs.aws.amazon.com/connect/latest/APIReference/API_ClaimPhoneNumber.html) |
+| 4 | 米国番号からの国際発信(日本宛) | **可**(US 行の International Outbound = ✔)。発信料は東京リージョンのレートカードに従う(§2.5-4) | 同 Coverage Guide United States 行 |
+
+**前提**: §4 の terraform apply 済みで Connect インスタンスが **ACTIVE** であること(`aws connect list-instances --region ap-northeast-1` で確認)。インスタンス ARN / ID は `terraform output` から取得する。
+
+### 2.5-2. 経路 A: AWS コンソール手順
+
+**実行者: ユーザー手動 / 所要: 10 分**
+
+出典: [claim-phone-number(Get a local toll-free or DID number)](https://docs.aws.amazon.com/connect/latest/adminguide/claim-phone-number.html)
+
+1. Connect 管理画面(インスタンスの Access URL)に Admin(または Phone numbers - Claim 権限のあるプロファイル)でログイン
+2. **チャネル(Channels)→ 電話番号(Phone numbers)→ 番号の取得(Claim a number)**
+3. **DID (Direct Inward Dialing)** タブ → 国 / 地域: **United States (+1)** を選択(米国は市外局番=エリアコードの指定も可)
+4. 表示された候補から 1 本選択 → 説明欄に `Phase 2 先行検証用(050 取得後に解放)` と入力
+5. **フロー / IVR** は任意(当面はデフォルトフローのままで着信確認可。後から §2.5-3 手順 4 や管理画面で変更可能)→ **保存**
+
+完了確認: 電話番号一覧に `+1...` が表示されること。または:
+
+```bash
+aws connect list-phone-numbers-v2 --region ap-northeast-1 \
+  --target-arn <インスタンス ARN> \
+  --query 'ListPhoneNumbersSummaryList[].{Number:PhoneNumber,Type:PhoneNumberType,Country:PhoneNumberCountryCode}'
+# → +1... が 1 件(Country: US)
+```
+
+> 番号が 1 本も表示されない場合: 国 = United States / タイプ = DID を選び直す。米国は KYC 不要のため §9 の「番号が出ない」トラブル(日本 050 特有)は該当しない。
+
+### 2.5-3. 経路 B: AWS CLI 手順(Claude 実施)
+
+**実行者: Claude(コマンド)+ ユーザー(IAM 権限付与)/ 所要: 権限付与 10 分 + 実行 10 分**
+
+出典: [search-available-phone-numbers](https://docs.aws.amazon.com/cli/latest/reference/connect/search-available-phone-numbers.html) / [claim-phone-number](https://docs.aws.amazon.com/cli/latest/reference/connect/claim-phone-number.html) / [associate-phone-number-contact-flow](https://docs.aws.amazon.com/cli/latest/reference/connect/associate-phone-number-contact-flow.html)
+
+#### 付与してほしい IAM ポリシー(ユーザー実施)
+
+Claude が使う IAM エンティティ(想定: `terraform_user`)に以下のインラインポリシーをアタッチする。`<ACCOUNT_ID>` / `<INSTANCE_ID>` は `terraform output` の値に置換(§3 の SSO AdministratorAccess で実行する場合は追加権限不要)。
+
+リソースタイプと Action の対応は公式の Actions リファレンス([Service Authorization Reference — Amazon Connect](https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonconnect.html))で確認済み: `SearchAvailablePhoneNumbers` / `ListPhoneNumbersV2` は `phone-number/*`(wildcard-phone-number)、`ClaimPhoneNumber` は instance + `phone-number/*`、`Describe/Update/Release/Associate/Disassociate` は `phone-number/<id>`(番号 ID は取得前に不明のため `*` で許可)、`AssociatePhoneNumberContactFlow` は contact-flow リソースも必要。
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "SearchAndClaimPhoneNumbers",
+      "Effect": "Allow",
+      "Action": [
+        "connect:SearchAvailablePhoneNumbers",
+        "connect:ListPhoneNumbersV2",
+        "connect:ClaimPhoneNumber"
+      ],
+      "Resource": [
+        "arn:aws:connect:ap-northeast-1:<ACCOUNT_ID>:phone-number/*",
+        "arn:aws:connect:ap-northeast-1:<ACCOUNT_ID>:instance/<INSTANCE_ID>"
+      ]
+    },
+    {
+      "Sid": "ManageClaimedPhoneNumbers",
+      "Effect": "Allow",
+      "Action": [
+        "connect:DescribePhoneNumber",
+        "connect:UpdatePhoneNumber",
+        "connect:AssociatePhoneNumberContactFlow",
+        "connect:DisassociatePhoneNumberContactFlow",
+        "connect:ReleasePhoneNumber",
+        "connect:ListContactFlows"
+      ],
+      "Resource": [
+        "arn:aws:connect:ap-northeast-1:<ACCOUNT_ID>:phone-number/*",
+        "arn:aws:connect:ap-northeast-1:<ACCOUNT_ID>:instance/<INSTANCE_ID>",
+        "arn:aws:connect:ap-northeast-1:<ACCOUNT_ID>:instance/<INSTANCE_ID>/contact-flow/*"
+      ]
+    }
+  ]
+}
+```
+
+アタッチ例(ユーザーが管理者権限で実行):
+
+```bash
+aws iam put-user-policy --user-name terraform_user \
+  --policy-name connect-phone-number-ops \
+  --policy-document file://connect-phone-number-policy.json
+```
+
+#### コマンド列(Claude 実行)
+
+> **注意**: claim 系 API は**インスタンスと同じリージョン(ap-northeast-1)で実行**する(§2.5-1 #3)。
+
+```bash
+# 0) インスタンス ARN / ID を terraform output から取得(出力名は outputs.tf に従う)
+cd /Users/t.hirai/develop/amazon-connect-poc/aws/terraform
+INSTANCE_ARN=$(terraform output -raw connect_instance_arn)
+INSTANCE_ID=$(terraform output -raw connect_instance_id)
+
+# 1) 取得可能な米国 DID 番号を検索
+aws connect search-available-phone-numbers \
+  --target-arn "$INSTANCE_ARN" \
+  --phone-number-country-code US \
+  --phone-number-type DID \
+  --max-items 10 \
+  --region ap-northeast-1
+```
+
+出力例:
+
+```json
+{
+  "AvailableNumbersList": [
+    { "PhoneNumber": "+12065551234", "PhoneNumberCountryCode": "US", "PhoneNumberType": "DID" },
+    { "PhoneNumber": "+13125555678", "PhoneNumberCountryCode": "US", "PhoneNumberType": "DID" }
+  ]
+}
+```
+
+```bash
+# 2) 1 本選んで claim(取得)
+aws connect claim-phone-number \
+  --target-arn "$INSTANCE_ARN" \
+  --phone-number "+12065551234" \
+  --phone-number-description "Phase 2 advance verification (temporary US number; release after JP 050 KYC approval)" \
+  --region ap-northeast-1
+# → { "PhoneNumberId": "xxxxxxxx-...", "PhoneNumberArn": "arn:aws:connect:ap-northeast-1:...:phone-number/xxxxxxxx-..." }
+
+# 3) 取得ステータス確認(CLAIMED になるまで確認。IN_PROGRESS なら少し待って再実行)
+aws connect describe-phone-number \
+  --phone-number-id <PhoneNumberId> \
+  --region ap-northeast-1 \
+  --query 'ClaimedPhoneNumberSummary.{Number:PhoneNumber,Status:PhoneNumberStatus.Status}'
+# → { "Number": "+12065551234", "Status": "CLAIMED" }
+# FAILED の場合は理由が Message に出る。FAILED から 1 日以内は再 claim 可、以降は在庫に戻る
+
+# 4) コンタクトフローへの関連付け(Phase 2 の検証フローができてから実施)
+aws connect list-contact-flows --instance-id "$INSTANCE_ID" --region ap-northeast-1 \
+  --query 'ContactFlowSummaryList[].{Name:Name,Id:Id,Type:ContactFlowType}'
+aws connect associate-phone-number-contact-flow \
+  --phone-number-id <PhoneNumberId> \
+  --instance-id "$INSTANCE_ID" \
+  --contact-flow-id <ContactFlowId> \
+  --region ap-northeast-1
+```
+
+完了確認:
+
+```bash
+aws connect list-phone-numbers-v2 --region ap-northeast-1 \
+  --target-arn "$INSTANCE_ARN" \
+  --query 'ListPhoneNumbersSummaryList[].{Number:PhoneNumber,Type:PhoneNumberType,Country:PhoneNumberCountryCode}'
+# → +1... が 1 件(Country: US)
+```
+
+### 2.5-4. コスト(米国番号・東京インスタンス)
+
+Asia Pacific (Tokyo) リージョンの Global Telephony レート([Connect Customer Pricing Appendix](https://aws.amazon.com/products/connect/customer/pricing/appendix/) の 2026-08-09 時点の値):
+
+| 項目 | 単価 | 備考 |
+|---|---|---|
+| 米国 DID 番号費 | **$0.06/日 ≈ $1.8/月** | 050($0.10/日)より安い。claim した時点から発生 |
+| 米国 DID への着信(テレフォニー) | $0.0040/分 | 別途サービス利用料 $0.038/分(§8)が加算 |
+| 発信: 東京インスタンス → 米国宛 | $0.0142/分 | |
+| 発信: 東京インスタンス → 日本宛 | **$0.0780/分** | 国際発信扱い。レートカード上は国単位(固定 / 携帯の区分なし) |
+
+> 目安: 番号維持 $1.8/月 + テスト通話 100 分(着信中心)でも **$10/月未満**。
+
+### 2.5-5. 検証時の留意点
+
+- **発信者番号は +1 表示**になる。日本の携帯へテスト発信すると国際着信として表示され、迷惑電話判定・着信拒否されることがある(検証者自身の端末で行う)
+- **日本からこの米国番号への架電は国際通話**になり、検証者の携帯キャリアの国際通話料(高額)が発生する。**着信検証は Connect のソフトフォン(CCP)・管理画面のテスト機能を中心に行い、実機からの国際発信は最小限にする**ことを推奨
+- 番号の claim / release を**180 日間にクォータの 200% を超えて繰り返すとブロック**される([claim-phone-number](https://docs.aws.amazon.com/connect/latest/adminguide/claim-phone-number.html))。今回は 1 本の claim → 1 回の release なので問題なし
+- **解放した番号は再取得できない**(§8 の 050 と同じ)。ただし米国番号は KYC 不要なので、必要なら別番号を即時再取得できる
+
+### 2.5-6. 050 承認後の差し替え・解放手順
+
+**実行者: ユーザー(§6-2)+ Claude(コマンド)/ 所要: 20 分**
+
+1. KYC 承認後、§6-2 のとおり 050 × 2 を claim する
+2. 検証フローの番号関連付けを 050 に付け替える:
+
+```bash
+# 050 側にフローを関連付け(番号 ID は list-phone-numbers-v2 で確認)
+aws connect associate-phone-number-contact-flow \
+  --phone-number-id <050 の PhoneNumberId> \
+  --instance-id "$INSTANCE_ID" \
+  --contact-flow-id <ContactFlowId> \
+  --region ap-northeast-1
+
+# 米国番号側のフロー関連付けを解除(任意。release すれば自動的に不要になる)
+aws connect disassociate-phone-number-contact-flow \
+  --phone-number-id <米国番号の PhoneNumberId> \
+  --instance-id "$INSTANCE_ID" \
+  --region ap-northeast-1
+```
+
+3. 050 への着信で検証フローが応答することを確認してから、米国番号を解放する:
+
+```bash
+aws connect release-phone-number \
+  --phone-number-id <米国番号の PhoneNumberId> \
+  --region ap-northeast-1
+```
+
+完了確認:
+
+```bash
+aws connect list-phone-numbers-v2 --region ap-northeast-1 \
+  --target-arn "$INSTANCE_ARN" \
+  --query 'ListPhoneNumbersSummaryList[].{Number:PhoneNumber,Country:PhoneNumberCountryCode}'
+# → +8150... × 2 のみ(+1... が消えている)。米国番号の日額課金 $0.06/日 が停止
+```
 
 ---
 
@@ -439,3 +665,12 @@ terraform apply tfplan-destroy
 - Customer authentication(チャット): <https://docs.aws.amazon.com/connect/latest/adminguide/customer-auth.html> / <https://docs.aws.amazon.com/connect/latest/adminguide/enable-connect-managed-auth.html>
 - 機能別リージョン提供状況: <https://docs.aws.amazon.com/connect/latest/adminguide/regions.html>
 - 料金: <https://aws.amazon.com/products/connect/customer/pricing/>
+
+§2.5(米国番号)関連(2026-08-09 時点):
+
+- Telecoms Country Coverage Guide(取得可能国 × リージョン): <https://d1v2gagwb6hfe1.cloudfront.net/Amazon_Connect_Telecoms_Coverage.pdf>
+- 番号取得手順(コンソール / API): <https://docs.aws.amazon.com/connect/latest/adminguide/claim-phone-number.html>
+- ClaimPhoneNumber API(実行リージョン制約): <https://docs.aws.amazon.com/connect/latest/APIReference/API_ClaimPhoneNumber.html>
+- CLI リファレンス: <https://docs.aws.amazon.com/cli/latest/reference/connect/search-available-phone-numbers.html> / <https://docs.aws.amazon.com/cli/latest/reference/connect/claim-phone-number.html> / <https://docs.aws.amazon.com/cli/latest/reference/connect/associate-phone-number-contact-flow.html>
+- IAM Actions リファレンス(Amazon Connect): <https://docs.aws.amazon.com/service-authorization/latest/reference/list_amazonconnect.html>
+- 料金 Appendix(Global Telephony・リージョン別レート): <https://aws.amazon.com/products/connect/customer/pricing/appendix/>
