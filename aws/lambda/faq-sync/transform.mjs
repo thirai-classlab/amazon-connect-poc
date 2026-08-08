@@ -1,13 +1,18 @@
 /**
- * Faq__c レコード → KB ドキュメント(S3 用 Markdown)整形。
+ * Faq__c レコード → KB ドキュメント(S3 用プレーンテキスト)整形。
  *
  * 副作用のない純関数のみを置くモジュール。I/O(Salesforce / S3)は index.mjs 側。
+ *
+ * 出力は faq/<Id>.txt(text/plain)。Q in Connect の KB インポート対象が
+ * .pdf/.txt/.docx/.html のみで .md は無視されるため。内容は frontmatter 付き
+ * Markdown テキストのまま(プレーンテキスト UTF-8 として取り込める)。
  */
 
 const KB_KEY_PREFIX = "faq/";
+const KB_KEY_EXTENSION = ".txt";
 const DEFAULT_CATEGORY = "未分類";
 const DEFAULT_AUDIENCE = "共通";
-const MARKDOWN_CONTENT_TYPE = "text/markdown; charset=utf-8";
+const PLAIN_TEXT_CONTENT_TYPE = "text/plain; charset=utf-8";
 
 /**
  * 1 件の Faq__c レコードを KB ドキュメントに整形する。
@@ -49,9 +54,9 @@ export function toKbDocument(record) {
   ].join("\n");
 
   return {
-    key: `${KB_KEY_PREFIX}${record.Id}.md`,
+    key: `${KB_KEY_PREFIX}${record.Id}${KB_KEY_EXTENSION}`,
     content,
-    contentType: MARKDOWN_CONTENT_TYPE,
+    contentType: PLAIN_TEXT_CONTENT_TYPE,
   };
 }
 

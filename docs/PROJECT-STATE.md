@@ -47,7 +47,8 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **AgentCore Gateway 稼働(2026-08-09)**: `amazon-connect-poc-mcp-bmuhek7jll` READY(2 段階 apply 完了・ツール 5 種登録済み)。MCP エンドポイント: `https://amazon-connect-poc-mcp-bmuhek7jll.gateway.bedrock-agentcore.ap-northeast-1.amazonaws.com/mcp`。terraform.tfvars(gitignore)に Gateway ID
 - **Q in Connect 稼働(2026-08-09・すべて CLI 構築)**: ドメイン `amazon-connect-poc-assistant`(39192a4e-…)/ AI エージェント `poc-self-service`(ORCHESTRATION・ja_JP・v1 公開・デフォルト設定済み)/ KB `faq-s3-kb`(EXTERNAL・S3 連携・FAQ 3 件 ACTIVE・search-content 確認済み・専用 CMK 約 $1/月)。S3 同期は EventBridge イベント駆動(新規/更新は自動、既存はインプレースコピーで発火)
 - **JWT 認証稼働中**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要
-- **Phase 1 残り**: ① faq-sync の .txt 化 ② MCP 統合登録(app-integrations create-application MCP_SERVER + connect create-integration-association APPLICATION — API 可能と確認済み)③ poc-self-service への MCP ツール 5 種追加(update-ai-agent → 新版 → デフォルト差替)④ チャット Widget 作成(コンソールのみ・ユーザー作業)⑤ フローに Q in Connect ブロック配置 ⑥ 会話テスト API で回帰テスト
+- **Phase 1 配線完了(2026-08-09 総合検証 12 項目 PASS)**: faq-sync .txt 化デプロイ済み(76 テスト PASS)/ MCP 統合登録済み(Application `e4414ba1-…` MCP_SERVER、**Namespace は Gateway ID 必須**という API 仕様)/ AI エージェント **v2 = 8 ツール**(ビルトイン 3 + MCP 5、create_case のみ実行前ユーザー確認 true)デフォルト設定済み / `query_assistant("家賃の支払日…")` で FAQ ヒット(score 0.713)/ create-case 実弾は起票→SOQL 確認→削除済み / terraform plan No changes
+- **Phase 1 残り**: ① チャット Widget 作成 + テストチャット(**ユーザー作業**・runbook §1)② 入口フロー作成(Q in Connect ブロック・Claude)③ 会話テスト API での回帰テスト(Claude)④ Cognito(任意・チャット認証強化)
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
 - **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
 

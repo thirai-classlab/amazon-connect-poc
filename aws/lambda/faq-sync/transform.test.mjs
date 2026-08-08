@@ -3,7 +3,9 @@
  *
  * 実行: node --test aws/lambda/faq-sync/
  *
- * Faq__c レコード → KB ドキュメント(S3 に置く Markdown)整形の純関数を検証する。
+ * Faq__c レコード → KB ドキュメント(S3 に置くプレーンテキスト)整形の純関数を検証する。
+ * Q in Connect の KB インポート対象は .pdf/.txt/.docx/.html のみのため、
+ * 出力キーは faq/<Id>.txt(text/plain)であること。
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
@@ -21,7 +23,7 @@ const PUBLISHED_RECORD = {
 };
 
 describe("toKbDocument", () => {
-  test("公開レコードを faq/<Id>.md キーの Markdown ドキュメントに整形する", () => {
+  test("公開レコードを faq/<Id>.txt キーのプレーンテキストドキュメントに整形する", () => {
     // Arrange
     const record = PUBLISHED_RECORD;
 
@@ -29,8 +31,8 @@ describe("toKbDocument", () => {
     const doc = toKbDocument(record);
 
     // Assert
-    assert.equal(doc.key, "faq/a00XX0000001AbCdE.md");
-    assert.equal(doc.contentType, "text/markdown; charset=utf-8");
+    assert.equal(doc.key, "faq/a00XX0000001AbCdE.txt");
+    assert.equal(doc.contentType, "text/plain; charset=utf-8");
     assert.match(doc.content, /^---\n/, "frontmatter で始まる");
     assert.match(doc.content, /id: a00XX0000001AbCdE/);
     assert.match(doc.content, /category: 契約/);
@@ -88,7 +90,7 @@ describe("faqRecordsToKbDocuments", () => {
 
     // Assert
     assert.equal(result.documents.length, 1);
-    assert.equal(result.documents[0].key, "faq/a00XX0000001AbCdE.md");
+    assert.equal(result.documents[0].key, "faq/a00XX0000001AbCdE.txt");
     assert.equal(result.skipped.length, 0, "非公開はエラーではなく静かに除外");
   });
 

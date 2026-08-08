@@ -5,8 +5,8 @@
  *   1. Secrets Manager から Salesforce JWT シークレットを取得
  *   2. JWT Bearer フローでアクセストークンを取得(../shared/salesforce-auth.mjs)
  *   3. Faq__c(公開のみ)を SOQL で取得
- *   4. transform.mjs の純関数で Markdown ドキュメントへ整形
- *   5. S3(faq/ プレフィックス)へ書き込み・削除済みレコードのオブジェクトを掃除
+ *   4. transform.mjs の純関数でプレーンテキスト(faq/<Id>.txt)ドキュメントへ整形
+ *   5. S3(faq/ プレフィックス)へ書き込み・生成キー集合に無いオブジェクト(旧 .md 含む)を掃除
  *
  * 必要な環境変数: SALESFORCE_SECRET_ARN / KB_BUCKET_NAME
  * 依存 SDK は Lambda ランタイム(nodejs22.x)同梱の AWS SDK v3 のみ。
