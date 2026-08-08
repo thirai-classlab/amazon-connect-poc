@@ -1,0 +1,116 @@
+/**
+ * BotRestApi のテスト
+ * POST /services/apexrest/bot/{action} のディスパッチとエンベロープ { success, data, error }
+ */
+@IsTest
+private class BotRestApiTest {
+    private static final String TENANT_MOBILE = '09011112222';
+    private static final String TENANT_E164 = '+819011112222';
+
+    @TestSetup
+    static void setup() {
+        Account ownerAccount = BotTestDataFactory.createOwnerAccount('テストオーナー');
+        Property__c property = BotTestDataFactory.createProperty('サンプルレジデンス', 'サンプルレジデンス', ownerAccount.Id);
+        Unit__c unit = BotTestDataFactory.createUnit(property.Id, '101', '空室');
+        unit.MaisokuUrl__c = 'https://example.com/maisoku/101.pdf';
+        update unit;
+        BotTestDataFactory.createTenantContact('入居者テスト', TENANT_MOBILE);
+    }
+
+    private static Map<String, Object> invokePost(String action, String body) {
+        RestRequest req = new RestRequest();
+        req.requestURI = '/bot/' + action;
+        req.httpMethod = 'POST';
+        req.requestBody = Blob.valueOf(body);
+        RestContext.request = req;
+        RestContext.response = new RestResponse();
+        BotRestApi.doPost();
+        return (Map<String, Object>) JSON.deserializeUntyped(RestContext.response.responseBody.toString());
+    }
+
+    @IsTest
+    static void doPostIdentifyReturnsSuccessEnvelope() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('identify', '{ "phoneE164": "' + TENANT_E164 + '" }');
+        Test.stopTest();
+
+        System.assertEquals(200, RestContext.response.statusCode, 'HTTP 200');
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        System.assertEquals(null, envelope.get('error'), 'error は null');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(true, data.get('found'), '入居者が特定されること');
+    }
+
+    @IsTest
+    static void doPostUnitAvailabilityReturnsUnits() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('unit-availability', '{ "propertyName": "サンプルレジデンス" }');
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(1, ((List<Object>) data.get('units')).size(), '部屋一覧が返ること');
+    }
+
+    @IsTest
+    static void doPostCreateCaseReturnsReceiptNumber() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'create-case',
+            '{ "connectContactId": "test-contact-1", "recordType": "修繕", "subject": "REST 経由起票" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertNotEquals(null, data.get('receiptNumber'), '受付番号が返ること');
+        System.assertNotEquals(null, data.get('caseNumber'), 'CaseNumber が返ること');
+    }
+
+    @IsTest
+    static void doPostSendDocReturnsDocuments() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'send-doc',
+            '{ "propertyName": "サンプルレジデンス", "roomNumber": "101" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(1, ((List<Object>) data.get('documents')).size(), 'マイソクが返ること');
+    }
+
+    @IsTest
+    static void doPostUnknownActionReturnsError() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('unknown-action', '{}');
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'HTTP 400(500 にしない)');
+        System.assertEquals(false, envelope.get('success'), 'success=false');
+        System.assert(String.valueOf(envelope.get('error')).contains('不明'), 'エラーメッセージ: ' + envelope.get('error'));
+    }
+
+    @IsTest
+    static void doPostInvalidJsonReturnsError() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('identify', '{ broken json');
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'HTTP 400(500 にしない)');
+        System.assertEquals(false, envelope.get('success'), 'success=false');
+        System.assertNotEquals(null, envelope.get('error'), 'エラーメッセージあり');
+    }
+
+    @IsTest
+    static void doPostValidationErrorReturnsSuccessFalse() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('identify', '{}');
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, '必須項目欠落は 400(500 にしない)');
+        System.assertEquals(false, envelope.get('success'), 'success=false');
+        System.assert(String.valueOf(envelope.get('error')).contains('phoneE164'), '明確なエラーメッセージ: ' + envelope.get('error'));
+    }
+}

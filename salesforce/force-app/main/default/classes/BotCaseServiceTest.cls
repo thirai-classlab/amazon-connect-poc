@@ -1,0 +1,177 @@
+/**
+ * BotCaseService のテスト
+ * /bot/create-case — RecordType 解決・受付番号採番・割当ルール発火
+ */
+@IsTest
+private class BotCaseServiceTest {
+    private static final String CONNECT_CONTACT_ID = 'a1b2c3d4-e5f6-7890-abcd-ef1234567890';
+
+    @TestSetup
+    static void setup() {
+        Account ownerAccount = BotTestDataFactory.createOwnerAccount('テストオーナー');
+        Property__c property = BotTestDataFactory.createProperty('サンプルレジデンス', 'サンプルレジデンス', ownerAccount.Id);
+        BotTestDataFactory.createUnit(property.Id, '101', '入居中');
+        BotTestDataFactory.createTenantContact('入居者テスト', '09011112222');
+    }
+
+    private static Map<String, Object> baseParams(String recordType) {
+        return new Map<String, Object>{
+            'connectContactId' => CONNECT_CONTACT_ID,
+            'recordType' => recordType,
+            'subject' => 'テスト起票'
+        };
+    }
+
+    @IsTest
+    static void createCaseCreatesRepairCaseWithReceiptNumber() {
+        Contact tenant = [SELECT Id FROM Contact WHERE LastName = '入居者テスト' LIMIT 1];
+        Unit__c unit = [SELECT Id FROM Unit__c WHERE RoomNumber__c = '101' LIMIT 1];
+        Map<String, Object> params = baseParams('Repair');
+        params.put('description', '蛇口から水漏れ');
+        params.put('contactId', String.valueOf(tenant.Id));
+        params.put('unitId', String.valueOf(unit.Id));
+        params.put('channel', 'voice');
+        params.put('callbackRequestedAt', '2026-08-10T10:00:00+09:00');
+
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(params);
+        Test.stopTest();
+
+        String caseNumber = (String) data.get('caseNumber');
+        String receiptNumber = (String) data.get('receiptNumber');
+        System.assertNotEquals(null, caseNumber, 'CaseNumber が返ること');
+        System.assertNotEquals(null, receiptNumber, '受付番号が返ること');
+        System.assert(Pattern.matches('^R\\d{8}-.+$', receiptNumber), '受付番号形式 R + 日付 + CaseNumber: ' + receiptNumber);
+        Case created = [
+            SELECT Subject, Description, Status, Origin, ContactId, Unit__c, RecordType.DeveloperName,
+                BotHandled__c, Channel__c, ConnectContactId__c, CallbackRequestedAt__c, ReceiptNumber__c, OwnerId
+            FROM Case
+            WHERE Id = :(Id) data.get('caseId')
+        ];
+        System.assertEquals('テスト起票', created.Subject, '件名');
+        System.assertEquals('蛇口から水漏れ', created.Description, '内容');
+        System.assertEquals('Repair', created.RecordType.DeveloperName, 'RecordType は修繕');
+        System.assertEquals(true, created.BotHandled__c, 'ボット対応フラグ');
+        System.assertEquals('電話', created.Channel__c, 'voice → 電話');
+        System.assertEquals('電話', created.Origin, 'Origin も 電話');
+        System.assertEquals(CONNECT_CONTACT_ID, created.ConnectContactId__c, 'Connect コンタクト ID');
+        System.assertEquals(tenant.Id, created.ContactId, 'Contact 紐付け');
+        System.assertEquals(unit.Id, created.Unit__c, 'Unit 紐付け');
+        System.assertEquals(Datetime.newInstanceGmt(2026, 8, 10, 1, 0, 0), created.CallbackRequestedAt__c, '折り返し希望日時(JST→GMT)');
+        System.assertEquals(receiptNumber, created.ReceiptNumber__c, '受付番号が保存されていること');
+        System.assert(receiptNumber.endsWith(caseNumber), '受付番号は CaseNumber を含む');
+    }
+
+    @IsTest
+    static void createCaseResolvesJapaneseLabel() {
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(baseParams('クレーム'));
+        Test.stopTest();
+
+        Case created = [SELECT RecordType.DeveloperName FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals('Complaint', created.RecordType.DeveloperName, 'ラベル「クレーム」→ Complaint');
+    }
+
+    @IsTest
+    static void createCaseResolvesAlias() {
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(baseParams('解約'));
+        Test.stopTest();
+
+        Case created = [SELECT RecordType.DeveloperName FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals('ContractChange', created.RecordType.DeveloperName, '別名「解約」→ 更新・解約');
+    }
+
+    @IsTest
+    static void createCaseDefaultsChannelToPhone() {
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(baseParams('修繕'));
+        Test.stopTest();
+
+        Case created = [SELECT Channel__c, RecordType.DeveloperName FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals('電話', created.Channel__c, 'channel 未指定は電話(ボイスボット既定)');
+        System.assertEquals('Repair', created.RecordType.DeveloperName, '別名「修繕」→ Repair');
+    }
+
+    @IsTest
+    static void createCaseMapsChatChannel() {
+        Map<String, Object> params = baseParams('家賃');
+        params.put('channel', 'chat');
+
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(params);
+        Test.stopTest();
+
+        Case created = [SELECT Channel__c, Origin FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals('チャット', created.Channel__c, 'chat → チャット');
+        System.assertEquals('チャット', created.Origin, 'Origin も チャット');
+    }
+
+    @IsTest
+    static void createCaseGeneratesUniqueReceiptNumbers() {
+        Test.startTest();
+        Map<String, Object> first = BotCaseService.createCase(baseParams('その他'));
+        Map<String, Object> second = BotCaseService.createCase(baseParams('その他'));
+        Test.stopTest();
+
+        System.assertNotEquals(first.get('receiptNumber'), second.get('receiptNumber'), '受付番号は一意');
+    }
+
+    @IsTest
+    static void createCaseRejectsUnknownRecordType() {
+        try {
+            BotCaseService.createCase(baseParams('営業'));
+            System.assert(false, 'BotValidationException が発生すること');
+        } catch (BotValidationException e) {
+            System.assert(e.getMessage().contains('recordType'), '指定可能値の案内: ' + e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void createCaseRejectsMissingSubject() {
+        Map<String, Object> params = baseParams('修繕');
+        params.remove('subject');
+        try {
+            BotCaseService.createCase(params);
+            System.assert(false, 'BotValidationException が発生すること');
+        } catch (BotValidationException e) {
+            System.assert(e.getMessage().contains('subject'), '必須エラー: ' + e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void createCaseRejectsInvalidCallbackDatetime() {
+        Map<String, Object> params = baseParams('修繕');
+        params.put('callbackRequestedAt', 'tomorrow');
+        try {
+            BotCaseService.createCase(params);
+            System.assert(false, 'BotValidationException が発生すること');
+        } catch (BotValidationException e) {
+            System.assert(e.getMessage().contains('ISO8601'), '日時形式エラー: ' + e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void createCaseRejectsInvalidContactId() {
+        Map<String, Object> params = baseParams('修繕');
+        params.put('contactId', 'not-an-id');
+        try {
+            BotCaseService.createCase(params);
+            System.assert(false, 'BotValidationException が発生すること');
+        } catch (BotValidationException e) {
+            System.assert(e.getMessage().contains('contactId'), 'ID 形式エラー: ' + e.getMessage());
+        }
+    }
+
+    @IsTest
+    static void createCaseRejectsUnknownChannel() {
+        Map<String, Object> params = baseParams('修繕');
+        params.put('channel', 'fax');
+        try {
+            BotCaseService.createCase(params);
+            System.assert(false, 'BotValidationException が発生すること');
+        } catch (BotValidationException e) {
+            System.assert(e.getMessage().contains('channel'), 'チャネル値エラー: ' + e.getMessage());
+        }
+    }
+}

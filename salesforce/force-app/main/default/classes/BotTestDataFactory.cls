@@ -23,6 +23,18 @@ public class BotTestDataFactory {
         return con;
     }
 
+
+    public static Contact createBrokerContact(String lastName, String phone, Id accountId) {
+        Contact con = new Contact(
+            LastName = lastName,
+            MobilePhone = phone,
+            ContactRole__c = '仲介担当者',
+            AccountId = accountId
+        );
+        insert con;
+        return con;
+    }
+
     public static Property__c createProperty(String name, String kana, Id ownerId) {
         Property__c prop = new Property__c(
             Name = name,
