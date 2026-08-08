@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>UnitCompact</fullName>
+    <fields>Name</fields>
+    <fields>Status__c</fields>
+    <fields>Rent__c</fields>
+    <fields>AvailableDate__c</fields>
+    <label>部屋要約</label>
+</CompactLayout>

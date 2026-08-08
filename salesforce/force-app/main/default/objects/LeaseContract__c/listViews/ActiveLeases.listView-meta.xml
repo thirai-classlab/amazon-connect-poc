@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ActiveLeases</fullName>
+    <columns>NAME</columns>
+    <columns>Tenant__c</columns>
+    <columns>Unit__c</columns>
+    <columns>StartDate__c</columns>
+    <columns>EndDate__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>契約中</value>
+    </filters>
+    <label>契約中一覧</label>
+</ListView>
