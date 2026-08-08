@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Property__c</fullName>
+    <label>物件</label>
+    <required>true</required>
+    <type>Lookup</type>
+    <referenceTo>Property__c</referenceTo>
+    <relationshipLabel>建物管理タスク</relationshipLabel>
+    <relationshipName>MaintenanceTasks</relationshipName>
+    <deleteConstraint>Restrict</deleteConstraint>
+</CustomField>

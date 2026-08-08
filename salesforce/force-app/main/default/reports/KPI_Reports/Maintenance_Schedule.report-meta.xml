@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Property__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.TaskType__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.IsLegal__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.ScheduledDate__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Status__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Vendor__c</field>
+    </columns>
+    <description>今後30日以内に予定されている点検・工事タスク(KPI: 点検予定)</description>
+    <format>Tabular</format>
+    <name>点検予定30日</name>
+    <reportType>CustomEntity$MaintenanceTask__c</reportType>
+    <rowLimit>99</rowLimit>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <sortColumn>MaintenanceTask__c.ScheduledDate__c</sortColumn>
+    <sortOrder>Asc</sortOrder>
+    <timeFrameFilter>
+        <dateColumn>MaintenanceTask__c.ScheduledDate__c</dateColumn>
+        <interval>INTERVAL_NEXT30</interval>
+    </timeFrameFilter>
+</Report>

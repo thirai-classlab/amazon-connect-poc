@@ -32,6 +32,14 @@
                     <behavior>Edit</behavior>
                     <field>AppliedDate__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>DecidedDate__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>LeadTimeDays__c</field>
+                </layoutItems>
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>
         </layoutSections>

@@ -22,6 +22,18 @@
                     <behavior>Edit</behavior>
                     <field>ManagementType__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>TotalUnitCount__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>VacantUnitCount__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>OccupancyRate__c</field>
+                </layoutItems>
             </layoutColumns>
             <layoutColumns>
                 <layoutItems>
@@ -158,5 +170,13 @@
             <fields>RuleType__c</fields>
             <fields>CollectionSchedule__c</fields>
             <relatedList>PropertyRule__c.Property__c</relatedList>
+        </relatedLists>
+        <relatedLists>
+            <fields>NAME</fields>
+            <fields>TaskType__c</fields>
+            <fields>ScheduledDate__c</fields>
+            <fields>Status__c</fields>
+            <fields>Vendor__c</fields>
+            <relatedList>MaintenanceTask__c.Property__c</relatedList>
         </relatedLists>
 </Layout>

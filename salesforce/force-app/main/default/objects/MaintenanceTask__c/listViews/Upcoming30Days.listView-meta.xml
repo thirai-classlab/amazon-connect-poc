@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Upcoming30Days</fullName>
+    <columns>NAME</columns>
+    <columns>Property__c</columns>
+    <columns>TaskType__c</columns>
+    <columns>IsLegal__c</columns>
+    <columns>ScheduledDate__c</columns>
+    <columns>Status__c</columns>
+    <columns>Vendor__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>ScheduledDate__c</field>
+        <operation>equals</operation>
+        <value>NEXT_N_DAYS:30</value>
+    </filters>
+    <label>今後30日の予定</label>
+</ListView>

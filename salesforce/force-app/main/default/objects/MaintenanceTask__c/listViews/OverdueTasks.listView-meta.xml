@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OverdueTasks</fullName>
+    <columns>NAME</columns>
+    <columns>Property__c</columns>
+    <columns>TaskType__c</columns>
+    <columns>ScheduledDate__c</columns>
+    <columns>OverdueDays__c</columns>
+    <columns>Status__c</columns>
+    <columns>Vendor__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>OverdueDays__c</field>
+        <operation>greaterThan</operation>
+        <value>0</value>
+    </filters>
+    <label>期限超過タスク</label>
+</ListView>

@@ -70,6 +70,29 @@
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>
         </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>退去情報</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>TerminationReason__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>MoveOutDate__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>TenancyDays__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
         <relatedLists>
             <fields>NAME</fields>
             <fields>BillingMonth__c</fields>

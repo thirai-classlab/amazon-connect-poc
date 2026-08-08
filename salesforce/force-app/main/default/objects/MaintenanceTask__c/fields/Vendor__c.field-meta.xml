@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Vendor__c</fullName>
+    <label>業者</label>
+    <type>Lookup</type>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>建物管理タスク</relationshipLabel>
+    <relationshipName>MaintenanceTasks</relationshipName>
+    <deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

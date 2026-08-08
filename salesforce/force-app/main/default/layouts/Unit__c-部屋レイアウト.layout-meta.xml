@@ -259,4 +259,12 @@
         <relatedLists>
             <relatedList>Case.Unit__c</relatedList>
         </relatedLists>
+        <relatedLists>
+            <fields>NAME</fields>
+            <fields>Medium__c</fields>
+            <fields>Status__c</fields>
+            <fields>InquiryCount__c</fields>
+            <fields>Cost__c</fields>
+            <relatedList>Advertisement__c.Unit__c</relatedList>
+        </relatedLists>
 </Layout>

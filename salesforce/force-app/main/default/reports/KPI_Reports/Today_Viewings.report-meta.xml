@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>ViewingReservation__c.ReservedAt__c</field>
+    </columns>
+    <columns>
+        <field>ViewingReservation__c.Unit__c</field>
+    </columns>
+    <columns>
+        <field>ViewingReservation__c.Broker__c</field>
+    </columns>
+    <columns>
+        <field>ViewingReservation__c.KeyHandover__c</field>
+    </columns>
+    <description>今後7日以内の予約ステータスの内見予約(KPI: 直近内見予約)</description>
+    <filter>
+        <criteriaItems>
+            <column>ViewingReservation__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>予約</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>直近の内見予約</name>
+    <reportType>CustomEntity$ViewingReservation__c</reportType>
+    <rowLimit>99</rowLimit>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <sortColumn>ViewingReservation__c.ReservedAt__c</sortColumn>
+    <sortOrder>Asc</sortOrder>
+    <timeFrameFilter>
+        <dateColumn>ViewingReservation__c.ReservedAt__c</dateColumn>
+        <interval>INTERVAL_NEXT7</interval>
+    </timeFrameFilter>
+</Report>

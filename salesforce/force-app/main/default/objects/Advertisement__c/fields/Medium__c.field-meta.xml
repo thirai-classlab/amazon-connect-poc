@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Medium__c</fullName>
+    <label>掲載媒体</label>
+    <required>true</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+                <value>
+                    <fullName>SUUMO</fullName>
+                    <default>false</default>
+                    <label>SUUMO</label>
+                </value>
+                <value>
+                    <fullName>at home</fullName>
+                    <default>false</default>
+                    <label>at home</label>
+                </value>
+                <value>
+                    <fullName>ITANDI BB</fullName>
+                    <default>false</default>
+                    <label>ITANDI BB</label>
+                </value>
+                <value>
+                    <fullName>自社サイト</fullName>
+                    <default>false</default>
+                    <label>自社サイト</label>
+                </value>
+                <value>
+                    <fullName>その他</fullName>
+                    <default>false</default>
+                    <label>その他</label>
+                </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

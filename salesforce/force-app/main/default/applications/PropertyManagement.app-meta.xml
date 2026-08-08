@@ -30,6 +30,8 @@
     <tabs>ViewingReservation__c</tabs>
     <tabs>LeaseContract__c</tabs>
     <tabs>RentInvoice__c</tabs>
+    <tabs>Advertisement__c</tabs>
+    <tabs>MaintenanceTask__c</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>
     <uiType>Lightning</uiType>

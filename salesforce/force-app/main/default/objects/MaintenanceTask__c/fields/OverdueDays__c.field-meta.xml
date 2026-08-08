@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OverdueDays__c</fullName>
+    <label>超過日数</label>
+    <formula>IF(ISBLANK(CompletedDate__c) &amp;&amp; ScheduledDate__c &lt; TODAY(), TODAY() - ScheduledDate__c, NULL)</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <precision>4</precision>
+    <scale>0</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

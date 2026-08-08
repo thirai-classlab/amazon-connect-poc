@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PropertyKind__c</fullName>
+    <label>物件種別</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+                <value>
+                    <fullName>単身向けマンション</fullName>
+                    <default>false</default>
+                    <label>単身向けマンション</label>
+                </value>
+                <value>
+                    <fullName>ファミリー向けマンション</fullName>
+                    <default>false</default>
+                    <label>ファミリー向けマンション</label>
+                </value>
+                <value>
+                    <fullName>アパート</fullName>
+                    <default>false</default>
+                    <label>アパート</label>
+                </value>
+                <value>
+                    <fullName>戸建</fullName>
+                    <default>false</default>
+                    <label>戸建</label>
+                </value>
+                <value>
+                    <fullName>その他</fullName>
+                    <default>false</default>
+                    <label>その他</label>
+                </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
