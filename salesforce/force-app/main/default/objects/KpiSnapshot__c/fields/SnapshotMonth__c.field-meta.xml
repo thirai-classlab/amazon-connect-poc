@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SnapshotMonth__c</fullName>
+    <label>対象年月</label>
+    <required>true</required>
+    <type>Text</type>
+    <length>7</length>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+    <externalId>true</externalId>
+    <description>YYYY-MM 形式。upsert キー</description>
+</CustomField>

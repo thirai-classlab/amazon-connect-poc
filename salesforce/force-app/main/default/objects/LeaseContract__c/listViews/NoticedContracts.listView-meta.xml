@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>NoticedContracts</fullName>
+    <columns>NAME</columns>
+    <columns>Tenant__c</columns>
+    <columns>Unit__c</columns>
+    <columns>MoveOutDate__c</columns>
+    <columns>EndDate__c</columns>
+    <columns>Rent__c</columns>
+    <columns>Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>Status__c</field>
+        <operation>equals</operation>
+        <value>解約予告</value>
+    </filters>
+    <label>解約予告中</label>
+</ListView>

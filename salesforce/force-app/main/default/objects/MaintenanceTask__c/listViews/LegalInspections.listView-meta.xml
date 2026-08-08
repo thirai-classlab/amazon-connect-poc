@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LegalInspections</fullName>
+    <columns>NAME</columns>
+    <columns>Property__c</columns>
+    <columns>TaskType__c</columns>
+    <columns>ScheduledDate__c</columns>
+    <columns>Status__c</columns>
+    <columns>Vendor__c</columns>
+    <columns>IsLegal__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>IsLegal__c</field>
+        <operation>equals</operation>
+        <value>1</value>
+    </filters>
+    <filters>
+        <field>Status__c</field>
+        <operation>notEqual</operation>
+        <value>完了</value>
+    </filters>
+    <label>法定点検</label>
+</ListView>

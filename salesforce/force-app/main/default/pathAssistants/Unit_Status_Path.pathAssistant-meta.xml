@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Unit__c</entityName>
+    <fieldName>Status__c</fieldName>
+    <masterLabel>空室ステータスパス</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Rent__c</fieldNames>
+        <fieldNames>VacantDays__c</fieldNames>
+        <fieldNames>AvailableDate__c</fieldNames>
+        <fieldNames>AdFee__c</fieldNames>
+        <info>&lt;p&gt;賃料・広告料を確認し、広告掲載と内見予約を促進してください。空室日数が長期化している場合は募集条件の見直しを検討します。&lt;/p&gt;</info>
+        <picklistValueName>空室</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ViewingAvailableFrom__c</fieldNames>
+        <fieldNames>KeyManagement__c</fieldNames>
+        <info>&lt;p&gt;入居申込の審査状況を「申込」関連リストで確認してください。後続の内見希望はセカンド受付として扱います。&lt;/p&gt;</info>
+        <picklistValueName>申込中</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>LeaseType__c</fieldNames>
+        <fieldNames>ContractTerm__c</fieldNames>
+        <info>&lt;p&gt;賃貸契約が有効です。問い合わせはサポート Case で管理されます。&lt;/p&gt;</info>
+        <picklistValueName>入居中</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>AvailableDate__c</fieldNames>
+        <fieldNames>ViewingAvailableFrom__c</fieldNames>
+        <info>&lt;p&gt;退去予定日と入居可能日を確定し、先行募集(退去予定広告)の開始を検討してください。&lt;/p&gt;</info>
+        <picklistValueName>退去予定</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>CurrentCondition__c</fieldNames>
+        <fieldNames>AvailableDate__c</fieldNames>
+        <info>&lt;p&gt;原状回復・リフォームの完了予定を確認し、完了次第「空室」へ変更して募集を再開してください。&lt;/p&gt;</info>
+        <picklistValueName>リフォーム中</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>__MASTER__</recordTypeName>
+</PathAssistant>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PipelineAmount__c</fullName>
+    <label>受託パイプライン額</label>
+    <type>Currency</type>
+    <precision>18</precision>
+    <scale>0</scale>
+    <description>スナップショット時点の未成立商談(受託営業)金額合計</description>
+</CustomField>

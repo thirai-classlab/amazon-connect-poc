@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RentBilled__c</fullName>
+    <label>当月請求額</label>
+    <type>Currency</type>
+    <precision>18</precision>
+    <scale>0</scale>
+    <description>対象月の家賃請求合計</description>
+</CustomField>

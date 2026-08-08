@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ManagedUnits__c</fullName>
+    <label>管理戸数</label>
+    <type>Number</type>
+    <precision>5</precision>
+    <scale>0</scale>
+    <description>スナップショット時点の管理戸数(Unit 総数)</description>
+</CustomField>

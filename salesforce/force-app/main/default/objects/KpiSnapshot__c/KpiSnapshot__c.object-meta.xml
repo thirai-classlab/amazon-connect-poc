@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>月次 KPI スナップショット。毎月 1 日にバッチで当月の経営指標を記録し、推移分析に使う</description>
+    <enableActivities>false</enableActivities>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <label>KPIスナップショット</label>
+    <nameField>
+        <label>スナップショット名</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>KPIスナップショット</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

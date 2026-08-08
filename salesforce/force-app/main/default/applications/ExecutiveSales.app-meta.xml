@@ -16,23 +16,34 @@
         <type>Flexipage</type>
         <pageOrSobjectType>Property__c</pageOrSobjectType>
     </actionOverrides>
-    <description>物件・部屋・契約・申込マスタの管理アプリ(概要設計 §5-1)</description>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Case_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Case</pageOrSobjectType>
+    </actionOverrides>
+    <actionOverrides>
+        <actionName>View</actionName>
+        <content>Application_Record_Page</content>
+        <formFactor>Large</formFactor>
+        <skipRecordTypeSelect>false</skipRecordTypeSelect>
+        <type>Flexipage</type>
+        <pageOrSobjectType>Application__c</pageOrSobjectType>
+    </actionOverrides>
+    <description>KPI ダッシュボード閲覧と管理受託営業(商談)管理</description>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
     <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
-    <label>物件管理</label>
+    <label>経営・受託営業</label>
     <navType>Standard</navType>
-    <tabs>Property__c</tabs>
-    <tabs>Unit__c</tabs>
-    <tabs>PropertyRule__c</tabs>
-    <tabs>Application__c</tabs>
-    <tabs>ViewingReservation__c</tabs>
-    <tabs>LeaseContract__c</tabs>
-    <tabs>RentInvoice__c</tabs>
-    <tabs>Advertisement__c</tabs>
-    <tabs>MaintenanceTask__c</tabs>
+    <tabs>standard-Dashboard</tabs>
+    <tabs>standard-report</tabs>
+    <tabs>standard-Opportunity</tabs>
     <tabs>standard-Account</tabs>
-    <tabs>standard-Contact</tabs>
+    <tabs>Property__c</tabs>
+    <tabs>KpiSnapshot__c</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

@@ -4,16 +4,109 @@
     <backgroundFadeDirection>Diagonal</backgroundFadeDirection>
     <backgroundStartColor>#FFFFFF</backgroundStartColor>
     <dashboardType>SpecifiedUser</dashboardType>
-    <description>経営層向け: 稼働率・空室・滞納・解約理由・受託パイプライン</description>
+    <description>経営層向け: 上段=成長(管理戸数・稼働率)、中段=収益(請求・未収・パイプライン)、下段=リスク(純増・解約理由)</description>
     <isGridLayout>false</isGridLayout>
     <leftSection>
+        <columnSize>Medium</columnSize>
+        <components>
+            <chartAxisRange>Auto</chartAxisRange>
+            <componentType>Line</componentType>
+            <displayUnits>Auto</displayUnits>
+            <enableHover>true</enableHover>
+            <expandOthers>true</expandOthers>
+            <header>成長: 管理戸数</header>
+            <legendPosition>Bottom</legendPosition>
+            <report>KPI_Reports/Managed_Units_Trend</report>
+            <showPercentage>false</showPercentage>
+            <showTotal>false</showTotal>
+            <showValues>true</showValues>
+            <sortBy>RowLabelAscending</sortBy>
+            <title>管理戸数推移(月次)</title>
+        </components>
+        <components>
+            <chartAxisRange>Auto</chartAxisRange>
+            <componentType>ColumnGrouped</componentType>
+            <displayUnits>Auto</displayUnits>
+            <enableHover>true</enableHover>
+            <expandOthers>true</expandOthers>
+            <header>収益: 請求と未収</header>
+            <legendPosition>Bottom</legendPosition>
+            <report>KPI_Reports/Revenue_Delinquency_Trend</report>
+            <showPercentage>false</showPercentage>
+            <showTotal>false</showTotal>
+            <showValues>false</showValues>
+            <sortBy>RowLabelAscending</sortBy>
+            <title>請求・未収推移(月次)</title>
+        </components>
+        <components>
+            <chartAxisRange>Auto</chartAxisRange>
+            <componentType>LineGroupedCumulative</componentType>
+            <displayUnits>Auto</displayUnits>
+            <enableHover>true</enableHover>
+            <expandOthers>true</expandOthers>
+            <header>リスク: 契約の純増</header>
+            <legendPosition>Bottom</legendPosition>
+            <report>KPI_Reports/Net_Growth_Trend</report>
+            <showPercentage>false</showPercentage>
+            <showTotal>false</showTotal>
+            <showValues>true</showValues>
+            <sortBy>RowLabelAscending</sortBy>
+            <title>純増分析(累積: 新規 vs 解約)</title>
+        </components>
+    </leftSection>
+    <middleSection>
+        <columnSize>Medium</columnSize>
+        <components>
+            <chartAxisRange>Auto</chartAxisRange>
+            <componentType>Line</componentType>
+            <displayUnits>Auto</displayUnits>
+            <enableHover>true</enableHover>
+            <expandOthers>true</expandOthers>
+            <header>成長: 稼働率</header>
+            <legendPosition>Bottom</legendPosition>
+            <report>KPI_Reports/Occupancy_Trend</report>
+            <showPercentage>false</showPercentage>
+            <showTotal>false</showTotal>
+            <showValues>false</showValues>
+            <sortBy>RowLabelAscending</sortBy>
+            <title>稼働率推移(月次)</title>
+        </components>
+        <components>
+            <componentType>Metric</componentType>
+            <displayUnits>Auto</displayUnits>
+            <header>収益: 未収リスク</header>
+            <indicatorBreakpoint1>300000.0</indicatorBreakpoint1>
+            <indicatorBreakpoint2>1000000.0</indicatorBreakpoint2>
+            <indicatorHighColor>#C25454</indicatorHighColor>
+            <indicatorLowColor>#54C254</indicatorLowColor>
+            <indicatorMiddleColor>#C2C254</indicatorMiddleColor>
+            <metricLabel>未収残高(入金済以外)</metricLabel>
+            <report>KPI_Reports/Delinquent_Open_Amount</report>
+            <title>未収額</title>
+        </components>
+        <components>
+            <chartAxisRange>Auto</chartAxisRange>
+            <componentType>Donut</componentType>
+            <displayUnits>Auto</displayUnits>
+            <enableHover>true</enableHover>
+            <expandOthers>true</expandOthers>
+            <header>リスク: 退去要因</header>
+            <legendPosition>Bottom</legendPosition>
+            <report>KPI_Reports/Termination_Reasons</report>
+            <showPercentage>true</showPercentage>
+            <showTotal>true</showTotal>
+            <sortBy>RowValueDescending</sortBy>
+            <title>解約理由の内訳</title>
+        </components>
+    </middleSection>
+    <rightSection>
         <columnSize>Medium</columnSize>
         <components>
             <componentType>Gauge</componentType>
             <displayUnits>Auto</displayUnits>
             <gaugeMax>100.0</gaugeMax>
             <gaugeMin>0.0</gaugeMin>
-            <header>稼働率</header>
+            <header>成長: 現在の稼働率</header>
             <indicatorBreakpoint1>70.0</indicatorBreakpoint1>
             <indicatorBreakpoint2>90.0</indicatorBreakpoint2>
             <indicatorHighColor>#54C254</indicatorHighColor>
@@ -22,70 +115,22 @@
             <report>KPI_Reports/Property_Occupancy</report>
             <showPercentage>false</showPercentage>
             <showTotal>true</showTotal>
-            <title>平均稼働率</title>
+            <title>現在稼働率(目標 90%)</title>
         </components>
-        <components>
-            <componentType>Metric</componentType>
-            <displayUnits>Auto</displayUnits>
-            <header>滞納・未収</header>
-            <indicatorBreakpoint1>300000.0</indicatorBreakpoint1>
-            <indicatorBreakpoint2>1000000.0</indicatorBreakpoint2>
-            <indicatorHighColor>#C25454</indicatorHighColor>
-            <indicatorLowColor>#54C254</indicatorLowColor>
-            <indicatorMiddleColor>#C2C254</indicatorMiddleColor>
-            <metricLabel>請求金額合計</metricLabel>
-            <report>KPI_Reports/Delinquency_Status</report>
-            <title>滞納・未収金額</title>
-        </components>
-    </leftSection>
-    <middleSection>
-        <columnSize>Medium</columnSize>
         <components>
             <chartAxisRange>Auto</chartAxisRange>
             <componentType>Bar</componentType>
             <displayUnits>Auto</displayUnits>
             <enableHover>true</enableHover>
             <expandOthers>true</expandOthers>
-            <header>空室</header>
-            <legendPosition>Bottom</legendPosition>
-            <report>KPI_Reports/Vacancy_Status</report>
-            <showPercentage>false</showPercentage>
-            <showTotal>false</showTotal>
-            <showValues>true</showValues>
-            <sortBy>RowLabelAscending</sortBy>
-            <title>空室状況</title>
-        </components>
-        <components>
-            <chartAxisRange>Auto</chartAxisRange>
-            <componentType>Donut</componentType>
-            <displayUnits>Auto</displayUnits>
-            <enableHover>true</enableHover>
-            <expandOthers>true</expandOthers>
-            <header>退去分析</header>
-            <legendPosition>Bottom</legendPosition>
-            <report>KPI_Reports/Termination_Reasons</report>
-            <showPercentage>true</showPercentage>
-            <showTotal>true</showTotal>
-            <sortBy>RowValueDescending</sortBy>
-            <title>解約理由</title>
-        </components>
-    </middleSection>
-    <rightSection>
-        <columnSize>Medium</columnSize>
-        <components>
-            <chartAxisRange>Auto</chartAxisRange>
-            <componentType>Bar</componentType>
-            <displayUnits>Auto</displayUnits>
-            <enableHover>true</enableHover>
-            <expandOthers>true</expandOthers>
-            <header>受託営業</header>
+            <header>収益: 受託営業</header>
             <legendPosition>Bottom</legendPosition>
             <report>KPI_Reports/Acquisition_Pipeline</report>
             <showPercentage>false</showPercentage>
             <showTotal>false</showTotal>
             <showValues>true</showValues>
             <sortBy>RowLabelAscending</sortBy>
-            <title>受託パイプライン</title>
+            <title>受託パイプライン(ステージ別)</title>
         </components>
     </rightSection>
     <runningUser>thirai+pmc@classlab.co.jp</runningUser>

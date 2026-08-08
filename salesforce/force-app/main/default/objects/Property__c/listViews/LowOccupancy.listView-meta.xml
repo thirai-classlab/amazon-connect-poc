@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LowOccupancy</fullName>
+    <columns>NAME</columns>
+    <columns>Address__c</columns>
+    <columns>TotalUnitCount__c</columns>
+    <columns>VacantUnitCount__c</columns>
+    <columns>OccupancyRate__c</columns>
+    <columns>ManagementType__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>OccupancyRate__c</field>
+        <operation>lessThan</operation>
+        <value>70</value>
+    </filters>
+    <label>稼働率低</label>
+</ListView>

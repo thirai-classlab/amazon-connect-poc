@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>OccupancyRate__c</fullName>
+    <label>稼働率</label>
+    <type>Number</type>
+    <precision>5</precision>
+    <scale>1</scale>
+    <description>スナップショット時点の稼働率(%)。履歴値のため数式ではなく実数で保持</description>
+</CustomField>

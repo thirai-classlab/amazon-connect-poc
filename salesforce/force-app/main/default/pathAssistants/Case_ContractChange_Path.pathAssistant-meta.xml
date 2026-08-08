@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathAssistant xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <entityName>Case</entityName>
+    <fieldName>Status</fieldName>
+    <masterLabel>サポートパス(契約変更)</masterLabel>
+    <pathAssistantSteps>
+        <fieldNames>Priority</fieldNames>
+        <fieldNames>Channel__c</fieldNames>
+        <fieldNames>BotHandled__c</fieldNames>
+        <fieldNames>ReceiptNumber__c</fieldNames>
+        <info>&lt;p&gt;優先度と受付チャネルを確認してください。ボット対応で完結している場合は内容を確認のうえクローズします。&lt;/p&gt;</info>
+        <picklistValueName>New</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>ContactId</fieldNames>
+        <fieldNames>Unit__c</fieldNames>
+        <fieldNames>LeaseContract__c</fieldNames>
+        <info>&lt;p&gt;お客様・契約・部屋のひも付けを確認し、一次対応を記録してください。&lt;/p&gt;</info>
+        <picklistValueName>Working</picklistValueName>
+    </pathAssistantSteps>
+    <pathAssistantSteps>
+        <fieldNames>Priority</fieldNames>
+        <fieldNames>EscalatedToHuman__c</fieldNames>
+        <info>&lt;p&gt;有人エスカレーション済みです。対応期限と優先度を見直してください。&lt;/p&gt;</info>
+        <picklistValueName>Escalated</picklistValueName>
+    </pathAssistantSteps>
+    <recordTypeName>ContractChange</recordTypeName>
+</PathAssistant>
