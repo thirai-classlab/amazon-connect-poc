@@ -29,6 +29,10 @@ Amazon Connect + Salesforce による CRM + ボイスボット + チャットボ
 
 ## 開発プロセス
 
+### タスク実行の原則
+- **追加タスクはすべてサブエージェント(Agent tool)に委譲して実行する**。メインセッションは要件整理・タスク分解・委譲・結果検証・報告に専念する
+- サブエージェントへの委譲時は、対象パス・完了条件・検証手順(deploy / テスト実行)を明示する
+
 1. **設計起案**: 新機能・仕様変更は `docs/draft/<slug>.md` に起案し、承認を得てから実装
 2. **TDD(Probity で強制)**: Apex / LWC / Lambda の実装コードは failing test を先に書く。
    ルールは `probity.config.ts`、hook は `.claude/settings.json` に定義

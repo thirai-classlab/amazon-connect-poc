@@ -74,6 +74,76 @@
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>
         </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>建物詳細</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>BuiltYearMonth__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>TotalFloors__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>TotalUnits__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ConstructionCompany__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>NearestStation__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>WalkMinutes__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ManagerType__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>GarbageDisposal24h__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>駐車場・駐輪場</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ParkingType__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ParkingFee__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>HasBicycleParking__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>HasMotorcycleParking__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
         <relatedLists>
             <fields>NAME</fields>
             <fields>RoomNumber__c</fields>

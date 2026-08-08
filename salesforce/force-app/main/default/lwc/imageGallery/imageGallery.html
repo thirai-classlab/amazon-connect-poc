@@ -1,0 +1,52 @@
+<template>
+    <lightning-card title="画像ギャラリー" icon-name="standard:photo">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-file-upload
+                label="画像をアップロード"
+                name="imageUploader"
+                accept={acceptedFormats}
+                record-id={recordId}
+                onuploadfinished={handleUploadFinished}
+                multiple
+            ></lightning-file-upload>
+
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="読み込み中" size="medium"></lightning-spinner>
+            </template>
+
+            <template if:true={hasImages}>
+                <div class="gallery-grid slds-m-top_medium">
+                    <template for:each={images} for:item="image">
+                        <div key={image.versionId} class="gallery-item">
+                            <img
+                                src={image.thumbnailUrl}
+                                alt={image.title}
+                                data-content-document-id={image.contentDocumentId}
+                                onclick={handlePreview}
+                            />
+                            <div class="gallery-item-footer">
+                                <span class="gallery-title slds-truncate" title={image.title}>{image.title}</span>
+                                <template if:true={image.isMain}>
+                                    <lightning-badge label="メイン"></lightning-badge>
+                                </template>
+                                <lightning-button-icon
+                                    icon-name="utility:pin"
+                                    alternative-text="メイン画像に設定"
+                                    title="メイン画像に設定"
+                                    data-version-id={image.versionId}
+                                    onclick={handleSetMain}
+                                ></lightning-button-icon>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:false={hasImages}>
+                <template if:false={isLoading}>
+                    <p class="slds-m-top_medium slds-text-color_weak">画像はまだ登録されていません</p>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
