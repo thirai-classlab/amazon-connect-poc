@@ -39,8 +39,12 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 4. **番号方針(2026-08-09 確定)**: **PoC は米国番号のみで実施**(KYC 不要・即時・$0.06/日、東京インスタンスから取得可を公式確認済み。手順: runbook §2.5)。**050 × 2 の KYC 申請は本番移行の判断時まで保留**(必要書類: 法人 3 点、リードタイム 2〜6 週・最大 60 日 — 本番 Go 判断の 1.5 ヶ月前までに申請開始すること。手順: runbook §2)
 5. Cognito(チャット Customer authentication 用。アプリクライアントは**シークレットなし**必須)
 
-### AWS 側の状態(2026-08-08)
-- **Terraform 完成・plan 済み(26 add / apply 未実行)**: アカウント 350655711289 / terraform_user / ap-northeast-1。Connect インスタンス + 営業時間 + キュー 5 本 + Lambda 2 本(mcp-server スタブ / faq-sync 実装済み・テスト 8/8)+ IAM + Secrets(`connect-poc/salesforce-jwt` プレースホルダ)+ S3 KB
+### AWS 側の状態(2026-08-09 apply 完了・稼働中)
+- **Terraform apply 済み(26 リソース・ドリフトなし)**: アカウント 350655711289 / プロファイル `person-aws` / ap-northeast-1
+- **Connect インスタンス ACTIVE**: `813195c2-d918-4568-804a-be9ee1413b17`(alias: amazon-connect-poc-350655711289)+ 営業時間 + キュー 5 本
+- **米国番号取得済み**: `+1 402-810-7536`(PhoneNumberId: 52f1f8c9-2745-4a21-b947-a245818f8d98、$0.06/日。フロー未紐付け。050 移行時に release)
+- Lambda: mcp-server(ヘルスチェック疎通 OK)/ faq-sync(JWT 投入待ち)。S3 KB: `amazon-connect-poc-kb-350655711289`。Secrets: `connect-poc/salesforce-jwt`(**実値未投入**)
+- terraform_user のインラインポリシー: `amazonconnect`(番号操作)+ `connect-poc-terraform-extra`(apply 用に追加: connect:*/DS/events/secretsmanager 限定。**PoC 撤収時に削除**)
 - **Runbook 作成済み**: `docs/runbook/aws-phase0-setup.md`(KYC 申請 → IAM → terraform apply → JWT 実値投入 → コンソール手動設定 → 検証 9 項目 → destroy)
 - **設計へのフィードバック(要確認・runbook §0)**: ①番号リードタイムは公式 2〜6 週(設計想定より長い)②サードパーティ MCP ツールは **Bedrock AgentCore Gateway 経由**で Connect に登録(Discovery URL + allowed audiences、30 秒タイムアウト)— Lambda MCP 設計は可能だが接続点が Gateway になるため **Phase 1 着手前に bot-architecture-2026.md への反映と再承認が必要**。③Bedrock モデルアクセス許可は不要(Connect マネージド)
 
