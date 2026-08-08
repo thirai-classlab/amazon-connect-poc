@@ -39,6 +39,7 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>物件管理</label>
     <navType>Standard</navType>
+    <tabs>Building_Dashboard_Page</tabs>
     <tabs>Property__c</tabs>
     <tabs>MaintenanceTask__c</tabs>
     <tabs>Unit__c</tabs>

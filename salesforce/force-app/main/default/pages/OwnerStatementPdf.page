@@ -1,0 +1,130 @@
+<apex:page standardController="OwnerStatement__c" renderAs="pdf"
+           showHeader="false" sidebar="false" standardStylesheets="false"
+           applyHtmlTag="true" applyBodyTag="true">
+    <head>
+        <style type="text/css">
+            @page {
+                size: A4 portrait;
+                margin: 20mm 18mm;
+            }
+            body {
+                font-family: "Arial Unicode MS";
+                font-size: 11pt;
+                color: #1a1a1a;
+            }
+            .title {
+                text-align: center;
+                font-size: 18pt;
+                font-weight: bold;
+                letter-spacing: 6pt;
+                margin: 0 0 4pt 0;
+            }
+            .subtitle {
+                text-align: center;
+                font-size: 12pt;
+                margin: 0 0 24pt 0;
+            }
+            .meta-table {
+                width: 100%;
+                margin-bottom: 20pt;
+            }
+            .owner-name {
+                font-size: 13pt;
+                font-weight: bold;
+                border-bottom: 1.5pt solid #1a1a1a;
+                padding-bottom: 3pt;
+            }
+            .company {
+                text-align: right;
+                font-size: 10pt;
+                color: #444444;
+            }
+            .summary {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20pt;
+            }
+            .summary th, .summary td {
+                border: 0.8pt solid #666666;
+                padding: 8pt 10pt;
+            }
+            .summary th {
+                background-color: #eef2f7;
+                text-align: left;
+                width: 45%;
+                font-weight: normal;
+            }
+            .summary td {
+                text-align: right;
+            }
+            .summary tr.total th, .summary tr.total td {
+                background-color: #dce6f2;
+                font-weight: bold;
+                font-size: 12pt;
+            }
+            .note-block {
+                border: 0.8pt solid #999999;
+                padding: 8pt 10pt;
+                min-height: 40pt;
+                font-size: 10pt;
+                margin-bottom: 24pt;
+            }
+            .note-label {
+                font-size: 9pt;
+                color: #555555;
+                margin-bottom: 2pt;
+            }
+            .footer {
+                text-align: right;
+                font-size: 9pt;
+                color: #444444;
+            }
+        </style>
+    </head>
+
+    <div class="title">月次収支報告書</div>
+    <div class="subtitle">対象月: {!OwnerStatement__c.StatementMonth__c}(報告書番号: {!OwnerStatement__c.Name})</div>
+
+    <table class="meta-table">
+        <tr>
+            <td style="width: 55%;">
+                <div class="owner-name">{!OwnerStatement__c.Owner__r.Name} 様</div>
+            </td>
+            <td class="company">
+                管理会社: {!$Organization.Name}<br/>
+                管理料率: <apex:outputField value="{!OwnerStatement__c.FeeRate__c}"/> %
+            </td>
+        </tr>
+    </table>
+
+    <table class="summary">
+        <tr>
+            <th>賃料収入(入金済)</th>
+            <td><apex:outputField value="{!OwnerStatement__c.RentIncome__c}"/></td>
+        </tr>
+        <tr>
+            <th>管理手数料</th>
+            <td>- <apex:outputField value="{!OwnerStatement__c.ManagementFee__c}"/></td>
+        </tr>
+        <tr>
+            <th>修繕・工事費</th>
+            <td>- <apex:outputField value="{!OwnerStatement__c.MaintenanceCost__c}"/></td>
+        </tr>
+        <tr class="total">
+            <th>お振込金額(送金額)</th>
+            <td><apex:outputField value="{!OwnerStatement__c.RemittanceAmount__c}"/></td>
+        </tr>
+    </table>
+
+    <div class="note-label">備考</div>
+    <div class="note-block">
+        <apex:outputField value="{!OwnerStatement__c.Note__c}"/>
+    </div>
+
+    <div class="footer">
+        発行日:
+        <apex:outputText value="{0,date,yyyy'年'MM'月'dd'日'}">
+            <apex:param value="{!TODAY()}"/>
+        </apex:outputText>
+    </div>
+</apex:page>

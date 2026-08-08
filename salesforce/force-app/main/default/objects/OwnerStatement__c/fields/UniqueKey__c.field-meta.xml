@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>UniqueKey__c</fullName>
+    <label>一意キー</label>
+    <type>Text</type>
+    <length>40</length>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+    <externalId>true</externalId>
+    <description>OwnerId-YYYY-MM 形式。オーナー × 対象月の一意性を保証(サービスが設定)</description>
+</CustomField>

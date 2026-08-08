@@ -68,6 +68,14 @@
         <relatedList>Property__c.Owner__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>NAME</fields>
+        <fields>StatementMonth__c</fields>
+        <fields>RentIncome__c</fields>
+        <fields>RemittanceAmount__c</fields>
+        <fields>Status__c</fields>
+        <relatedList>OwnerStatement__c.Owner__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <relatedList>RelatedContactList</relatedList>
     </relatedLists>
     <relatedLists>

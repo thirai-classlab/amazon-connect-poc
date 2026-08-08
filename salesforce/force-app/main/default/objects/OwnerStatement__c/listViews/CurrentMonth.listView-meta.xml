@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ListView xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>CurrentMonth</fullName>
+    <columns>NAME</columns>
+    <columns>StatementMonth__c</columns>
+    <columns>Owner__c</columns>
+    <columns>RentIncome__c</columns>
+    <columns>RemittanceAmount__c</columns>
+    <columns>Status__c</columns>
+    <filterScope>Everything</filterScope>
+    <filters>
+        <field>CREATED_DATE</field>
+        <operation>equals</operation>
+        <value>THIS_MONTH</value>
+    </filters>
+    <label>今月作成分</label>
+</ListView>

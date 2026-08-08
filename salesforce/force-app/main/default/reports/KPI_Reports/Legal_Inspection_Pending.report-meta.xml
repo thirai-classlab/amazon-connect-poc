@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Property__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.TaskType__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.ScheduledDate__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Status__c</field>
+    </columns>
+    <columns>
+        <field>MaintenanceTask__c.Vendor__c</field>
+    </columns>
+    <description>法定点検のうち未完了(完了以外)のタスク(KPI: 法定点検遵守)</description>
+    <filter>
+        <booleanFilter>1 AND 2</booleanFilter>
+        <criteriaItems>
+            <column>MaintenanceTask__c.IsLegal__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>1</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>MaintenanceTask__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>notEqual</operator>
+            <value>完了</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>法定点検未完了</name>
+    <reportType>CustomEntity$MaintenanceTask__c</reportType>
+    <rowLimit>99</rowLimit>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <sortColumn>MaintenanceTask__c.ScheduledDate__c</sortColumn>
+    <sortOrder>Asc</sortOrder>
+    <timeFrameFilter>
+        <dateColumn>MaintenanceTask__c.ScheduledDate__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

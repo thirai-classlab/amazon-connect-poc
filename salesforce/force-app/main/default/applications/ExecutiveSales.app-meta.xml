@@ -39,11 +39,13 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>経営・受託営業</label>
     <navType>Standard</navType>
+    <tabs>Exec_Dashboard_Page</tabs>
     <tabs>standard-Dashboard</tabs>
     <tabs>standard-report</tabs>
     <tabs>standard-Opportunity</tabs>
     <tabs>standard-Account</tabs>
     <tabs>Property__c</tabs>
     <tabs>KpiSnapshot__c</tabs>
+    <tabs>OwnerStatement__c</tabs>
     <uiType>Lightning</uiType>
 </CustomApplication>

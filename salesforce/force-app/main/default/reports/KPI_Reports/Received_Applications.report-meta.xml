@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Application__c.AppliedDate__c</field>
+    </columns>
+    <columns>
+        <field>Application__c.Unit__c</field>
+    </columns>
+    <columns>
+        <field>Application__c.Broker__c</field>
+    </columns>
+    <columns>
+        <field>Application__c.Applicant__c</field>
+    </columns>
+    <description>受付ステータスのまま審査に進んでいない要対応の入居申込(KPI: 要対応申込)</description>
+    <filter>
+        <criteriaItems>
+            <column>Application__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>受付</value>
+        </criteriaItems>
+    </filter>
+    <format>Tabular</format>
+    <name>要対応・受付申込</name>
+    <reportType>CustomEntity$Application__c</reportType>
+    <rowLimit>99</rowLimit>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <sortColumn>Application__c.AppliedDate__c</sortColumn>
+    <sortOrder>Asc</sortOrder>
+    <timeFrameFilter>
+        <dateColumn>Application__c.AppliedDate__c</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

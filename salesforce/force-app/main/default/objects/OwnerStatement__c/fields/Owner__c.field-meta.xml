@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Owner__c</fullName>
+    <label>オーナー</label>
+    <required>true</required>
+    <type>Lookup</type>
+    <referenceTo>Account</referenceTo>
+    <relationshipLabel>オーナー収支報告</relationshipLabel>
+    <relationshipName>OwnerStatements</relationshipName>
+    <deleteConstraint>Restrict</deleteConstraint>
+</CustomField>

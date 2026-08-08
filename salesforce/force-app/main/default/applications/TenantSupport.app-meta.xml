@@ -39,6 +39,7 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>入居者サポート</label>
     <navType>Standard</navType>
+    <tabs>Support_Dashboard_Page</tabs>
     <tabs>standard-Case</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>LeaseContract__c</tabs>

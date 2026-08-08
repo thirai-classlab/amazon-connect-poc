@@ -39,6 +39,7 @@
     <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
     <label>リーシング</label>
     <navType>Standard</navType>
+    <tabs>Leasing_Dashboard_Page</tabs>
     <tabs>Unit__c</tabs>
     <tabs>Advertisement__c</tabs>
     <tabs>ViewingReservation__c</tabs>
