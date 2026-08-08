@@ -4,6 +4,12 @@ variable "aws_region" {
   default     = "ap-northeast-1"
 }
 
+variable "aws_profile" {
+  description = "AWS CLI profile used for authentication (account 350655711289)"
+  type        = string
+  default     = "person-aws"
+}
+
 variable "project_name" {
   description = "Project identifier used for resource naming and tagging"
   type        = string

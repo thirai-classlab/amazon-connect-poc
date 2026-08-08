@@ -25,6 +25,8 @@
 
 **実行者: ユーザー手動 / 所要: 15 分**
 
+> **プロファイル前提(2026-08-09 決定)**: 本 PoC のアカウント **350655711289** は、この端末では **`person-aws`** プロファイル(IAM ユーザー `terraform_user`)。本書のすべての aws コマンドは実行前に `export AWS_PROFILE=person-aws` を済ませるか、`--profile person-aws` を付けて実行する。Terraform は `providers.tf` の `aws_profile` 変数(デフォルト `person-aws`)で自動的にこのプロファイルを使う。
+
 | # | 項目 | 確認コマンド / 方法 | 期待結果 |
 |---|---|---|---|
 | 1 | AWS アカウント(本 PoC 用) | AWS コンソールにログイン | 請求先が意図したアカウント |
@@ -37,8 +39,9 @@
 
 ```bash
 # まとめて確認
+export AWS_PROFILE=person-aws
 aws --version
-aws sts get-caller-identity
+aws sts get-caller-identity        # → Account 350655711289 / user/terraform_user
 aws configure get region   # ap-northeast-1 でなければ: aws configure set region ap-northeast-1
 terraform version
 ```
