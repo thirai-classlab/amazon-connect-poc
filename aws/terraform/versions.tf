@@ -12,8 +12,10 @@ terraform {
 
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "~> 6.0"
+      source = "hashicorp/aws"
+      # >= 6.18: aws_bedrockagentcore_gateway / aws_bedrockagentcore_gateway_target が必要
+      # (承認済み起案 docs/draft/mcp-agentcore-gateway-update.md §2-5)
+      version = "~> 6.18"
     }
     archive = {
       source  = "hashicorp/archive"

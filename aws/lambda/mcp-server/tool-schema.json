@@ -1,0 +1,112 @@
+[
+  {
+    "name": "identify",
+    "description": "着信者の電話番号(E.164 形式)から Salesforce の顧客情報を照会する。呼者区分(tenant=入居者 / broker=仲介業者 / unknown=不明)、連絡先(contact)、取引先(account)、有効な賃貸借契約の一覧(物件名・部屋番号・賃料・契約期間など)、未クローズの問い合わせ Case 一覧(前回対応者含む)を一括で返す。会話の冒頭で必ず 1 回呼び出し、挨拶のパーソナライズと文脈把握に使うこと。該当者がいない場合は found=false が返る。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phoneE164": {
+          "type": "string",
+          "description": "発信者の電話番号。E.164 形式(例: +819012345678、パターン: ^\\+[1-9][0-9]{6,14}$)"
+        }
+      },
+      "required": ["phoneE164"]
+    }
+  },
+  {
+    "name": "unit-availability",
+    "description": "物件名(部分一致・カナ名可)と任意の部屋番号で空室状況(物確)を照会する。仲介業者からの物確・内見可否の問い合わせで使用する。物件が一意に特定できた場合は部屋ごとの募集状況(空室か・家賃・共益費・敷金礼金・入居可能日・内見可能日・AD・フリーレント・鍵管理・現況など)を返す。複数物件が一致した場合は found=false で candidates に候補一覧が返るので、候補を提示して絞り込んでから再度呼び出すこと。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "propertyName": {
+          "type": "string",
+          "description": "物件名(部分一致で検索。カナ名でも可。例: サンプルコート)"
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "部屋番号(例: 101)。指定すると該当する部屋のみ返す。省略時は全部屋を返す"
+        }
+      },
+      "required": ["propertyName"]
+    }
+  },
+  {
+    "name": "create-case",
+    "description": "問い合わせ内容を Salesforce に Case(問い合わせレコード)として起票する。会話で用件と必要情報を確認できた時点で呼び出す。成功すると受付番号(receiptNumber)が返るので、必ず顧客に読み上げて伝えること。本ツールは起票のみを行い、金銭変更・契約変更・暗証番号の開示は実行できない。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectContactId": {
+          "type": "string",
+          "description": "Amazon Connect のコンタクト ID(現在の会話セッションの一意 ID)"
+        },
+        "recordType": {
+          "type": "string",
+          "description": "問い合わせ種別。指定可能: Repair(修繕・設備)/ Complaint(クレーム)/ ContractChange(更新・解約)/ KeyAccess(鍵・入退室)/ Rent(家賃)/ BrokerInquiry(物確・内見)/ Other(その他)。日本語の別名(修繕・クレーム・解約 など)でも可"
+        },
+        "subject": {
+          "type": "string",
+          "description": "件名(問い合わせ内容の要約。50 文字以内目安)"
+        },
+        "description": {
+          "type": "string",
+          "description": "問い合わせ内容の詳細(会話内容の要約。経緯・希望・確認済み事項を含める)"
+        },
+        "contactId": {
+          "type": "string",
+          "description": "identify で特定した Salesforce Contact のレコード ID"
+        },
+        "unitId": {
+          "type": "string",
+          "description": "関連する部屋(Unit)の Salesforce レコード ID"
+        },
+        "callbackRequestedAt": {
+          "type": "string",
+          "description": "折り返し希望日時。ISO8601 形式(例: 2026-08-10T10:00:00+09:00)"
+        },
+        "channel": {
+          "type": "string",
+          "description": "問い合わせチャネル。指定可能: voice(音声通話)/ phone(電話)/ chat(チャット)/ sms / other。省略時は電話扱い"
+        }
+      },
+      "required": ["connectContactId", "recordType", "subject"]
+    }
+  },
+  {
+    "name": "send-doc",
+    "description": "部屋の送付可能な資料(募集図面マイソク・物件画像・VR 内見)の URL 一覧を照会する。unitId、または propertyName と roomNumber の両方、のどちらかで部屋を指定すること(unit-availability の結果に unitId が含まれる)。本ツールはデータ照会のみで、URL の送付(チャット添付・SMS リンク)は Connect 側の機能で行う。資料が未登録の場合は documents が空になる。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "description": "部屋(Unit)の Salesforce レコード ID(unit-availability の結果から取得)。これを指定する場合 propertyName / roomNumber は不要"
+        },
+        "propertyName": {
+          "type": "string",
+          "description": "物件名(部分一致)。unitId を指定しない場合は roomNumber とセットで必須"
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "部屋番号(例: 101)。unitId を指定しない場合は propertyName とセットで必須"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "sms-otp",
+    "description": "音声通話中の本人確認のため、発信者の携帯電話番号へ SMS でワンタイムパスワードを送信する。【Phase 2 で提供予定】現在は未提供のため、呼び出しても success=false(NotImplemented)が返る。本人確認が必要な場合は Return to Control で人のオペレーターへ引き継ぐこと。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phoneE164": {
+          "type": "string",
+          "description": "送信先の携帯電話番号。E.164 形式(例: +819012345678、パターン: ^\\+[1-9][0-9]{6,14}$)"
+        }
+      },
+      "required": ["phoneE164"]
+    }
+  }
+]

@@ -38,6 +38,21 @@ output "kb_bucket_name" {
   value       = aws_s3_bucket.kb.bucket
 }
 
+output "agentcore_gateway_id" {
+  description = "AgentCore Gateway ID. Set this as agentcore_gateway_allowed_audiences in terraform.tfvars (2nd-stage apply) and as the allowed audience for the Connect integration"
+  value       = aws_bedrockagentcore_gateway.mcp.gateway_id
+}
+
+output "agentcore_gateway_url" {
+  description = "AgentCore Gateway MCP endpoint URL (used by the Connect MCP server integration)"
+  value       = aws_bedrockagentcore_gateway.mcp.gateway_url
+}
+
+output "agentcore_gateway_discovery_url" {
+  description = "OIDC discovery URL configured for the gateway inbound auth (Connect instance as IdP)"
+  value       = local.connect_oidc_discovery_url
+}
+
 output "salesforce_jwt_secret_arn" {
   description = "Secrets Manager ARN for the Salesforce JWT credentials (populate the value manually, see secrets.tf)"
   value       = aws_secretsmanager_secret.salesforce_jwt.arn

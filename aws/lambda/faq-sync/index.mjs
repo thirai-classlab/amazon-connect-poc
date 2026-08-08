@@ -3,7 +3,7 @@
  *
  * EventBridge スケジュール(1 日 1 回)で起動し、
  *   1. Secrets Manager から Salesforce JWT シークレットを取得
- *   2. JWT Bearer フローでアクセストークンを取得(salesforce-auth.mjs)
+ *   2. JWT Bearer フローでアクセストークンを取得(../shared/salesforce-auth.mjs)
  *   3. Faq__c(公開のみ)を SOQL で取得
  *   4. transform.mjs の純関数で Markdown ドキュメントへ整形
  *   5. S3(faq/ プレフィックス)へ書き込み・削除済みレコードのオブジェクトを掃除
@@ -22,7 +22,7 @@ import {
   GetSecretValueCommand,
 } from "@aws-sdk/client-secrets-manager";
 
-import { getSalesforceAccessToken } from "./salesforce-auth.mjs";
+import { getSalesforceAccessToken } from "../shared/salesforce-auth.mjs";
 import { faqRecordsToKbDocuments } from "./transform.mjs";
 
 const SF_API_VERSION = "v62.0";

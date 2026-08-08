@@ -1,24 +1,63 @@
 /**
- * mcp-server Lambda: Connect AI agents 用 MCP サーバの器(スタブ)。
+ * mcp-server Lambda: Connect AI agents 用 MCP ツール実装(AgentCore Gateway の Lambda target)。
  *
- * 現段階はヘルスチェック応答のみ。MCP ツール実装(identify / unit-availability /
- * create-case / send-doc / sms-otp)は Apex REST /bot/* の I/F 確定後に別タスクで実装する。
+ * Gateway が MCP の tools/call を通常の Lambda 呼び出しへ変換するため、MCP プロトコル実装は不要。
+ *   - event   = ツール引数のマップ(tool-schema.json の inputSchema どおり)
+ *   - ツール名 = context.clientContext.custom.bedrockAgentCoreToolName("target___tool" 形式)
  *
- * Salesforce 認証情報は SALESFORCE_SECRET_ARN(Secrets Manager)から取得する設計。
+ * ツール: identify / unit-availability / create-case / send-doc(+ sms-otp は Phase 2 スタブ)。
+ * Salesforce へは JWT Bearer(Secrets Manager: SALESFORCE_SECRET_ARN)で認証し
+ * Apex REST /services/apexrest/bot/* を呼ぶ。応答は常に構造化 JSON
+ * ({ success, data } または { success:false, error, errorType })で返し、例外を握りつぶさない。
+ *
+ * 設計: docs/draft/mcp-agentcore-gateway-update.md §5-2
  */
-const SERVICE_NAME = "connect-poc-mcp-server";
+import { extractToolName, dispatchTool, ToolInputError } from "./tools.mjs";
+import { createSalesforceClient } from "./salesforce-client.mjs";
 
-export const handler = async (event) => {
-  console.log("mcp-server invoked:", JSON.stringify(event ?? {}));
+const TIMEOUT_ERROR_MESSAGE =
+  "Salesforce への接続がタイムアウトしました。時間をおいて再試行してください。";
+const INTERNAL_ERROR_MESSAGE =
+  "内部エラーが発生しました。時間をおいて再試行してください。";
 
-  return {
-    statusCode: 200,
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      status: "ok",
-      service: SERVICE_NAME,
-      message: "Health check stub. MCP tools are not implemented yet.",
-      timestamp: new Date().toISOString(),
-    }),
+/** AbortSignal.timeout 起因の fetch 失敗(undici は name "TimeoutError" の DOMException で reject) */
+function isTimeoutError(error) {
+  return error?.name === "TimeoutError";
+}
+
+let defaultClient = null;
+
+/** 既定の Salesforce クライアント(コンテナ生存中は再利用してセッションキャッシュを効かせる) */
+function getDefaultCallBotApi() {
+  defaultClient ??= createSalesforceClient();
+  return defaultClient.callBotApi;
+}
+
+/**
+ * ハンドラを生成する。テストでは callBotApi を注入して Salesforce 呼び出しをモックする。
+ *
+ * @param {{ callBotApi?: (action: string, payload: object) => Promise<{ status: number, envelope: unknown }> }} [overrides]
+ */
+export function createHandler({ callBotApi } = {}) {
+  return async (event, context) => {
+    try {
+      const toolName = extractToolName(context);
+      const api = callBotApi ?? getDefaultCallBotApi();
+      return await dispatchTool(toolName, event ?? {}, { callBotApi: api });
+    } catch (error) {
+      if (error instanceof ToolInputError) {
+        return { success: false, error: error.message, errorType: "InputValidationError" };
+      }
+      if (isTimeoutError(error)) {
+        console.error("mcp-server Salesforce fetch timeout:", error);
+        return { success: false, error: TIMEOUT_ERROR_MESSAGE, errorType: "TimeoutError" };
+      }
+      // 詳細(上流応答ボディ等)は CloudWatch にのみ残し、AI agent への応答は固定文言に絞る
+      // (内部構成情報の露出・外部由来テキストのコンテキスト混入を防ぐ)
+      console.error("mcp-server unhandled error:", error);
+      return { success: false, error: INTERNAL_ERROR_MESSAGE, errorType: "InternalError" };
+    }
   };
-};
+}
+
+export const handler = createHandler();

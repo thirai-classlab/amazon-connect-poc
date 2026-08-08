@@ -1,0 +1,482 @@
+/**
+ * tools.mjs の単体テスト(node:test)
+ *
+ * 実行: node --test aws/lambda/mcp-server/tools.test.mjs
+ *
+ * - extractToolName: AgentCore Gateway の "target___tool" 形式からのツール名抽出
+ * - tool-schema.json: ToolDefinition とディスパッチ表の整合
+ * - dispatchTool: 引数検証(純関数)・Apex REST 呼び出しペイロード・エラーマッピング
+ * Salesforce 呼び出しは callBotApi をモックして検証する。
+ */
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { extractToolName, dispatchTool, TOOL_NAMES, ToolInputError, E164_PATTERN } from "./tools.mjs";
+
+const toolSchema = JSON.parse(
+  readFileSync(new URL("./tool-schema.json", import.meta.url), "utf8"),
+);
+
+const APEX_CLASSES_DIR = new URL(
+  "../../../salesforce/force-app/main/default/classes/",
+  import.meta.url,
+);
+
+/** AgentCore Gateway(bedrock-agentcore-control)の SchemaDefinition が受け付けるフィールド */
+const GATEWAY_SCHEMA_KEYWORDS = ["type", "properties", "required", "items", "description"];
+
+/** Apex BotCaseService の CHANNEL_ALIASES が受け付ける英語キー(スキーマ description と同期) */
+const CHANNEL_VALUES = ["voice", "phone", "chat", "sms", "other"];
+
+function findToolDef(name) {
+  const def = toolSchema.find((d) => d.name === name);
+  assert.ok(def, `tool-schema.json に ${name} が存在する`);
+  return def;
+}
+
+const SUCCESS_RESULT = {
+  status: 200,
+  envelope: { success: true, data: { found: true }, error: null },
+};
+
+function createCallBotApiMock(result = SUCCESS_RESULT) {
+  const calls = [];
+  const fn = async (action, payload) => {
+    calls.push({ action, payload });
+    return result;
+  };
+  return { fn, calls };
+}
+
+function contextWithToolName(toolName) {
+  return { clientContext: { custom: { bedrockAgentCoreToolName: toolName } } };
+}
+
+describe("extractToolName", () => {
+  test("target___tool 形式から ___ 以降のツール名を取り出す", () => {
+    // Arrange
+    const context = contextWithToolName("connect-poc-tools___identify");
+
+    // Act
+    const name = extractToolName(context);
+
+    // Assert
+    assert.equal(name, "identify");
+  });
+
+  test("ハイフンを含むツール名も正しく取り出す", () => {
+    const name = extractToolName(contextWithToolName("connect-poc-tools___unit-availability"));
+    assert.equal(name, "unit-availability");
+  });
+
+  test("___ が複数ある場合は最後の ___ 以降を採用する", () => {
+    const name = extractToolName(contextWithToolName("a___b___create-case"));
+    assert.equal(name, "create-case");
+  });
+
+  test("区切りが無い場合は文字列全体をツール名として返す", () => {
+    const name = extractToolName(contextWithToolName("identify"));
+    assert.equal(name, "identify");
+  });
+
+  test("clientContext が無い場合は ToolInputError を投げる", () => {
+    assert.throws(() => extractToolName({}), ToolInputError);
+    assert.throws(() => extractToolName(undefined), ToolInputError);
+    assert.throws(() => extractToolName({ clientContext: { custom: {} } }), ToolInputError);
+  });
+});
+
+describe("tool-schema.json とディスパッチ表の整合", () => {
+  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(5 ツール)", () => {
+    const schemaNames = toolSchema.map((def) => def.name).sort();
+    const dispatchNames = [...TOOL_NAMES].sort();
+    assert.equal(schemaNames.length, 5);
+    assert.deepEqual(schemaNames, dispatchNames);
+  });
+
+  test("各 ToolDefinition は name / description / inputSchema(object)を持つ", () => {
+    for (const def of toolSchema) {
+      assert.equal(typeof def.name, "string", `${def.name}: name`);
+      assert.equal(typeof def.description, "string", `${def.name}: description`);
+      assert.ok(def.description.length >= 20, `${def.name}: description は AI agent 向けに十分な説明を持つ`);
+      assert.equal(def.inputSchema?.type, "object", `${def.name}: inputSchema.type`);
+      assert.equal(typeof def.inputSchema.properties, "object", `${def.name}: properties`);
+      const propertyKeys = Object.keys(def.inputSchema.properties);
+      for (const requiredKey of def.inputSchema.required ?? []) {
+        assert.ok(propertyKeys.includes(requiredKey), `${def.name}: required ${requiredKey} が properties に存在`);
+      }
+    }
+  });
+
+  test("各ツールの required がサービス仕様と一致する", () => {
+    const requiredByName = Object.fromEntries(
+      toolSchema.map((def) => [def.name, [...(def.inputSchema.required ?? [])].sort()]),
+    );
+    assert.deepEqual(requiredByName["identify"], ["phoneE164"]);
+    assert.deepEqual(requiredByName["unit-availability"], ["propertyName"]);
+    assert.deepEqual(requiredByName["create-case"], ["connectContactId", "recordType", "subject"]);
+    assert.deepEqual(requiredByName["send-doc"], []);
+    assert.deepEqual(requiredByName["sms-otp"], ["phoneE164"]);
+  });
+});
+
+describe("tool-schema.json: AgentCore Gateway SchemaDefinition 互換", () => {
+  /** Gateway の CreateGatewayTarget inlinePayload が受け付けないキーワードを再帰的に検知する */
+  function assertOnlyGatewayKeywords(schema, contextPath) {
+    for (const key of Object.keys(schema)) {
+      assert.ok(
+        GATEWAY_SCHEMA_KEYWORDS.includes(key),
+        `${contextPath}: SchemaDefinition 非対応のキーワード "${key}"(許可: ${GATEWAY_SCHEMA_KEYWORDS.join(" / ")})`,
+      );
+    }
+    for (const [name, child] of Object.entries(schema.properties ?? {})) {
+      assertOnlyGatewayKeywords(child, `${contextPath}.properties.${name}`);
+    }
+    if (schema.items) {
+      assertOnlyGatewayKeywords(schema.items, `${contextPath}.items`);
+    }
+  }
+
+  test("全 inputSchema が type / properties / required / items / description のみを使う", () => {
+    for (const def of toolSchema) {
+      assertOnlyGatewayKeywords(def.inputSchema, `${def.name}.inputSchema`);
+    }
+  });
+
+  test("phoneE164 の description は Lambda 実装の E164_PATTERN と同じパターン文字列を含む", () => {
+    for (const name of ["identify", "sms-otp"]) {
+      const description = findToolDef(name).inputSchema.properties.phoneE164.description;
+      assert.ok(
+        description.includes(E164_PATTERN.source),
+        `${name}.phoneE164 の description にパターン ${E164_PATTERN.source} を明記(pattern キーワードの代替)`,
+      );
+    }
+  });
+
+  test("channel の description は Apex CHANNEL_ALIASES の英語キーをすべて列挙する", () => {
+    const description = findToolDef("create-case").inputSchema.properties.channel.description;
+    const apexSource = readFileSync(new URL("BotCaseService.cls", APEX_CLASSES_DIR), "utf8");
+    for (const value of CHANNEL_VALUES) {
+      assert.ok(description.includes(value), `channel description に "${value}" を列挙(enum キーワードの代替)`);
+      assert.ok(apexSource.includes(`'${value}'`), `Apex CHANNEL_ALIASES に "${value}" が存在`);
+    }
+  });
+});
+
+describe("E.164 パターンの三重管理(schema / Lambda / Apex)ドリフト検知", () => {
+  test("tools.mjs の E164_PATTERN が Apex BotIdentifyService の E164_PATTERN と一致する", () => {
+    const apexSource = readFileSync(new URL("BotIdentifyService.cls", APEX_CLASSES_DIR), "utf8");
+    const compiled = apexSource.match(/Pattern\.compile\('([^']+)'\)/);
+    assert.ok(compiled, "BotIdentifyService.cls に Pattern.compile('...') が存在する");
+    const apexPattern = compiled[1].replace(/\\\\/g, "\\");
+    assert.equal(apexPattern, E164_PATTERN.source);
+  });
+});
+
+describe("dispatchTool: identify", () => {
+  test("phoneE164 を Apex REST /bot/identify に渡し data を返す", async () => {
+    // Arrange
+    const { fn, calls } = createCallBotApiMock();
+
+    // Act
+    const result = await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
+
+    // Assert
+    assert.deepEqual(calls, [{ action: "identify", payload: { phoneE164: "+819012345678" } }]);
+    assert.deepEqual(result, { success: true, data: { found: true } });
+  });
+
+  test("phoneE164 が無い場合は InputValidationError(Apex は呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("identify", {}, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /phoneE164/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("E.164 形式でない場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("identify", { phoneE164: "09012345678" }, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+
+  test("E.164 境界値: 最短 7 桁・最長 15 桁は受理する", async () => {
+    for (const phoneE164 of ["+1234567", "+123456789012345"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const result = await dispatchTool("identify", { phoneE164 }, { callBotApi: fn });
+      assert.equal(result.success, true, `${phoneE164} は受理される`);
+      assert.deepEqual(calls[0].payload, { phoneE164 });
+    }
+  });
+
+  test("E.164 境界値: 6 桁・16 桁・先頭 0 は InputValidationError", async () => {
+    for (const phoneE164 of ["+123456", "+1234567890123456", "+0123456789"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const result = await dispatchTool("identify", { phoneE164 }, { callBotApi: fn });
+      assert.equal(result.errorType, "InputValidationError", `${phoneE164} は拒否される`);
+      assert.equal(calls.length, 0);
+    }
+  });
+});
+
+describe("dispatchTool: unit-availability", () => {
+  test("propertyName のみの場合は roomNumber を含めないペイロードで呼ぶ", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("unit-availability", { propertyName: "サンプルコート" }, { callBotApi: fn });
+    assert.deepEqual(calls[0], {
+      action: "unit-availability",
+      payload: { propertyName: "サンプルコート" },
+    });
+  });
+
+  test("roomNumber が数値でも文字列に変換して渡す", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "unit-availability",
+      { propertyName: "サンプルコート", roomNumber: 101 },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, { propertyName: "サンプルコート", roomNumber: "101" });
+  });
+
+  test("propertyName が無い場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("unit-availability", { roomNumber: "101" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+
+  test("複数物件一致(実 Apex 形状: found:false + candidates)の data を透過する", async () => {
+    const apexData = {
+      found: false,
+      candidates: [
+        { unitName: "サンプルコート A", propertyId: "a00XX0000001AAA" },
+        { unitName: "サンプルコート B", propertyId: "a00XX0000001BBB" },
+      ],
+      message: "複数の物件が一致しました。候補から絞り込んでください。",
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool(
+      "unit-availability",
+      { propertyName: "サンプルコート" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: create-case", () => {
+  const FULL_INPUT = {
+    connectContactId: "contact-abc",
+    recordType: "Repair",
+    subject: "水漏れ",
+    description: "台所で水漏れが発生",
+    contactId: "003XX0000001AAA",
+    unitId: "a01XX0000001BBB",
+    callbackRequestedAt: "2026-08-10T10:00:00+09:00",
+    channel: "voice",
+  };
+
+  test("全項目を Apex REST /bot/create-case へそのまま渡す", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
+    assert.deepEqual(calls[0], { action: "create-case", payload: FULL_INPUT });
+  });
+
+  test("必須 3 項目のみの場合は任意項目をペイロードに含めない", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "create-case",
+      { connectContactId: "contact-abc", recordType: "Repair", subject: "水漏れ" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, {
+      connectContactId: "contact-abc",
+      recordType: "Repair",
+      subject: "水漏れ",
+    });
+  });
+
+  test("subject が無い場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool(
+      "create-case",
+      { connectContactId: "contact-abc", recordType: "Repair" },
+      { callBotApi: fn },
+    );
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /subject/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("callbackRequestedAt が ISO8601 として解釈できない場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool(
+      "create-case",
+      { ...FULL_INPUT, callbackRequestedAt: "あした" },
+      { callBotApi: fn },
+    );
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /callbackRequestedAt/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("channel は voice / phone / chat / sms / other をそのまま透過する", async () => {
+    for (const channel of CHANNEL_VALUES) {
+      const { fn, calls } = createCallBotApiMock();
+      await dispatchTool("create-case", { ...FULL_INPUT, channel }, { callBotApi: fn });
+      assert.equal(calls[0].payload.channel, channel);
+    }
+  });
+
+  test("起票成功(実 Apex 形状: caseId / caseNumber / receiptNumber / ownerId)の data を透過する", async () => {
+    const apexData = {
+      caseId: "500XX0000001AAA",
+      caseNumber: "00001042",
+      receiptNumber: "R20260809-00001042",
+      ownerId: "005XX0000001BBB",
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
+    assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: send-doc", () => {
+  test("unitId のみで呼び出せる", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
+    assert.deepEqual(calls[0], { action: "send-doc", payload: { unitId: "a01XX0000001BBB" } });
+  });
+
+  test("propertyName + roomNumber でも呼び出せる", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "send-doc",
+      { propertyName: "サンプルコート", roomNumber: "101" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, { propertyName: "サンプルコート", roomNumber: "101" });
+  });
+
+  test("unitId も propertyName+roomNumber も無い場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("send-doc", {}, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+
+  test("propertyName のみ(roomNumber 欠落)は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("send-doc", { propertyName: "サンプルコート" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+
+  test("資料照会成功(実 Apex 形状: documents 配列 + message)の data を透過する", async () => {
+    const apexData = {
+      found: true,
+      documents: [
+        { type: "maisoku", label: "募集図面(マイソク)", url: "https://example.com/maisoku.pdf" },
+        { type: "image", label: "物件画像", url: "https://example.com/image.jpg" },
+      ],
+      message: null,
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
+    assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: sms-otp(Phase 2 スタブ)", () => {
+  test("Phase 2 で提供予定の旨を success:false で返す(Apex は呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("sms-otp", { phoneE164: "+819012345678" }, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "NotImplemented");
+    assert.match(result.error, /Phase 2 で提供予定/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("スタブでも phoneE164 必須の契約を守る: 欠落時は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("sms-otp", {}, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /phoneE164/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("スタブでも E.164 形式でない phoneE164 は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("sms-otp", { phoneE164: "09012345678" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+});
+
+describe("dispatchTool: エラーマッピング", () => {
+  test("Apex 400(検証エラー)は SalesforceValidationError としてメッセージを透過する", async () => {
+    const { fn } = createCallBotApiMock({
+      status: 400,
+      envelope: { success: false, data: null, error: "phoneE164 は必須です。" },
+    });
+    const result = await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
+    assert.deepEqual(result, {
+      success: false,
+      error: "phoneE164 は必須です。",
+      errorType: "SalesforceValidationError",
+    });
+  });
+
+  test("Apex 500 は SalesforceServerError", async () => {
+    const { fn } = createCallBotApiMock({
+      status: 500,
+      envelope: { success: false, data: null, error: "内部エラーが発生しました(NullPointerException)" },
+    });
+    const result = await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "SalesforceServerError");
+    assert.match(result.error, /内部エラー/);
+  });
+
+  test("エンベロープに error が無い異常応答はステータス入りの既定メッセージ", async () => {
+    const { fn } = createCallBotApiMock({ status: 401, envelope: [{ errorCode: "INVALID_SESSION_ID" }] });
+    const result = await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "SalesforceServerError");
+    assert.match(result.error, /401/);
+  });
+
+  test("未知のツール名は UnknownTool(Apex は呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("delete-everything", {}, { callBotApi: fn });
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "UnknownTool");
+    assert.match(result.error, /delete-everything/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("callBotApi の予期しない例外は握りつぶさず伝播する", async () => {
+    const failing = async () => {
+      throw new Error("network unreachable");
+    };
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: failing }),
+      /network unreachable/,
+    );
+  });
+});

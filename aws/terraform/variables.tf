@@ -52,6 +52,18 @@ variable "salesforce_secret_name" {
   default     = "connect-poc/salesforce-jwt"
 }
 
+variable "agentcore_gateway_allowed_audiences" {
+  description = <<-EOT
+    AgentCore Gateway inbound auth (custom JWT) の allowed audiences。
+    正しい値は自身の Gateway ID(Connect が送る JWT の aud クレーム)だが、
+    作成前は ID が未確定のため 2 段階 apply とする:
+    1 回目はこの既定値(プレースホルダ)で作成し、output の agentcore_gateway_id を
+    terraform.tfvars に設定して 2 回目の apply で確定させる。
+  EOT
+  type        = set(string)
+  default     = ["pending-gateway-id"]
+}
+
 variable "kb_bucket_force_destroy" {
   description = "Allow destroying the KB bucket even when it contains objects (PoC convenience; set false for production)"
   type        = bool

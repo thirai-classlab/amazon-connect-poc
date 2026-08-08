@@ -17,6 +17,15 @@ import { createSign } from "node:crypto";
 const JWT_EXPIRY_SECONDS = 180;
 const TOKEN_PATH = "/services/oauth2/token";
 
+/**
+ * Salesforce への各 fetch のタイムアウト(ms)。
+ * undici 既定(headersTimeout 300 秒)に任せると Lambda のハードタイムアウトまでハングするため、
+ * mcp-server の Lambda timeout(25 秒)より十分手前で打ち切り、構造化エラーを返せるようにする
+ * (設計: docs/draft/mcp-agentcore-gateway-update.md §5-2 / §7)。
+ * 超過時、fetch は name === "TimeoutError" の DOMException で reject する。
+ */
+export const SALESFORCE_FETCH_TIMEOUT_MS = 8000;
+
 function base64UrlEncode(input) {
   return Buffer.from(input)
     .toString("base64")
@@ -90,6 +99,7 @@ export async function getSalesforceAccessToken(secret) {
       grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
       assertion,
     }),
+    signal: AbortSignal.timeout(SALESFORCE_FETCH_TIMEOUT_MS),
   });
 
   if (!response.ok) {

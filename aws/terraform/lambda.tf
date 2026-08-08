@@ -1,24 +1,60 @@
 # Lambda 関数 2 本
-#   - mcp-server: Connect AI agents 用 MCP サーバの器(現段階はヘルスチェックスタブ)
+#   - mcp-server: Connect AI agents 用 MCP ツール実装(AgentCore Gateway の Lambda target)
 #   - faq-sync:   Salesforce Faq__c → S3 KB バケット同期(1 日 1 回)
+#
+# zip レイアウト: 両関数とも共通モジュール aws/lambda/shared/ に依存するため、
+# 関数ディレクトリ単体ではなく lambda/ のディレクトリ構造(<function>/ + shared/)のまま zip する。
+# これにより実行時の相対 import(../shared/salesforce-auth.mjs)が /var/task 内で解決できる。
+# handler は "<function>/index.handler"。整合は aws/lambda/packaging.test.mjs で担保。
 
 locals {
   lambda_source_root = "${path.module}/../lambda"
   lambda_build_dir   = "${path.module}/.build"
+
+  # 共通モジュール(*.test.mjs は除外)
+  lambda_shared_files = {
+    for f in fileset("${local.lambda_source_root}/shared", "*.mjs") :
+    "shared/${f}" => "${local.lambda_source_root}/shared/${f}"
+    if !endswith(f, ".test.mjs")
+  }
+
+  mcp_server_files = merge(local.lambda_shared_files, {
+    for f in fileset("${local.lambda_source_root}/mcp-server", "*.mjs") :
+    "mcp-server/${f}" => "${local.lambda_source_root}/mcp-server/${f}"
+    if !endswith(f, ".test.mjs")
+  })
+
+  faq_sync_files = merge(local.lambda_shared_files, {
+    for f in fileset("${local.lambda_source_root}/faq-sync", "*.mjs") :
+    "faq-sync/${f}" => "${local.lambda_source_root}/faq-sync/${f}"
+    if !endswith(f, ".test.mjs")
+  })
 }
 
 data "archive_file" "mcp_server" {
   type        = "zip"
-  source_dir  = "${local.lambda_source_root}/mcp-server"
   output_path = "${local.lambda_build_dir}/mcp-server.zip"
-  excludes    = ["*.test.mjs"]
+
+  dynamic "source" {
+    for_each = local.mcp_server_files
+    content {
+      filename = source.key
+      content  = file(source.value)
+    }
+  }
 }
 
 data "archive_file" "faq_sync" {
   type        = "zip"
-  source_dir  = "${local.lambda_source_root}/faq-sync"
   output_path = "${local.lambda_build_dir}/faq-sync.zip"
-  excludes    = ["*.test.mjs"]
+
+  dynamic "source" {
+    for_each = local.faq_sync_files
+    content {
+      filename = source.key
+      content  = file(source.value)
+    }
+  }
 }
 
 resource "aws_cloudwatch_log_group" "mcp_server" {
@@ -33,13 +69,14 @@ resource "aws_cloudwatch_log_group" "faq_sync" {
 
 resource "aws_lambda_function" "mcp_server" {
   function_name = "${var.project_name}-mcp-server"
-  description   = "MCP server for Connect AI agents (health-check stub until Apex REST I/F is fixed)"
+  description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / sms-otp"
   role          = aws_iam_role.mcp_server.arn
   runtime       = var.lambda_runtime
-  handler       = "index.handler"
+  handler       = "mcp-server/index.handler"
   architectures = ["arm64"]
-  timeout       = 30
-  memory_size   = 256
+  # 25 秒: Connect の MCP ツール 30 秒制限より先に自前のエラー応答を返す(承認済み起案 rev.4 承認事項 4)
+  timeout     = 25
+  memory_size = 256
 
   filename         = data.archive_file.mcp_server.output_path
   source_code_hash = data.archive_file.mcp_server.output_base64sha256
@@ -58,7 +95,7 @@ resource "aws_lambda_function" "faq_sync" {
   description   = "Daily sync of Salesforce Faq__c records into the S3 knowledge base bucket"
   role          = aws_iam_role.faq_sync.arn
   runtime       = var.lambda_runtime
-  handler       = "index.handler"
+  handler       = "faq-sync/index.handler"
   architectures = ["arm64"]
   timeout       = 120
   memory_size   = 256
@@ -76,14 +113,9 @@ resource "aws_lambda_function" "faq_sync" {
   depends_on = [aws_cloudwatch_log_group.faq_sync]
 }
 
-# Connect インスタンスからの Lambda 呼出し許可
-resource "aws_lambda_permission" "connect_invoke_mcp_server" {
-  statement_id  = "AllowConnectInvoke"
-  action        = "lambda:InvokeFunction"
-  function_name = aws_lambda_function.mcp_server.function_name
-  principal     = "connect.amazonaws.com"
-  source_arn    = aws_connect_instance.poc.arn
-}
+# NOTE: mcp-server への connect.amazonaws.com からの aws_lambda_permission は削除済み。
+# 呼び出し経路が Connect 直接 → AgentCore Gateway(実行ロールの IAM)経由に変わったため
+# (承認済み起案 docs/draft/mcp-agentcore-gateway-update.md §5-1。ロールは agentcore.tf)。
 
 # faq-sync の日次スケジュール(EventBridge)
 resource "aws_cloudwatch_event_rule" "faq_sync_daily" {
