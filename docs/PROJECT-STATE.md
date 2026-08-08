@@ -54,6 +54,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
 
 ### 提案済み・未着手(ユーザー承認待ち)
+- **【Phase 1 前提】MCP 接続の AgentCore Gateway 経由化**(`docs/draft/mcp-agentcore-gateway-update.md`、[MDV](https://mdv.sandboxes.jp/docs/amazon-connect-poc-mcp-agentcore-gateway-update))— Lambda 書き直し不要(Lambda target)・東京提供あり・コスト +$0.01/月・Terraform 管理可(aws >= 6.18)。承認後 bot-architecture-2026.md rev.4 に反映して Phase 1 着手
 - 管理業務報告書拡張(業法 20 条: OwnerStatement に維持保全実績 + Case 実績を自動転記)— 業務ツリーの優先度「高」
 - 法定点検の要否自動判定(物件属性 → 14 種周期 → タスク自動生成 Flow)— 同「高」
 
