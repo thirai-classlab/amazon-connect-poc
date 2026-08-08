@@ -16,7 +16,7 @@ Amazon Connect + Salesforce による賃貸管理会社の CRM + AI 問い合わ
 | `docs/architecture/business-coverage-tree.md` | 業務棚卸しツリー(経営→アルバイト × 川上→川下、54 業務のカバレッジ) | 確定 |
 | `docs/architecture/itandi-bb-mapping.md` | ITANDI BB API との項目・enum マッピング(将来の同期仕様) | 確定 |
 
-MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-overview-design) / [ボット設計](https://mdv.sandboxes.jp/docs/amazon-connect-bot-architecture-2026) / [業務ツリー](https://mdv.sandboxes.jp/docs/pmc-business-coverage-tree)
+MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-overview-design) / [ボット設計](https://mdv.sandboxes.jp/docs/amazon-connect-bot-architecture-2026) / [業務ツリー](https://mdv.sandboxes.jp/docs/pmc-business-coverage-tree) / [AWS Phase 0 Runbook](https://mdv.sandboxes.jp/docs/amazon-connect-poc-aws-phase0-runbook)
 可視化: [業務カバレッジマップ(React Flow)](https://pmc-coverage-tree.vercel.app)(ソース: `viz/coverage-tree/`)
 
 ## 3. 構築済み(Salesforce CRM — connect-poc org: thirai+pmc@classlab.co.jp)
