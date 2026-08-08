@@ -1,0 +1,95 @@
+# Lambda 実行ロール(最小権限)
+#
+# - mcp-server: CloudWatch Logs 書込み + Salesforce JWT シークレット読取り
+# - faq-sync:   上記 + KB バケット(faq/ プレフィックス)への読み書き
+
+data "aws_iam_policy_document" "lambda_assume_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["lambda.amazonaws.com"]
+    }
+  }
+}
+
+data "aws_iam_policy_document" "mcp_server" {
+  statement {
+    sid = "WriteLogs"
+    actions = [
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ]
+    resources = ["${aws_cloudwatch_log_group.mcp_server.arn}:*"]
+  }
+
+  statement {
+    sid       = "ReadSalesforceSecret"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_secretsmanager_secret.salesforce_jwt.arn]
+  }
+}
+
+data "aws_iam_policy_document" "faq_sync" {
+  statement {
+    sid = "WriteLogs"
+    actions = [
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ]
+    resources = ["${aws_cloudwatch_log_group.faq_sync.arn}:*"]
+  }
+
+  statement {
+    sid       = "ReadSalesforceSecret"
+    actions   = ["secretsmanager:GetSecretValue"]
+    resources = [aws_secretsmanager_secret.salesforce_jwt.arn]
+  }
+
+  statement {
+    sid       = "ListKbBucket"
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.kb.arn]
+
+    condition {
+      test     = "StringLike"
+      variable = "s3:prefix"
+      values   = ["faq/*", "faq/"]
+    }
+  }
+
+  statement {
+    sid = "SyncKbObjects"
+    actions = [
+      "s3:PutObject",
+      "s3:GetObject",
+      "s3:DeleteObject",
+    ]
+    resources = ["${aws_s3_bucket.kb.arn}/faq/*"]
+  }
+}
+
+resource "aws_iam_role" "mcp_server" {
+  name               = "${var.project_name}-mcp-server"
+  description        = "Execution role for the MCP server Lambda"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+}
+
+resource "aws_iam_role_policy" "mcp_server" {
+  name   = "mcp-server-least-privilege"
+  role   = aws_iam_role.mcp_server.id
+  policy = data.aws_iam_policy_document.mcp_server.json
+}
+
+resource "aws_iam_role" "faq_sync" {
+  name               = "${var.project_name}-faq-sync"
+  description        = "Execution role for the Faq__c to S3 sync Lambda"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+}
+
+resource "aws_iam_role_policy" "faq_sync" {
+  name   = "faq-sync-least-privilege"
+  role   = aws_iam_role.faq_sync.id
+  policy = data.aws_iam_policy_document.faq_sync.json
+}

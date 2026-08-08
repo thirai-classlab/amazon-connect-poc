@@ -1,0 +1,44 @@
+output "connect_instance_id" {
+  description = "Amazon Connect instance ID"
+  value       = aws_connect_instance.poc.id
+}
+
+output "connect_instance_arn" {
+  description = "Amazon Connect instance ARN"
+  value       = aws_connect_instance.poc.arn
+}
+
+output "connect_instance_alias" {
+  description = "Amazon Connect instance alias (access URL: https://<alias>.my.connect.aws)"
+  value       = local.connect_instance_alias
+}
+
+output "connect_hours_of_operation_id" {
+  description = "Business hours (weekday 9:00-18:00 JST) ID. Holiday overrides must be added via console/API"
+  value       = aws_connect_hours_of_operation.business_hours.hours_of_operation_id
+}
+
+output "connect_queue_ids" {
+  description = "Category queue IDs keyed by category (emergency / repair / contract / accounting / brokerage)"
+  value       = { for key, queue in aws_connect_queue.category : key => queue.queue_id }
+}
+
+output "mcp_server_lambda_arn" {
+  description = "MCP server Lambda function ARN"
+  value       = aws_lambda_function.mcp_server.arn
+}
+
+output "faq_sync_lambda_arn" {
+  description = "Faq__c to S3 sync Lambda function ARN"
+  value       = aws_lambda_function.faq_sync.arn
+}
+
+output "kb_bucket_name" {
+  description = "S3 bucket name for the AI knowledge base (Faq__c sync target)"
+  value       = aws_s3_bucket.kb.bucket
+}
+
+output "salesforce_jwt_secret_arn" {
+  description = "Secrets Manager ARN for the Salesforce JWT credentials (populate the value manually, see secrets.tf)"
+  value       = aws_secretsmanager_secret.salesforce_jwt.arn
+}
