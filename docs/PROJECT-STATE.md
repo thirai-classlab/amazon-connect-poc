@@ -43,8 +43,9 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **Terraform apply 済み(26 リソース・ドリフトなし)**: アカウント 350655711289 / プロファイル `person-aws` / ap-northeast-1
 - **Connect インスタンス ACTIVE**: `813195c2-d918-4568-804a-be9ee1413b17`(alias: amazon-connect-poc-350655711289)+ 営業時間 + キュー 5 本
 - **米国番号取得済み**: `+1 402-810-7536`(PhoneNumberId: 52f1f8c9-2745-4a21-b947-a245818f8d98、$0.06/日。フロー未紐付け。050 移行時に release)
-- Lambda: mcp-server(ヘルスチェック疎通 OK)/ faq-sync(JWT 投入待ち)。S3 KB: `amazon-connect-poc-kb-350655711289`。Secrets: `connect-poc/salesforce-jwt`(**実値未投入 — 投入用 JSON は `~/.connect-poc-secrets/salesforce-jwt-secret.json` に準備済み、ユーザーが put-secret-value 実行予定**)
-- **JWT 認証準備完了(2026-08-09)**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`(管理者事前承認・PropertyBot_Integration 許可)デプロイ済み、`sf org login jwt` 検証成功。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要。Faq__c にサンプル 3 件投入済み
+- Lambda: mcp-server(ヘルスチェック疎通 OK)/ **faq-sync 完全疎通(2026-08-09)**: secret 実値投入済み → invoke で `{"fetched":3,"synced":3}` → S3 に FAQ 3 件(frontmatter 付き Markdown)同期確認済み。S3 KB: `amazon-connect-poc-kb-350655711289`
+- **JWT 認証稼働中**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`(管理者事前承認・PropertyBot_Integration 許可)。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要
+- **Phase 0 残り**: Connect コンソール手動設定のみ(runbook §6: AI agents 有効化 / チャット Widget / Customer authentication(Cognito))→ 完了後 Phase 1(チャットボット)へ。**Phase 1 着手前に MCP=AgentCore Gateway 経由の設計反映 + 再承認が必要**
 - terraform_user のインラインポリシー: `amazonconnect`(番号操作)+ `connect-poc-terraform-extra`(apply 用に追加: connect:*/DS/events/secretsmanager 限定。**PoC 撤収時に削除**)
 - **Runbook 作成済み**: `docs/runbook/aws-phase0-setup.md`(KYC 申請 → IAM → terraform apply → JWT 実値投入 → コンソール手動設定 → 検証 9 項目 → destroy)
 - **設計へのフィードバック(要確認・runbook §0)**: ①番号リードタイムは公式 2〜6 週(設計想定より長い)②サードパーティ MCP ツールは **Bedrock AgentCore Gateway 経由**で Connect に登録(Discovery URL + allowed audiences、30 秒タイムアウト)— Lambda MCP 設計は可能だが接続点が Gateway になるため **Phase 1 着手前に bot-architecture-2026.md への反映と再承認が必要**。③Bedrock モデルアクセス許可は不要(Connect マネージド)
