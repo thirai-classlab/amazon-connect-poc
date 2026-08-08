@@ -1,0 +1,149 @@
+# AWS ボットアーキテクチャ概要設計(2026-08 版)
+
+- ステータス: **起案(承認待ち)** rev.3
+- 起案日: 2026-08-08(rev.3: 全機能棚卸し 2 調査を反映 — Voice ID EOL・MCP 標準化・新料金体系・標準コールバック等)
+- ユーザー決定事項: Salesforce Contact Center with Amazon Connect は不使用
+- 設計原理(第一原理): **顧客は最短で解決したい(待たない・たらい回されない・二度言わない)/ 管理会社は人の時間を判断と交渉だけに使いたい / 生命・財産リスクは全てに優先**
+
+## 1. 全機能調査で確定した前提(公式ドキュメント実査)
+
+| # | 事実 | 設計への反映 |
+|---|---|---|
+| 1 | **日本語 agentic voice(Nova Sonic S2S)が東京で利用可能**(2026-07 言語拡大 + 公式リージョン表で東京確認) | 電話も AI agents で構成(Lex IVR は補助) |
+| 2 | **AI agents のツールは MCP が正式方式** + Bedrock Knowledge Bases 複数接続 | Salesforce 連携は MCP ツールで実装 |
+| 3 | **Voice ID(声紋認証)は 2026-05-20 で EOL** | 本人確認は SMS OTP(電話)+ Customer authentication(チャット・Cognito・追加費用なし)の二段構え |
+| 4 | **Queued callback が標準機能**(待ち順維持・リトライ・チャット/Email 起点の音声折り返し) | 折り返しは自作せず標準機能を採用 |
+| 5 | **Persistent chat(7 日継続)+ 添付(〜100MB)+ 既読 + Push** | マイソクはチャット添付で送付(SMS はリンク送付で補完) |
+| 6 | **新料金体系: 音声 $0.038/分・チャット $0.01/msg に AI 全部込み**(agentic セルフサービス・エージェント支援・会話分析・自動評価を包含) | AI 従量の個別積算を廃止。Contact Lens「見送り」判断を撤回(込みのため採用) |
+| 7 | **ポストコンタクト要約が日本語対応**(2026-06) | 通話要約を Salesforce 活動記録へ自動転記 |
+| 8 | **顧客コンテキストのセルフサービス引き渡し**(2026-04) | 特定済み顧客の再認証なしボット対話 |
+| 9 | **会話テスト/シミュレーション API**(音声 2026-02・チャット 2026-03) | ボットの E2E 回帰テストを CI 化(docs/test-catalog/ と直結) |
+| 10 | **Outbound Campaigns は東京→日本国内番号に発信可** | Phase 3 の更新案内・督促の自動架電に採用 |
+| 11 | 営業時間の定期オーバーライド(2026-01)・フローのネスト JSON/配列ループ | 祝日運用・物件リスト応答のフロー簡素化 |
+| 12 | 050 = $0.10/日、0120 = $0.48/日 + 着信 $0.08/分(2.4 倍差) | PoC は 050 × 2 本 |
+
+出典: [機能別リージョン表](https://docs.aws.amazon.com/connect/latest/adminguide/regions.html) / [Voice ID EOL](https://docs.aws.amazon.com/connect/latest/adminguide/amazonconnect-voiceid-end-of-support.html) / [agentic self-service(MCP)](https://docs.aws.amazon.com/connect/latest/adminguide/agentic-self-service.html) / [Queued callback](https://docs.aws.amazon.com/connect/latest/adminguide/setup-queued-cb.html) / [Customer authentication](https://docs.aws.amazon.com/connect/latest/adminguide/customer-auth.html) / [料金](https://aws.amazon.com/products/connect/customer/pricing/) / [次世代 Connect(2025-03)](https://aws.amazon.com/about-aws/whats-new/2025/03/next-generation-amazon-connect-ai-improves-customer-interaction) / [agentic voice 日本語(2026-07)](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-connect-agentic-voice/)
+
+## 2. 全体アーキテクチャ
+
+```mermaid
+flowchart LR
+    subgraph CUST["顧客"]
+        TN["入居者"]
+        BR["仲介業者"]
+    end
+    subgraph CONN["Amazon Connect Customer(東京・Customer プラン)"]
+        N1["代表番号(050)"]
+        N2["物確専用ダイヤル(050)"]
+        WG["チャット Widget<br/>(Persistent・添付・既読)"]
+        FLOW["Contact Flow<br/>(番号判定/緊急判定/営業時間/コンテキスト引渡)"]
+        AIA["Connect AI agents<br/>(agentic voice + チャット共通)<br/>guardrails・PII レダクション"]
+        CB["Queued callback(標準)"]
+        Q["カテゴリ別キュー 5 本"]
+        SUM["日本語ポストコンタクト要約"]
+        TRC["AI agent traces + 自動評価"]
+    end
+    subgraph TOOLS["MCP ツール層"]
+        M1["identify(本人/業者特定)"]
+        M2["unit-availability(物確)"]
+        M3["create-case(復唱確認→起票)"]
+        M4["send-doc(マイソク添付/SMS)"]
+        M5["sms-otp(電話の本人確認)"]
+    end
+    subgraph KB["ナレッジ"]
+        K1["S3 KB(FAQ/規約 — Faq__c から同期)"]
+    end
+    subgraph SF["Salesforce(唯一の真実源)"]
+        REST["Apex REST /bot/*"]
+        ACT["活動記録(要約自動転記)"]
+        POP["CTI 画面ポップ(AIサマリ付き)"]
+    end
+    TN --> N1 & WG
+    BR --> N2 & N1
+    N1 & N2 & WG --> FLOW --> AIA
+    AIA --> TOOLS --> REST
+    AIA --> K1
+    AIA -->|エスカレーション| Q --> POP
+    FLOW --> CB
+    SUM --> ACT
+```
+
+- 音声・チャットとも**同一の AI agent・同一の MCP ツール**。チャネル差はフローと音声設定のみ
+- Connect Cases / Customer Profiles(データ基盤としては)不使用 — 真実源は Salesforce。※Customer authentication のプロファイル自動作成は認証用途に限定
+- チャットの本人確認 = **Customer authentication(Cognito)**、電話の本人確認強化(鍵・入退室系)= **SMS OTP**(Voice ID は EOL のため)
+
+## 3. 重要ロジック: ルーティング決定(確定事項)
+
+### 3-1. 着信決定フロー(電話)
+
+```
+Step 0│DNIS 判定 — 物確専用ダイヤル → 仲介モードで AI 直行(即「物件名をどうぞ」)
+Step 1│発信者特定(E.164 → Contact/Account)→ 特定済みなら名乗り不要
+      │  コンテキスト引き渡しで AI は挨拶時点で契約・物件・未クローズ Case を把握
+Step 2│緊急判定(全発話で常時監視・最優先)— 漏水/ガス/火災/閉じ込め
+      │  営業時間内 → 緊急対応キュー(最優先)
+      │  営業時間外 → Property__c.EmergencyPhone__c へ外部転送(物件不明時は全社デフォルト)
+Step 3│営業時間判定(定期オーバーライドで祝日対応)
+      │  時間外・非緊急 → AI 24h 受付(受付番号+SMS控え)+ Queued callback 登録
+Step 4│AI 対応(委任マトリクス 3-2)。鍵・入退室系は SMS OTP で本人確認後に案内
+Step 5│有人転送(3-3 の表)。再入電(未クローズ Case)は前回対応者優先
+Step 6│待ち 3 分超 → Queued callback 提案(待ち順維持・標準機能)
+```
+
+### 3-2. AI 委任マトリクス
+
+| 区分 | 対象 | 動作 |
+|---|---|---|
+| AI 完結(照会) | 空室・賃料・入居可能日 / 家賃・引落し / 契約・更新料 / 審査状況 / 生活ルール FAQ / 営業時間・振込先 | 即答 + 資料送付(チャット=添付、電話=SMS リンク) |
+| AI 受付(書き込み) | 修繕 / クレーム / 解約申請 / 内見予約 / 手続き受付 | ヒアリング → **復唱確認 → 承諾後に起票** → 受付番号 + SMS 控え |
+| 本人確認強化 | 鍵・入退室・締め出し | SMS OTP 成功後のみ案内(暗証番号そのものは非開示) |
+| 即・有人 | 交渉 / 滞納相談 / 否決理由 / 感情的クレーム / OTP 失敗 / 「担当者に」 | **Return to Control で理由・要約・感情を引き継いで転送**(二度言わせない) |
+| ツール非搭載 | 金銭変更・契約変更・暗証番号開示 | AI に能力を与えない(構造的排除) |
+
+### 3-3. 有人転送表(カテゴリ → キュー)/ 3-4. 発信の電話先
+
+3-3: 緊急→緊急対応 / 修繕・設備→修繕班 / 契約・更新・解約→契約班 / 家賃→経理班 / 物確・内見(仲介)→仲介対応 / 不明→総合。ウィスパーフローで「◯◯様・鍵紛失の件」を接続前アナウンス。
+3-4: 折り返し = Queued callback(customer-first)。督促・更新案内(Phase 3)= Outbound Campaigns(RentInvoice 滞納 / 契約満了 90 日前のリストから、発信前に状態再チェック)。
+
+## 4. 全機能 × 採用マップ(要約)
+
+| 判断 | 機能 |
+|---|---|
+| **採用(Phase 1-2)** | agentic self-service(MCP)+ agentic voice / チャット Widget(Persistent・添付・既読・Push)/ Queued callback / Customer authentication(チャット)/ SMS OTP(DIY)/ 日本語ポストコンタクト要約 → SF 活動記録 / AI guardrails・PII レダクション / AI agent traces + 自動評価 / 会話テスト・シミュレーション API(CI)/ ウィスパーフロー / 営業時間オーバーライド / カテゴリ別キュー / CTI Adapter / カスタム語彙(物件名) |
+| **採用(Phase 3)** | Outbound Campaigns(更新案内・督促・点検通知)/ Email チャネル(仲介窓口)/ step-by-step guides(有人の定型応対 + チャット内フォーム)/ Contact Lens テーマ検出の本格運用 |
+| **不採用(理由)** | Voice ID(**EOL**)/ Connect Cases・Customer Profiles データ基盤(Salesforce と重複)/ Salesforce Contact Center(ユーザー決定)/ WFM 予測・スケジューリング(PoC 規模に過剰)/ 画面録画(同)/ WhatsApp・Apple Messages(日本の利用実態)/ Global Resiliency(PoC 不要。本番時に東京⇔大阪)/ ビデオ通話(入居者アプリなし) |
+
+## 5. CRM 側の追加項目(承認後に実装)
+
+| # | 追加 | 目的 |
+|---|---|---|
+| 1 | `Faq__c`(カテゴリ/質問/回答/対象: 入居者・仲介・共通/公開)+ S3 同期スクリプト | AI ナレッジ(KB は S3 が最短、編集は CRM が便利 → Faq__c を正として同期) |
+| 2 | `Contact.PhoneE164__c` / `Account.PhoneE164__c`(Flow 自動正規化) | 発信者特定 |
+| 3 | `Case.ConnectContactId__c`(externalId) | traces・録音追跡、再入電の前回対応者ルーティング |
+| 4 | `Property__c.EmergencyPhone__c`(Phone) | 時間外緊急の外部転送先 |
+| 5 | キュー 4 本(修繕/契約/経理/仲介)+ Case 割当ルール | 転送表の受け皿 |
+| 6 | `Case.CallbackRequestedAt__c` + 折り返しビュー | コールバック管理(Connect 側は標準機能) |
+| 7 | 仲介担当者 Contact の携帯番号データ拡充 | 業者特定の実態対応 |
+
+## 6. コスト(月 300 件: 音声 200 × 5 分 + チャット 100 × 20msg、Customer プラン)
+
+- 050 構成: **約 $64/月(約 9,600 円)** — AI agents・会話分析・日本語要約すべて込み
+- (参考)0120 構成: 約 $153/月。PoC は 050 × 2 本(代表 + 物確専用: 番号費 $6/月)
+
+## 7. フェーズ計画
+
+| フェーズ | 内容 | 完了条件 |
+|---|---|---|
+| Phase 0 | §5 CRM 項目 + Apex REST /bot/*(TDD)+ MCP サーバ(Lambda)+ Terraform + 050 × 2 KYC 申請 + Cognito(チャット認証) | Apex green・MCP ツール疎通 |
+| Phase 1 | チャット: AI agents + MCP ツール + Customer authentication + 添付送付 + エスカレーション。**テスト・シミュレーション API で回帰テスト整備**、traces + 自動評価で解決率計測 | 物確/修繕/FAQ/家賃/解約がチャット完結 |
+| Phase 2 | 電話: agentic voice(日本語品質を音声テスト API で実測)+ 物確専用ダイヤル + SMS OTP + Queued callback + 時間外ルーティング + 要約の SF 転記 + CTI ポップ | 3-1 全 Step 動作 |
+| Phase 3 | Outbound Campaigns(更新・督促)/ Email チャネル / step-by-step guides / Contact Lens テーマ検出 | — |
+
+## 8. リスク
+
+| リスク | 対応 |
+|---|---|
+| agentic voice 日本語品質 | Phase 2 冒頭に音声テスト API で実測。不足時は Lex(LLM インテント判定 + Wait & Continue 日本語)+ Bedrock へフォールバック(MCP ツール共通) |
+| AI 誤アクション | 復唱確認必須 + 金銭・契約・暗証番号はツール非搭載 + guardrails + traces 週次レビュー |
+| MCP サーバの運用 | Lambda ベースで Terraform 管理。Return to Control で人への安全弁を常設 |
+| 番号取得リードタイム | 050 × 2 本を Phase 0 初日に申請 |
