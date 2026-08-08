@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ConnectedApp xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>thirai@classlab.co.jp</contactEmail>
+    <description>Amazon Connect PoC: Lambda から Salesforce への JWT Bearer フロー用 Connected App。証明書は ~/.connect-poc-secrets/server.crt(公開証明書のみリポジトリ管理、秘密鍵はローカル保管)</description>
+    <label>ConnectPoc_JWT</label>
+    <oauthConfig>
+        <callbackUrl>http://localhost:1717/OauthRedirect</callbackUrl>
+        <certificate>MIIDFTCCAf2gAwIBAgIURwwZOr0bx8+rIYIPHcY9su6CTEMwDQYJKoZIhvcNAQELBQAwGjEYMBYGA1UEAwwPY29ubmVjdC1wb2Mtand0MB4XDTI2MDgwODE3NTU1MloXDTI4MDgwNzE3NTU1MlowGjEYMBYGA1UEAwwPY29ubmVjdC1wb2Mtand0MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEApa5jrXg7PyCLDdKqQAA//aB3tEC2fyFq0VVacK94hLlOUQUFRgkmEdSBj9q/fCfnKZzGpHVhVqe2CWv1Y6xH83fxtc5lHzwFUHKAXTOSbJQu6OGYRcxMgkv5gNPmsbRu9SZKdj6Zo55FTPrifNqI3vQvfrll8rFK5ebPEic58KEEsCbgTiXllSRDgCHB/mAXILfbgcKMr3bG1H2g2oajDb1RiNiQt2layhEkFPw6s+mM5EuOcMakexMd7/egZFoI3AQfSZ0DJpJKC2S6+zypKfXugZuOkfeEb8FX5WrJVHnoG1GW0LhcyI0o7oyi3kpIU3k2uYK0ncDd/5puKi7DoQIDAQABo1MwUTAdBgNVHQ4EFgQUOKzCXHwH2995E0G5696EjFXXbtswHwYDVR0jBBgwFoAUOKzCXHwH2995E0G5696EjFXXbtswDwYDVR0TAQH/BAUwAwEB/zANBgkqhkiG9w0BAQsFAAOCAQEARPQqB4keA78ofpA6pGgkdi1+fsqPv4WXU+JczPdqSLFQyPgr691unchbUYMtExiXFhJDc82W+gqazCBynDvznV3o1M5xmweq0n0o1ixCV9ZXr+uVz0YglQfhya0I0QX9t69fDTE3J0l9/Ktavb4iNsvhEetwEKNiygaRMHs8QjnbcsDgN1JN9ZLZJFHnatnbF2NvwuuqZCFP7Dho8Bs715TxsBRu/Xz4oe/5bJaLbRI+WSBW9qzD2sEzSdAPgQwQ++yYZUm+Izm4vImTF5uUe75K05OOiGqaa0sd+87BdlPkgGYFPfelTf0CGcwJ23WpTZqL1J8TyUVE5a9/IL2vsw==</certificate>
+        <isAdminApproved>true</isAdminApproved>
+        <isConsumerSecretOptional>false</isConsumerSecretOptional>
+        <scopes>Api</scopes>
+        <scopes>RefreshToken</scopes>
+    </oauthConfig>
+    <oauthPolicy>
+        <ipRelaxation>BYPASS</ipRelaxation>
+        <refreshTokenPolicy>infinite</refreshTokenPolicy>
+    </oauthPolicy>
+    <permissionSetName>ボット連携(Integration User)</permissionSetName>
+</ConnectedApp>
