@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ContractTerm__c</fullName>
+    <label>契約期間</label>
+    <type>Text</type>
+    <length>40</length>
+</CustomField>

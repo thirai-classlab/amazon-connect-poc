@@ -20,6 +20,10 @@
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
+                    <field>Floor__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
                     <field>Layout__c</field>
                 </layoutItems>
                 <layoutItems>
@@ -34,19 +38,42 @@
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
+                    <field>CurrentCondition__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>Direction__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
                     <field>AvailableDate__c</field>
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
                     <field>KeyManagement__c</field>
                 </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>設備</label>
+            <layoutColumns>
                 <layoutItems>
                     <behavior>Edit</behavior>
-                    <field>ImageUrl__c</field>
+                    <field>Amenities__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>IsBathToiletSeparate__c</field>
                 </layoutItems>
                 <layoutItems>
-                    <behavior>Readonly</behavior>
-                    <field>Image__c</field>
+                    <behavior>Edit</behavior>
+                    <field>PetPolicy__c</field>
                 </layoutItems>
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>
@@ -69,6 +96,14 @@
                     <behavior>Edit</behavior>
                     <field>AdFee__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>FreeRentMonths__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>LeaseType__c</field>
+                </layoutItems>
             </layoutColumns>
             <layoutColumns>
                 <layoutItems>
@@ -79,9 +114,68 @@
                     <behavior>Edit</behavior>
                     <field>KeyMoney__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>RenewalFeeNote__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ContractTerm__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>MaisokuUrl__c</field>
+                </layoutItems>
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>
         </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>初期費用</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>KeyExchangeFee__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>FireInsuranceFee__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>GuarantorCompanyRequirement__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>OtherInitialCostNote__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>画像</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ImageUrl__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Readonly</behavior>
+                    <field>Image__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>OneColumn</style>
+        </layoutSections>
+        <relatedLists>
+            <relatedList>RelatedFileList</relatedList>
+        </relatedLists>
         <relatedLists>
             <fields>NAME</fields>
             <fields>Tenant__c</fields>

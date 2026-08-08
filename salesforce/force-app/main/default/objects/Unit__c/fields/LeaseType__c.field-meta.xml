@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LeaseType__c</fullName>
+    <label>契約種別</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+                <value>
+                    <fullName>普通借家</fullName>
+                    <default>false</default>
+                    <label>普通借家</label>
+                </value>
+                <value>
+                    <fullName>定期借家</fullName>
+                    <default>false</default>
+                    <label>定期借家</label>
+                </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PetPolicy__c</fullName>
+    <label>ペット可否</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+                <value>
+                    <fullName>不可</fullName>
+                    <default>false</default>
+                    <label>不可</label>
+                </value>
+                <value>
+                    <fullName>相談</fullName>
+                    <default>false</default>
+                    <label>相談</label>
+                </value>
+                <value>
+                    <fullName>可(小型犬)</fullName>
+                    <default>false</default>
+                    <label>可(小型犬)</label>
+                </value>
+                <value>
+                    <fullName>可(猫)</fullName>
+                    <default>false</default>
+                    <label>可(猫)</label>
+                </value>
+                <value>
+                    <fullName>可(犬猫)</fullName>
+                    <default>false</default>
+                    <label>可(犬猫)</label>
+                </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

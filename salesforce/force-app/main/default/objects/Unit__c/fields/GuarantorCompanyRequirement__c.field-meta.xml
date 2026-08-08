@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GuarantorCompanyRequirement__c</fullName>
+    <label>保証会社利用</label>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+                <value>
+                    <fullName>利用必須</fullName>
+                    <default>false</default>
+                    <label>利用必須</label>
+                </value>
+                <value>
+                    <fullName>任意</fullName>
+                    <default>false</default>
+                    <label>任意</label>
+                </value>
+                <value>
+                    <fullName>不要</fullName>
+                    <default>false</default>
+                    <label>不要</label>
+                </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

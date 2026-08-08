@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>MaisokuUrl__c</fullName>
+    <label>マイソクURL</label>
+    <type>Url</type>
+    <description>募集図面(マイソク)PDF の URL。ボットがチャット/SMS で送付する。原本は Files 添付で版管理</description>
+</CustomField>

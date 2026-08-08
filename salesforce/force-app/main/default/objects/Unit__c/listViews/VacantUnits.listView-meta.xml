@@ -8,6 +8,9 @@
     <columns>CommonFee__c</columns>
     <columns>AdFee__c</columns>
     <columns>AvailableDate__c</columns>
+    <columns>Floor__c</columns>
+    <columns>PetPolicy__c</columns>
+    <columns>MaisokuUrl__c</columns>
     <filterScope>Everything</filterScope>
     <filters>
         <field>Status__c</field>

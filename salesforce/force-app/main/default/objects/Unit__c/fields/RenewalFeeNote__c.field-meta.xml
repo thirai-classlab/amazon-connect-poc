@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>RenewalFeeNote__c</fullName>
+    <label>更新料</label>
+    <type>Text</type>
+    <length>80</length>
+    <description>「新賃料1ヶ月」等の実務表現(契約オブジェクトの更新料金額とは別)</description>
+</CustomField>
