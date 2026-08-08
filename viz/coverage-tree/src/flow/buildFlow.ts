@@ -2,17 +2,152 @@ import type { Edge, Node } from '@xyflow/react';
 import { MarkerType } from '@xyflow/react';
 import { LANE_EDGES, TASKS } from '../data/coverage';
 import { getSolutions } from '../data/solutions';
-import type { TaskDef } from '../data/types';
+import type { Solution, TaskDef } from '../data/types';
+import { SOLUTION_LABEL } from '../data/types';
 
-export const NODE_W = 200;
-export const NODE_H = 82;
-const GAP = 14;
+/* ── カード寸法(TaskNode の CSS と対応)──────────────────
+ * カードは「上段: 業務(ラベル + ステータス)/ 下段: 解決手段(分類 + 具体名)」の
+ * 2 段構成。下段の行数がタスクごとに異なるため、テキスト量から
+ * ノード高さを決定論的に見積もり、レーンレイアウトを再計算する。
+ */
+export const NODE_W = 250;
+const BORDER_W = 2;
+const CARD_PAD_X = 9;
+const INNER_W = NODE_W - BORDER_W * 2 - CARD_PAD_X * 2; // 228
+const BADGE_W = 26;
+const LABEL_FONT = 12.5;
+const BODY_FONT = 11;
+const LABEL_LINE_H = 17;
+const SUB_LINE_H = 15;
+const ITEM_LINE_H = 16;
+const ITEM_MARGIN = 5;
+const HEAD_PAD_V = 15;
+const SOL_PAD_V = 10;
+const DIVIDER_H = 1;
+const HEIGHT_SAFETY = 4;
+const TAG_EXTRA_W = 16; // 分類タグの左右 padding + 右マージン
+
+/** 全角 ≈ fontPx × 1.05 / 半角 ≈ fontPx × 0.6 の保守的な文字幅見積もり */
+const charW = (ch: string, fontPx: number): number =>
+  ch.charCodeAt(0) > 0xff ? fontPx * 1.05 : fontPx * 0.6;
+
+const textW = (text: string, fontPx: number): number =>
+  [...text].reduce((sum, ch) => sum + charW(ch, fontPx), 0);
+
+const lineCount = (px: number, widthPx: number): number =>
+  Math.max(1, Math.ceil(px / widthPx));
+
+const headerHeight = (task: TaskDef): number => {
+  const labelLines = lineCount(textW(task.label, LABEL_FONT), INNER_W - BADGE_W);
+  const subLines = task.sub ? lineCount(textW(task.sub, BODY_FONT), INNER_W - BADGE_W) : 0;
+  return HEAD_PAD_V + labelLines * LABEL_LINE_H + (subLines > 0 ? subLines * SUB_LINE_H + 2 : 0);
+};
+
+const solutionLines = (solution: Solution): number => {
+  const tagW = textW(SOLUTION_LABEL[solution.kind], BODY_FONT) + TAG_EXTRA_W;
+  return lineCount(tagW + textW(solution.detail, BODY_FONT), INNER_W);
+};
+
+const nodeHeight = (task: TaskDef): number => {
+  const solutions = getSolutions(task.id);
+  const itemsH = solutions.reduce(
+    (sum, s) => sum + solutionLines(s) * ITEM_LINE_H + ITEM_MARGIN,
+    0,
+  );
+  return (
+    headerHeight(task) + DIVIDER_H + SOL_PAD_V + Math.max(itemsH, ITEM_LINE_H) + HEIGHT_SAFETY
+  );
+};
+
+/* ── レーンレイアウト ──────────────────────────────── */
+const GAP = 16; // 縦方向のノード間隔
+const H_GAP = 24; // 横並びレーンのノード間隔
+const V2_GAP = 12; // 2 列レーンの列間隔
 const PAD = 14;
 const TITLE = 38;
-const ROW_STEP = NODE_H + GAP; // 82
+const COL_GAP = 100;
+const SUBLANE_GAP = 18;
 
-/** 再募集ループエッジが通る回廊の Y 座標(バンド下端 1544 と S6 上端 1624 の間) */
-export const LOOP_CORRIDOR_Y = 1584;
+const LANE_W_V1 = PAD * 2 + NODE_W; // 278
+const LANE_W_V2 = PAD * 2 + NODE_W * 2 + V2_GAP; // 540
+
+// 列 X 座標(川上 → 川下)
+const X_S1 = 40;
+const X_S2 = X_S1 + LANE_W_V1 + COL_GAP;
+const X_S3 = X_S2 + LANE_W_V1 + COL_GAP;
+const WRAP_W = LANE_W_V2 + PAD * 2;
+const X_S4 = X_S3 + WRAP_W + COL_GAP;
+const X_S5 = X_S4 + LANE_W_V1 + COL_GAP;
+const FULL_W = X_S5 + LANE_W_V1 - X_S1;
+
+const NODE_HEIGHTS = new Map<string, number>(TASKS.map((t) => [t.id, nodeHeight(t)]));
+
+const byLane = new Map<string, TaskDef[]>();
+for (const task of TASKS) {
+  const list = byLane.get(task.laneId) ?? [];
+  byLane.set(task.laneId, [...list, task]);
+}
+
+const laneHeights = (laneId: string): number[] =>
+  (byLane.get(laneId) ?? []).map((t) => NODE_HEIGHTS.get(t.id) ?? 0);
+
+interface Placement {
+  pos: { x: number; y: number }[];
+  h: number;
+}
+
+/** 縦 1 列 */
+const placeV1 = (hs: number[]): Placement => {
+  let y = TITLE;
+  const pos = hs.map((h) => {
+    const p = { x: PAD, y };
+    y += h + GAP;
+    return p;
+  });
+  return { pos, h: y - GAP + PAD };
+};
+
+/** 縦 2 列(行高は左右の最大値) */
+const placeV2 = (hs: number[]): Placement => {
+  let y = TITLE;
+  const pos: { x: number; y: number }[] = [];
+  for (let i = 0; i < hs.length; i += 2) {
+    pos.push({ x: PAD, y });
+    if (i + 1 < hs.length) pos.push({ x: PAD + NODE_W + V2_GAP, y });
+    y += Math.max(hs[i], hs[i + 1] ?? 0) + GAP;
+  }
+  return { pos, h: y - GAP + PAD };
+};
+
+/** 横並び(中央寄せ・上端揃え) */
+const placeH = (hs: number[], laneW: number): Placement => {
+  const total = hs.length * NODE_W + (hs.length - 1) * H_GAP;
+  const offset = (laneW - total) / 2;
+  const pos = hs.map((_, i) => ({ x: offset + i * (NODE_W + H_GAP), y: TITLE }));
+  return { pos, h: TITLE + Math.max(...hs) + PAD };
+};
+
+const s0 = placeH(laneHeights('S0'), FULL_W);
+const s1 = placeV1(laneHeights('S1'));
+const s2 = placeV1(laneHeights('S2'));
+const s3a = placeV2(laneHeights('S3a'));
+const s3b = placeV2(laneHeights('S3b'));
+const s3c = placeV2(laneHeights('S3c'));
+const s3d = placeV2(laneHeights('S3d'));
+const s4 = placeV1(laneHeights('S4'));
+const s5 = placeV1(laneHeights('S5'));
+const s6 = placeH(laneHeights('S6'), FULL_W);
+
+const S0_Y = 20;
+const BAND_Y = S0_Y + s0.h + 70;
+const BAND_H = TITLE + s3a.h + s3b.h + s3c.h + s3d.h + SUBLANE_GAP * 3 + PAD;
+const BAND_BOTTOM = BAND_Y + BAND_H;
+
+/** 再募集ループエッジが通る回廊の Y 座標(バンド下端と S6 上端の間) */
+export const LOOP_CORRIDOR_Y = BAND_BOTTOM + 45;
+const S6_Y = BAND_BOTTOM + 90;
+
+const centerY = (h: number): number => BAND_Y + Math.max((BAND_H - h) / 2, 0);
 
 interface LaneRect {
   x: number;
@@ -20,55 +155,34 @@ interface LaneRect {
   w: number;
   h: number;
   parentId?: string;
-  /** 'v1' 縦1列 / 'v2' 縦2列 / 'h' 横並び */
-  layout: 'v1' | 'v2' | 'h';
   title: string;
 }
 
-const colH = (n: number): number => TITLE + n * ROW_STEP;
-const col2H = (n: number): number => TITLE + Math.ceil(n / 2) * ROW_STEP;
-
-// 列 X 座標(川上 → 川下)
-const X_S1 = 40;
-const X_S2 = X_S1 + 228 + 100; // 368
-const X_S3 = X_S2 + 228 + 100; // 696
-const X_S4 = X_S3 + 468 + 100; // 1264
-const X_S5 = X_S4 + 228 + 100; // 1592
-const FULL_W = X_S5 + 228 - 40; // 1780
-
-const BAND_Y = 220;
-const BAND_H = TITLE + col2H(6) + col2H(8) + col2H(5) + col2H(5) + 18 * 3 + PAD; // S3 wrapper height
-
-const centerY = (h: number): number => BAND_Y + (BAND_H - h) / 2;
-
 const LANE_RECTS: Record<string, LaneRect> = {
-  S0: { x: 40, y: 20, w: FULL_W, h: TITLE + NODE_H + PAD, layout: 'h', title: '経営レイヤー' },
-  S1: { x: X_S1, y: centerY(colH(4)), w: 228, h: colH(4), layout: 'v1', title: '川上: 受託(管理戸数を増やす)' },
-  S2: { x: X_S2, y: centerY(colH(8)), w: 228, h: colH(8), layout: 'v1', title: '募集・リーシング' },
-  S3: { x: X_S3, y: BAND_Y, w: 468, h: BAND_H, layout: 'v2', title: '入居中' },
-  S3a: { x: PAD, y: TITLE, w: 440, h: col2H(6), parentId: 'S3', layout: 'v2', title: '収納管理' },
-  S3b: { x: PAD, y: TITLE + col2H(6) + 18, w: 440, h: col2H(8), parentId: 'S3', layout: 'v2', title: '入居者サポート' },
-  S3c: { x: PAD, y: TITLE + col2H(6) + col2H(8) + 36, w: 440, h: col2H(5), parentId: 'S3', layout: 'v2', title: '建物管理' },
-  S3d: { x: PAD, y: TITLE + col2H(6) + col2H(8) + col2H(5) + 54, w: 440, h: col2H(5), parentId: 'S3', layout: 'v2', title: 'オーナーサービス' },
-  S4: { x: X_S4, y: centerY(colH(3)), w: 228, h: colH(3), layout: 'v1', title: '更新' },
-  S5: { x: X_S5, y: centerY(colH(5)), w: 228, h: colH(5), layout: 'v1', title: '川下: 解約・退去' },
-  S6: { x: 40, y: BAND_Y + BAND_H + 80, w: FULL_W, h: TITLE + NODE_H + PAD, layout: 'h', title: '横断・基盤' },
+  S0: { x: X_S1, y: S0_Y, w: FULL_W, h: s0.h, title: '経営レイヤー' },
+  S1: { x: X_S1, y: centerY(s1.h), w: LANE_W_V1, h: s1.h, title: '川上: 受託(管理戸数を増やす)' },
+  S2: { x: X_S2, y: centerY(s2.h), w: LANE_W_V1, h: s2.h, title: '募集・リーシング' },
+  S3: { x: X_S3, y: BAND_Y, w: WRAP_W, h: BAND_H, title: '入居中' },
+  S3a: { x: PAD, y: TITLE, w: LANE_W_V2, h: s3a.h, parentId: 'S3', title: '収納管理' },
+  S3b: { x: PAD, y: TITLE + s3a.h + SUBLANE_GAP, w: LANE_W_V2, h: s3b.h, parentId: 'S3', title: '入居者サポート' },
+  S3c: { x: PAD, y: TITLE + s3a.h + s3b.h + SUBLANE_GAP * 2, w: LANE_W_V2, h: s3c.h, parentId: 'S3', title: '建物管理' },
+  S3d: { x: PAD, y: TITLE + s3a.h + s3b.h + s3c.h + SUBLANE_GAP * 3, w: LANE_W_V2, h: s3d.h, parentId: 'S3', title: 'オーナーサービス' },
+  S4: { x: X_S4, y: centerY(s4.h), w: LANE_W_V1, h: s4.h, title: '更新' },
+  S5: { x: X_S5, y: centerY(s5.h), w: LANE_W_V1, h: s5.h, title: '川下: 解約・退去' },
+  S6: { x: X_S1, y: S6_Y, w: FULL_W, h: s6.h, title: '横断・基盤' },
 };
 
-/** レーン内のタスク位置(親レーンからの相対座標) */
-const taskPosition = (lane: LaneRect, index: number, count: number): { x: number; y: number } => {
-  if (lane.layout === 'h') {
-    const hGap = 24;
-    const total = count * NODE_W + (count - 1) * hGap;
-    const offset = (lane.w - total) / 2;
-    return { x: offset + index * (NODE_W + hGap), y: TITLE };
-  }
-  if (lane.layout === 'v2') {
-    const col = index % 2;
-    const row = Math.floor(index / 2);
-    return { x: PAD + col * (NODE_W + 12), y: TITLE + row * ROW_STEP };
-  }
-  return { x: PAD, y: TITLE + index * ROW_STEP };
+const PLACEMENTS: Record<string, Placement> = {
+  S0: s0,
+  S1: s1,
+  S2: s2,
+  S3a: s3a,
+  S3b: s3b,
+  S3c: s3c,
+  S3d: s3d,
+  S4: s4,
+  S5: s5,
+  S6: s6,
 };
 
 export const buildNodes = (): Node[] => {
@@ -86,23 +200,18 @@ export const buildNodes = (): Node[] => {
     zIndex: 0,
   }));
 
-  const byLane = new Map<string, TaskDef[]>();
-  for (const task of TASKS) {
-    const list = byLane.get(task.laneId) ?? [];
-    byLane.set(task.laneId, [...list, task]);
-  }
-
   const taskNodes: Node[] = TASKS.map((task) => {
-    const lane = LANE_RECTS[task.laneId];
     const siblings = byLane.get(task.laneId) ?? [];
     const index = siblings.findIndex((t) => t.id === task.id);
+    const placement = PLACEMENTS[task.laneId];
+    const height = NODE_HEIGHTS.get(task.id) ?? 0;
     return {
       id: task.id,
       type: 'task',
-      position: taskPosition(lane, index, siblings.length),
+      position: placement.pos[index],
       width: NODE_W,
-      height: NODE_H,
-      data: { ...task, solutions: getSolutions(task.id) },
+      height,
+      data: { ...task, solutions: getSolutions(task.id), nodeH: height },
       parentId: task.laneId,
       draggable: false,
       zIndex: 2,

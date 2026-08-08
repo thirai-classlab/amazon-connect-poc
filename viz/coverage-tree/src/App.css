@@ -198,12 +198,14 @@
   text-overflow: ellipsis;
 }
 
-/* ── 業務ノード ─────────────────────────────────── */
+/* ── 業務ノード(2 段構成カード)──────────────────── */
 .task-node {
   position: relative;
+  display: flex;
+  flex-direction: column;
   border: 2px solid;
   border-radius: 8px;
-  padding: 8px 10px 6px 12px;
+  background: #f1f5f9;
   box-sizing: border-box;
   cursor: pointer;
   transition: opacity 0.2s ease, box-shadow 0.15s ease, transform 0.15s ease;
@@ -219,6 +221,13 @@
 .task-node.selected { box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.45); }
 
 .task-node.dimmed { opacity: 0.13; }
+
+/* 上段: 業務(カバレッジ色の背景 + ◎/△/✕ バッジ) */
+.task-head {
+  position: relative;
+  flex: none;
+  padding: 7px 9px 5px;
+}
 
 .task-badge {
   position: absolute;
@@ -237,34 +246,45 @@
 .task-label {
   font-size: 12.5px;
   font-weight: 700;
-  line-height: 1.25;
-  padding-right: 20px;
+  line-height: 1.3;
+  padding-right: 24px;
 }
 
 .task-sub {
-  font-size: 10px;
-  line-height: 1.25;
+  font-size: 11px;
+  line-height: 1.3;
   opacity: 0.85;
-  margin-top: 1px;
+  margin-top: 2px;
+  padding-right: 24px;
 }
 
+/* 下段: 解決手段(分類タグ + 具体名、薄グレー背景) */
 .task-solutions {
-  position: absolute;
-  bottom: 4px;
-  left: 10px;
-  display: flex;
-  gap: 3px;
+  flex: 1;
+  padding: 5px 9px 4px;
+  background: #f1f5f9;
+  border-top: 1px solid rgba(100, 116, 139, 0.45);
 }
 
-.solution-chip {
+.ts-item {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.ts-item:last-child { margin-bottom: 0; }
+
+.ts-tag {
   display: inline-block;
   color: #ffffff;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 800;
-  line-height: 1;
-  padding: 2px 5px;
+  line-height: 1.25;
+  padding: 0 5px;
   border-radius: 4px;
-  letter-spacing: 0.02em;
+  margin-right: 4px;
+  vertical-align: baseline;
 }
 
 .loop-edge-label {
