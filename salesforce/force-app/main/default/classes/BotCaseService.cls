@@ -30,18 +30,36 @@ public with sharing class BotCaseService {
     private static final Map<String, String> RECORD_TYPE_ALIASES = new Map<String, String>{
         '修繕' => 'Repair',
         '設備' => 'Repair',
+        // 実チャットで AI が渡しがちな実用的別名(2026-08-10 無音失敗対策で拡充)
+        '修理' => 'Repair',
+        '水漏れ' => 'Repair',
+        '漏水' => 'Repair',
+        '故障' => 'Repair',
+        '設備故障' => 'Repair',
+        '修繕依頼' => 'Repair',
         'クレーム' => 'Complaint',
         '苦情' => 'Complaint',
+        'クレーム対応' => 'Complaint',
+        '騒音' => 'Complaint',
         '解約' => 'ContractChange',
         '更新' => 'ContractChange',
         '契約変更' => 'ContractChange',
+        '退去' => 'ContractChange',
+        '解約申請' => 'ContractChange',
+        '契約更新' => 'ContractChange',
+        '名義変更' => 'ContractChange',
         '鍵' => 'KeyAccess',
         '入退室' => 'KeyAccess',
         '締め出し' => 'KeyAccess',
+        '締出し' => 'KeyAccess',
+        '鍵紛失' => 'KeyAccess',
+        '鍵交換' => 'KeyAccess',
         '家賃' => 'Rent',
         '賃料' => 'Rent',
         '物確' => 'BrokerInquiry',
         '内見' => 'BrokerInquiry',
+        '内見予約' => 'BrokerInquiry',
+        '空室確認' => 'BrokerInquiry',
         'その他' => 'Other'
     };
 
@@ -153,7 +171,10 @@ public with sharing class BotCaseService {
         if (info == null || info.isMaster() || !info.isAvailable()) {
             throw new BotValidationException(
                 'recordType を解決できません: ' + recordType
-                + '(指定可能: 修繕 / クレーム / 更新・解約 / 鍵・入退室 / 家賃 / 物確・内見 / その他)'
+                + '。recordType を次のいずれかに変更して再実行してください: '
+                + 'Repair(修繕・修理・水漏れ・故障)/ Complaint(クレーム・苦情・騒音)/ '
+                + 'ContractChange(解約・更新・退去・名義変更)/ KeyAccess(鍵・締め出し・鍵紛失)/ '
+                + 'Rent(家賃・賃料)/ BrokerInquiry(物確・内見・空室確認)/ Other(その他)'
             );
         }
         return info.getRecordTypeId();
@@ -165,7 +186,10 @@ public with sharing class BotCaseService {
         }
         String resolved = CHANNEL_ALIASES.get(channel.toLowerCase());
         if (resolved == null) {
-            throw new BotValidationException('channel が不正です: ' + channel + '(指定可能: voice / phone / chat / sms / other)');
+            throw new BotValidationException(
+                'channel が不正です: ' + channel
+                + '。channel を次のいずれかに変更して再実行してください: voice / phone / chat / sms / other'
+            );
         }
         return resolved;
     }

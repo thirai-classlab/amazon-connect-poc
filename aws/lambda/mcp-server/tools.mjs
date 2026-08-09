@@ -97,16 +97,46 @@ function requirePhoneE164(input) {
   return phoneE164;
 }
 
-function validateCallbackRequestedAt(value) {
-  if (value === undefined) {
-    return undefined;
+/**
+ * Salesforce レコード ID(15/18 桁英数)パターン。
+ * AI が部屋番号(例: 101)を unitId に入れるケースの防波堤(Apex の toId 400 で起票を落とさない)。
+ */
+const SALESFORCE_ID_PATTERN = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
+
+/**
+ * recordType の軽い正規化: NFKC(全角英数・全角空白の吸収)+ trim。
+ * 別名(修理・水漏れ等)の解決は Apex BotCaseService.RECORD_TYPE_ALIASES が担う。
+ */
+function normalizeRecordType(value) {
+  return value.normalize("NFKC").trim();
+}
+
+/**
+ * create-case の任意項目 unitId: レコード ID 形式でない値は警告ログのみで無視し、起票を続行する。
+ * (バリデーションエラーで起票全体を無音失敗させない)
+ */
+function sanitizeUnitId(value) {
+  if (value === undefined || SALESFORCE_ID_PATTERN.test(value)) {
+    return value;
   }
-  if (Number.isNaN(Date.parse(value))) {
-    throw new ToolInputError(
-      `callbackRequestedAt は ISO8601 形式(例: 2026-08-10T10:00:00+09:00)で指定してください: ${value}`,
-    );
+  console.warn(
+    `create-case: unitId がレコード ID 形式(15/18 桁英数)ではないため無視して起票を続行します: ${value}`,
+  );
+  return undefined;
+}
+
+/**
+ * create-case の任意項目 callbackRequestedAt: ISO8601 として解釈できない値は
+ * 警告ログのみで無視し、起票を続行する(同上)。
+ */
+function sanitizeCallbackRequestedAt(value) {
+  if (value === undefined || !Number.isNaN(Date.parse(value))) {
+    return value;
   }
-  return value;
+  console.warn(
+    `create-case: callbackRequestedAt が ISO8601 ではないため無視して起票を続行します: ${value}`,
+  );
+  return undefined;
 }
 
 /** undefined 値のキーを取り除いた新しいオブジェクトを返す(不変) */
@@ -141,12 +171,13 @@ function buildCreateCaseRequest(input) {
       // LLM 入力の connectContactId はセッション特定のヒント(省略可)。
       // dispatchTool が qconnect セッション解決後の実 ContactId に差し替える
       connectContactId: optString(input, "connectContactId"),
-      recordType: requireString(input, "recordType"),
+      recordType: normalizeRecordType(requireString(input, "recordType")),
       subject: requireString(input, "subject"),
       description: optString(input, "description"),
       contactId: optString(input, "contactId"),
-      unitId: optString(input, "unitId"),
-      callbackRequestedAt: validateCallbackRequestedAt(optString(input, "callbackRequestedAt")),
+      // 任意項目の書式不良は無視して起票を続行する(バリデーションで起票を無音失敗させない)
+      unitId: sanitizeUnitId(optString(input, "unitId")),
+      callbackRequestedAt: sanitizeCallbackRequestedAt(optString(input, "callbackRequestedAt")),
       channel: optString(input, "channel"),
     }),
   };

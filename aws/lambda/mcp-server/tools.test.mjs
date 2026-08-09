@@ -472,16 +472,56 @@ describe("dispatchTool: create-case", () => {
     assert.equal(resolver.calls.length, 0);
   });
 
-  test("callbackRequestedAt が ISO8601 として解釈できない場合は InputValidationError", async () => {
+  test("callbackRequestedAt が ISO8601 として解釈できない場合は無視して起票を続行する", async () => {
+    // 折り返し希望時刻の書式不良で起票自体を失敗させない(無音失敗パターンの根絶)
     const { fn, calls } = createCallBotApiMock();
     const result = await dispatchTool(
       "create-case",
       { ...FULL_INPUT, callbackRequestedAt: "あした" },
       { callBotApi: fn },
     );
-    assert.equal(result.errorType, "InputValidationError");
-    assert.match(result.error, /callbackRequestedAt/);
-    assert.equal(calls.length, 0);
+    assert.equal(result.success, true);
+    assert.equal(calls.length, 1);
+    assert.equal("callbackRequestedAt" in calls[0].payload, false);
+  });
+
+  test("callbackRequestedAt が ISO8601 の場合はそのまま透過する", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
+    assert.equal(calls[0].payload.callbackRequestedAt, "2026-08-10T10:00:00+09:00");
+  });
+
+  test("unitId がレコード ID 形式(15/18 桁英数)でない場合は無視して起票を続行する", async () => {
+    // AI が部屋番号(例: 101)を unitId に入れても起票自体は成功させる
+    for (const unitId of ["101", "a01XX000", "a01XX0000001BBB-2", "a01XX0000001BBBAA"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const result = await dispatchTool(
+        "create-case",
+        { ...FULL_INPUT, unitId },
+        { callBotApi: fn },
+      );
+      assert.equal(result.success, true, `unitId=${unitId}`);
+      assert.equal(calls.length, 1, `unitId=${unitId}`);
+      assert.equal("unitId" in calls[0].payload, false, `unitId=${unitId}`);
+    }
+  });
+
+  test("unitId が 15 桁 / 18 桁のレコード ID の場合はそのまま透過する", async () => {
+    for (const unitId of ["a01XX0000001BBB", "a01XX0000001BBBEA2"]) {
+      const { fn, calls } = createCallBotApiMock();
+      await dispatchTool("create-case", { ...FULL_INPUT, unitId }, { callBotApi: fn });
+      assert.equal(calls[0].payload.unitId, unitId);
+    }
+  });
+
+  test("recordType は NFKC 正規化 + trim して Apex へ渡す(全角空白・全角英数の吸収)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "create-case",
+      { ...FULL_INPUT, recordType: "　Ｒｅｐａｉｒ " },
+      { callBotApi: fn },
+    );
+    assert.equal(calls[0].payload.recordType, "Repair");
   });
 
   test("channel は voice / phone / chat / sms / other をそのまま透過する", async () => {

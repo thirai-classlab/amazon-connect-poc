@@ -213,12 +213,62 @@ private class BotCaseServiceTest {
     }
 
     @IsTest
+    static void createCaseResolvesPracticalAliases() {
+        // 実チャットで AI が渡しがちな実用的別名(修理・水漏れ・故障・クレーム対応 等)を解決できること
+        Map<String, String> aliasToDeveloperName = new Map<String, String>{
+            '修理' => 'Repair',
+            '水漏れ' => 'Repair',
+            '漏水' => 'Repair',
+            '故障' => 'Repair',
+            '設備故障' => 'Repair',
+            '修繕依頼' => 'Repair',
+            'クレーム対応' => 'Complaint',
+            '騒音' => 'Complaint',
+            '退去' => 'ContractChange',
+            '解約申請' => 'ContractChange',
+            '契約更新' => 'ContractChange',
+            '名義変更' => 'ContractChange',
+            '鍵紛失' => 'KeyAccess',
+            '鍵交換' => 'KeyAccess',
+            '締出し' => 'KeyAccess',
+            '内見予約' => 'BrokerInquiry',
+            '空室確認' => 'BrokerInquiry'
+        };
+
+        Test.startTest();
+        Map<Id, String> expectedByCaseId = new Map<Id, String>();
+        for (String alias : aliasToDeveloperName.keySet()) {
+            Map<String, Object> params = baseParams(alias);
+            params.put('subject', 'テスト起票 ' + alias);
+            Map<String, Object> data = BotCaseService.createCase(params);
+            expectedByCaseId.put((Id) data.get('caseId'), aliasToDeveloperName.get(alias));
+        }
+        Test.stopTest();
+
+        for (Case created : [
+            SELECT Id, RecordType.DeveloperName FROM Case WHERE Id IN :expectedByCaseId.keySet()
+        ]) {
+            System.assertEquals(
+                expectedByCaseId.get(created.Id),
+                created.RecordType.DeveloperName,
+                '別名解決: ' + created.Id
+            );
+        }
+        System.assertEquals(aliasToDeveloperName.size(), expectedByCaseId.size(), '全別名で起票できること');
+    }
+
+    @IsTest
     static void createCaseRejectsUnknownRecordType() {
         try {
             BotCaseService.createCase(baseParams('営業'));
             System.assert(false, 'BotValidationException が発生すること');
         } catch (BotValidationException e) {
-            System.assert(e.getMessage().contains('recordType'), '指定可能値の案内: ' + e.getMessage());
+            // AI が「何をどう直せばよいか」判断できる案内(指定可能値の列挙 + 再実行の指示)
+            System.assert(e.getMessage().contains('recordType'), '項目名の明示: ' + e.getMessage());
+            System.assert(e.getMessage().contains('次のいずれか'), '指定可能値の列挙: ' + e.getMessage());
+            System.assert(e.getMessage().contains('Repair'), 'DeveloperName の明示: ' + e.getMessage());
+            System.assert(e.getMessage().contains('修理'), '日本語別名の明示: ' + e.getMessage());
+            System.assert(e.getMessage().contains('再実行'), '再実行の指示: ' + e.getMessage());
         }
     }
 
