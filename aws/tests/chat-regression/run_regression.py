@@ -14,6 +14,7 @@
 import argparse
 import asyncio
 import json
+import os
 import re
 import subprocess
 import sys
@@ -142,10 +143,18 @@ async def run_chat_scenario(cfg, scenario, connect, participant):
 
 
 def run_sf(cfg, args):
-    """sf CLI を salesforce/ 配下で実行し、--json の result を返す。"""
+    """sf CLI を salesforce/ 配下で実行し、--json の result を返す。
+
+    親環境の FORCE_COLOR(CI・エージェント環境で設定されがち)が有効だと
+    sf が --json 出力にも ANSI カラーを混入させ json.loads が壊れるため、
+    サブプロセスではカラーを明示的に無効化する。
+    """
     cmd = ["sf", *args, "--target-org", cfg["target_org"], "--json"]
+    env = {k: v for k, v in os.environ.items() if k != "FORCE_COLOR"}
+    env["NO_COLOR"] = "1"
     proc = subprocess.run(
-        cmd, cwd=SALESFORCE_DIR, capture_output=True, text=True, timeout=SF_TIMEOUT_SECONDS
+        cmd, cwd=SALESFORCE_DIR, capture_output=True, text=True, timeout=SF_TIMEOUT_SECONDS,
+        env=env,
     )
     try:
         out = json.loads(proc.stdout)
