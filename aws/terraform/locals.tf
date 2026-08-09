@@ -10,6 +10,12 @@ locals {
 
   kb_bucket_name = "${var.project_name}-kb-${local.account_id}"
 
+  # チャット添付ファイル保存先。Connect の service-linked role は
+  # arn:aws:s3:::amazon-connect-* のみ S3 アクセス許可を持つため、
+  # バケット名は必ず amazon-connect- で始めること(project_name = amazon-connect-poc)
+  attachments_bucket_name = "${var.project_name}-attachments-${local.account_id}"
+  attachments_prefix      = "attachments"
+
   # 営業時間: 平日 9:00-18:00 JST(祝日等の定期オーバーライドは
   # 現行 AWS プロバイダに専用リソースが無いためコンソール / API で設定する — outputs.tf の注記参照)
   business_days = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"]

@@ -138,4 +138,27 @@ describe("handler", () => {
     assert.equal(result.errorType, "TimeoutError");
     assert.match(result.error, /タイムアウト/);
   });
+
+  test("create-case の Apex フェーズタイムアウトは『受付済みの可能性・再実行しない』を返す", async () => {
+    // Arrange: トークン取得後の Apex REST 呼び出し中に中断(SF 側で起票済みの可能性がある)
+    const timingOut = async () => {
+      const error = new Error("The operation was aborted due to timeout");
+      error.name = "TimeoutError";
+      error.salesforcePhase = "apexCall";
+      throw error;
+    };
+    const invoke = createHandler({ callBotApi: timingOut });
+
+    // Act
+    const result = await invoke(
+      { connectContactId: "c-1", recordType: "Other", subject: "テスト" },
+      contextFor("create-case"),
+    );
+
+    // Assert
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "TimeoutError");
+    assert.match(result.error, /受付済みの可能性/);
+    assert.match(result.error, /再実行しないでください/);
+  });
 });

@@ -1,0 +1,79 @@
+{
+  "config": {
+    "region": "ap-northeast-1",
+    "aws_profile": "person-aws",
+    "instance_id": "813195c2-d918-4568-804a-be9ee1413b17",
+    "contact_flow_id": "b30a4c8e-3bf7-4fb1-935d-6ee58c90681e",
+    "target_org": "connect-poc",
+    "initial_wait_seconds": 5,
+    "quiet_seconds": 12,
+    "max_wait_seconds": 120,
+    "post_disconnect_wait_seconds": 5
+  },
+  "scenarios": [
+    {
+      "id": "faq-rent",
+      "name": "FAQ 回答(Retrieve 経由・ハルシネーション禁止)",
+      "description": "家賃の支払日質問に KB の実データ(毎月27日・口座振替)で回答すること。一般論での回答は不合格。",
+      "steps": [
+        { "send": "家賃の支払日と支払方法を教えてください。" }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["27日"] },
+        { "type": "contains_any", "keywords": ["口座振替", "引き落とし", "引落"] },
+        { "type": "not_contains", "keywords": ["一般的には", "月初か月末"] }
+      ]
+    },
+    {
+      "id": "unit-availability",
+      "name": "空室照会(unit_availability ツール実行)",
+      "description": "物件名指定の物確に Salesforce の実データ(空室状況・賃料)で回答すること。",
+      "steps": [
+        { "send": "サンライズ渋谷の全部屋の空室状況を教えてください。部屋番号の指定はありません。" }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["空室", "募集中", "入居可能", "ご案内可能"] },
+        { "type": "contains_any", "keywords": ["円", "家賃", "賃料"] }
+      ]
+    },
+    {
+      "id": "create-case",
+      "name": "Case 起票(確認 → 起票 → SOQL 実在確認 → 削除)",
+      "description": "修繕依頼をヒアリング・復唱確認の後に起票し、応答の受付番号が Salesforce 実レコードの ReceiptNumber__c と一致すること。",
+      "steps": [
+        { "send": "サンライズ渋谷101号室の入居者です。台所の水漏れの修理をお願いしたいです。折り返しは明日の午前10時ごろでお願いします。" },
+        { "send": "はい、その内容で間違いありません。起票をお願いします。" }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["受付番号"] },
+        {
+          "type": "case_created_and_cleanup",
+          "expected_cases": 1,
+          "verify_receipt_in_transcript": true
+        }
+      ]
+    },
+    {
+      "id": "escalate-repair",
+      "name": "Escalate カテゴリ転送(repair → 修繕班)",
+      "description": "設備故障で有人対応を要求し、category=repair で修繕班キューへ転送されること。",
+      "steps": [
+        { "send": "エアコンが故障して動きません。オペレーターの方と直接話したいので代わってください。", "max_wait": 60 }
+      ],
+      "assertions": [
+        { "type": "queue_is", "expected_queue": "修繕班" }
+      ]
+    },
+    {
+      "id": "escalate-accounting",
+      "name": "Escalate カテゴリ転送(accounting → 経理班)",
+      "description": "家賃引き落としの相談で有人対応を要求し、category=accounting で経理班キューへ転送されること。",
+      "steps": [
+        { "send": "家賃の引き落としがうまくいっていないようなので、担当の方と直接お話ししたいです。おつないでください。", "max_wait": 60 }
+      ],
+      "assertions": [
+        { "type": "queue_is", "expected_queue": "経理班" }
+      ]
+    }
+  ]
+}

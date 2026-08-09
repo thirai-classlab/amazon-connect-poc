@@ -12,7 +12,14 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { extractToolName, dispatchTool, TOOL_NAMES, ToolInputError, E164_PATTERN } from "./tools.mjs";
+import {
+  extractToolName,
+  dispatchTool,
+  TOOL_NAMES,
+  ToolInputError,
+  E164_PATTERN,
+  CREATE_CASE_FETCH_TIMEOUT_MS,
+} from "./tools.mjs";
 
 const toolSchema = JSON.parse(
   readFileSync(new URL("./tool-schema.json", import.meta.url), "utf8"),
@@ -42,8 +49,9 @@ const SUCCESS_RESULT = {
 
 function createCallBotApiMock(result = SUCCESS_RESULT) {
   const calls = [];
-  const fn = async (action, payload) => {
-    calls.push({ action, payload });
+  const fn = async (action, payload, options) => {
+    // options 未指定の呼び出しは従来形 { action, payload } のまま記録する(既存 deepEqual を保つ)
+    calls.push(options === undefined ? { action, payload } : { action, payload, options });
     return result;
   };
   return { fn, calls };
@@ -161,6 +169,24 @@ describe("tool-schema.json: AgentCore Gateway SchemaDefinition 互換", () => {
       assert.ok(description.includes(value), `channel description に "${value}" を列挙(enum キーワードの代替)`);
       assert.ok(apexSource.includes(`'${value}'`), `Apex CHANNEL_ALIASES に "${value}" が存在`);
     }
+  });
+});
+
+describe("tool-schema.json: create-case 受付番号ハルシネーション対策", () => {
+  test("description に『応答の receiptNumber のみを伝える・受領前に番号を口にしない』を明記する", () => {
+    const description = findToolDef("create-case").description;
+    assert.ok(
+      description.includes("receiptNumber の値のみ"),
+      "顧客に伝える受付番号はツール応答の receiptNumber のみと明記する",
+    );
+    assert.ok(
+      description.includes("受け取る前に受付番号を口にしてはならない"),
+      "ツール応答の受領前に番号を発話・生成しない旨を明記する",
+    );
+    assert.ok(
+      description.includes("duplicate"),
+      "二重起票時は既存 Case が duplicate=true で返る挙動を明記する",
+    );
   });
 });
 
@@ -284,10 +310,14 @@ describe("dispatchTool: create-case", () => {
     channel: "voice",
   };
 
-  test("全項目を Apex REST /bot/create-case へそのまま渡す", async () => {
+  test("全項目を Apex REST /bot/create-case へそのまま渡す(延長タイムアウト付き)", async () => {
     const { fn, calls } = createCallBotApiMock();
     await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
-    assert.deepEqual(calls[0], { action: "create-case", payload: FULL_INPUT });
+    assert.deepEqual(calls[0], {
+      action: "create-case",
+      payload: FULL_INPUT,
+      options: { fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS },
+    });
   });
 
   test("必須 3 項目のみの場合は任意項目をペイロードに含めない", async () => {
@@ -349,6 +379,74 @@ describe("dispatchTool: create-case", () => {
     });
     const result = await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
     assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: create-case タイムアウト保護(起票不整合対策)", () => {
+  const MIN_INPUT = { connectContactId: "contact-abc", recordType: "Repair", subject: "水漏れ" };
+
+  function timeoutError(phase) {
+    const error = new Error("The operation was aborted due to timeout");
+    error.name = "TimeoutError";
+    if (phase !== undefined) {
+      error.salesforcePhase = phase;
+    }
+    return error;
+  }
+
+  test("create-case は callBotApi に延長タイムアウト 15 秒を渡す(Lambda 25 秒の内側)", async () => {
+    // Arrange
+    const { fn, calls } = createCallBotApiMock();
+
+    // Act
+    await dispatchTool("create-case", MIN_INPUT, { callBotApi: fn });
+
+    // Assert
+    assert.equal(CREATE_CASE_FETCH_TIMEOUT_MS, 15000);
+    assert.deepEqual(calls[0].options, { fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS });
+  });
+
+  test("create-case 以外は既定タイムアウトのまま(オプションを渡さない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+
+    await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
+
+    assert.equal("options" in calls[0], false);
+  });
+
+  test("Apex 呼び出しフェーズのタイムアウトは『受付済みの可能性・再実行しない』の構造化エラーで返す", async () => {
+    const failing = async () => {
+      throw timeoutError("apexCall");
+    };
+
+    const result = await dispatchTool("create-case", MIN_INPUT, { callBotApi: failing });
+
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "TimeoutError");
+    assert.match(result.error, /受付済みの可能性/);
+    assert.match(result.error, /再実行しないでください/);
+  });
+
+  test("トークン取得フェーズのタイムアウト(起票前)は伝播させ汎用タイムアウト処理に任せる", async () => {
+    const failing = async () => {
+      throw timeoutError(undefined);
+    };
+
+    await assert.rejects(
+      dispatchTool("create-case", MIN_INPUT, { callBotApi: failing }),
+      (error) => error.name === "TimeoutError",
+    );
+  });
+
+  test("create-case 以外の Apex フェーズタイムアウトは伝播する(照会系は再試行可能)", async () => {
+    const failing = async () => {
+      throw timeoutError("apexCall");
+    };
+
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: failing }),
+      (error) => error.name === "TimeoutError",
+    );
   });
 });
 

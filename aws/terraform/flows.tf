@@ -5,7 +5,16 @@
 #   → Get customer input(Lex V2 ボット poc-selfservice-bot / AMAZON.QInConnectIntent。
 #     Lex セッション属性 x-amz-lex:q-in-connect:session-arn = $.Wisdom.SessionArn を必ず渡す —
 #     渡さないと「Amazon Lex needs active session for Q In Connect」で即エラーになる)
-#   → Lex セッション属性 Tool で分岐(Complete → 切断 / Escalate → BasicQueue へ転送)
+#   → Lex セッション属性 Tool で分岐(Complete → 切断 / Escalate → カテゴリ別キューへ転送)
+#   → Escalate 時はさらに Lex セッション属性 category(Escalate ツールの入力パラメータ。
+#     Return to Control ツールの入力はセッション属性として Connect に渡る — 公式仕様)で
+#     設計書 §3-3 の転送表どおり 5 キューへ振り分け:
+#       emergency → 緊急対応 / repair → 修繕班 / contract → 契約班 /
+#       accounting → 経理班 / brokerage → 仲介対応 / それ以外・属性なし → BasicQueue
+#     ※ category 属性は AI agent の Escalate ツール inputSchema に category(enum)を
+#       追加すると渡ってくる(未追加の間は常に BasicQueue = 従来動作)。
+#     あわせて reason / category を contact attributes(escalationReason /
+#     escalationCategory)へコピーし、エージェント画面・ウィスパーで参照可能にする
 #
 # 依存(Terraform 管理外・boto3 で構築済み。runbook §2-1 参照):
 #   - Lex V2 ボット poc-selfservice-bot(botId: FCXLJXQJRZ / alias: live D0ZBE2JO8B → version 3)
@@ -15,8 +24,9 @@
 #       connect associate-bot(boto3)で関連付け済み
 #   - Q in Connect アシスタント 39192a4e-2f38-436a-b26d-9c5733915323(デフォルト self-service
 #     AI エージェント poc-self-service v2)
-#   - エスカレーション先キュー: BasicQueue(インスタンス既定キュー。Terraform 管理外のため
-#     ARN をフロー JSON に直接記載)
+#   - エスカレーション先キュー: カテゴリ別 5 本は aws_connect_queue.category(Terraform 管理)、
+#     BasicQueue はインスタンス既定キュー(Terraform 管理外)。いずれもフロー JSON の規約
+#     (公開中フローと同一内容で差分管理)に従い ARN をフロー JSON に直接記載
 #
 # フロー JSON は aws/connect/poc-selfservice-entry.json(= 公開中フローの内容と同一で
 # 差分管理する。ARN 等は本 PoC インスタンス固定値)。
@@ -24,7 +34,7 @@
 resource "aws_connect_contact_flow" "selfservice_entry" {
   instance_id = aws_connect_instance.poc.id
   name        = "poc-selfservice-entry"
-  description = "Q in Connect AI エージェント(agentic self-service)チャット入口フロー。Escalate 時は BasicQueue へ有人転送"
+  description = "Q in Connect AI エージェント(agentic self-service)チャット入口フロー。Escalate 時は category 属性で §3-3 のカテゴリ別キューへ有人転送(属性なしは BasicQueue)"
   type        = "CONTACT_FLOW"
   content     = file("${path.module}/../connect/poc-selfservice-entry.json")
 }

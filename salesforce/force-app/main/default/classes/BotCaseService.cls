@@ -1,10 +1,15 @@
 /**
  * /bot/create-case — Case 起票サービス
- * RecordType 解決(DeveloperName / ラベル / 別名)→ ボット項目設定 → 割当ルール発火 → 受付番号採番。
+ * RecordType 解決(DeveloperName / ラベル / 別名)→ 重複排除 → ボット項目設定 → 割当ルール発火 → 受付番号採番。
  * 受付番号 = R + 起票日(JST yyyyMMdd)+ '-' + CaseNumber(既存 Flow に採番なしのため Apex で採番。
  * ReceiptNumber__c は unique external ID、CaseNumber 由来のため一意性が保証される)
+ *
+ * 冪等化(タイムアウト不整合対策): ConnectContactId__c + Subject が同一の未クローズ Case が
+ * 直近 10 分に存在する場合は新規作成せず既存を duplicate=true で返す。
+ * Lambda 側の fetch タイムアウト後に AI agent が再実行しても二重起票されない。
  */
 public with sharing class BotCaseService {
+    private static final Integer DEDUP_WINDOW_MINUTES = 10;
     private static final String RECEIPT_PREFIX = 'R';
     private static final String RECEIPT_DATE_FORMAT = 'yyyyMMdd';
     private static final String RECEIPT_TIMEZONE = 'Asia/Tokyo';
@@ -44,6 +49,10 @@ public with sharing class BotCaseService {
         String connectContactId = BotParams.requireString(params, 'connectContactId');
         String recordType = BotParams.requireString(params, 'recordType');
         String subject = BotParams.requireString(params, 'subject');
+        Map<String, Object> existing = findRecentDuplicate(connectContactId, subject);
+        if (existing != null) {
+            return existing;
+        }
         String channel = resolveChannel(BotParams.optString(params, 'channel'));
         Case newCase = new Case(
             RecordTypeId = resolveRecordTypeId(recordType),
@@ -81,7 +90,38 @@ public with sharing class BotCaseService {
             'caseId' => newCase.Id,
             'caseNumber' => inserted.CaseNumber,
             'receiptNumber' => receiptNumber,
-            'ownerId' => inserted.OwnerId
+            'ownerId' => inserted.OwnerId,
+            'duplicate' => false
+        };
+    }
+
+    /**
+     * 直近 10 分以内に同一 ConnectContactId__c + Subject で起票された未クローズ Case を探し、
+     * 存在すれば既存 Case の応答マップ(duplicate=true)を返す。無ければ null。
+     * タイムアウト後の AI agent 再実行・二重呼び出しによる二重起票を防ぐ。
+     */
+    private static Map<String, Object> findRecentDuplicate(String connectContactId, String subject) {
+        Datetime dedupSince = Datetime.now().addMinutes(-DEDUP_WINDOW_MINUTES);
+        List<Case> recent = [
+            SELECT Id, CaseNumber, ReceiptNumber__c, OwnerId
+            FROM Case
+            WHERE ConnectContactId__c = :connectContactId
+                AND Subject = :subject
+                AND IsClosed = false
+                AND CreatedDate >= :dedupSince
+            WITH USER_MODE
+            ORDER BY CreatedDate DESC
+            LIMIT 1
+        ];
+        if (recent.isEmpty()) {
+            return null;
+        }
+        return new Map<String, Object>{
+            'caseId' => recent[0].Id,
+            'caseNumber' => recent[0].CaseNumber,
+            'receiptNumber' => recent[0].ReceiptNumber__c,
+            'ownerId' => recent[0].OwnerId,
+            'duplicate' => true
         };
     }
 

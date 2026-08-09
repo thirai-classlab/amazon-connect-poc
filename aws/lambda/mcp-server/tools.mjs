@@ -10,12 +10,34 @@
  * 設計: docs/draft/mcp-agentcore-gateway-update.md §5-2 / docs/draft/bot-architecture-2026.md §2
  */
 
+import { SALESFORCE_APEX_CALL_PHASE } from "./salesforce-client.mjs";
+
 /** 入力引数の検証エラー(構造化エラー応答 InputValidationError に対応) */
 export class ToolInputError extends Error {}
 
 const TOOL_NAME_SEPARATOR = "___";
 const SMS_OTP_TOOL_NAME = "sms-otp";
+const CREATE_CASE_TOOL_NAME = "create-case";
 const HTTP_BAD_REQUEST = 400;
+
+/**
+ * create-case 専用の Apex fetch タイムアウト(ms)。
+ * 実測(2026-08-09): アイドル org への初回 create-case は 8 秒を超えることがある
+ * (Lambda コールド + org コールドで JWT 取得約 2 秒 + Apex 初回 8 秒超)。
+ * 書き込み系はタイムアウト時に「失敗」と誤案内すると SF 側起票成功との不整合になるため、
+ * Lambda timeout 25 秒・Connect 30 秒の内側で 15 秒まで延長する(照会系は既定 8 秒のまま)。
+ */
+export const CREATE_CASE_FETCH_TIMEOUT_MS = 15000;
+
+/**
+ * create-case の Apex 呼び出しフェーズでタイムアウトした場合の応答。
+ * リクエストは Salesforce に到達済みのため、起票は完了している可能性がある。
+ * AI agent が「失敗しました」と断定したり再実行して二重起票することを防ぐ
+ * (Apex 側の冪等化 = ConnectContactId__c + Subject の 10 分重複排除と二段構え)。
+ */
+const CREATE_CASE_TIMEOUT_MESSAGE =
+  "受付処理に時間がかかっています。受付済みの可能性があるため、同じ内容でこのツールを再実行しないでください。" +
+  "お客様には「受付処理に時間がかかっているため、受付状況を確認のうえ担当者からご連絡します」と案内してください。";
 
 /**
  * E.164 電話番号パターン。
@@ -228,6 +250,26 @@ export async function dispatchTool(toolName, input, { callBotApi }) {
     };
   }
 
-  const { status, envelope } = await callBotApi(request.action, request.payload);
-  return toToolResponse(status, envelope);
+  const isCreateCase = toolName === CREATE_CASE_TOOL_NAME;
+  try {
+    const { status, envelope } = isCreateCase
+      ? await callBotApi(request.action, request.payload, {
+          fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS,
+        })
+      : await callBotApi(request.action, request.payload);
+    return toToolResponse(status, envelope);
+  } catch (error) {
+    // create-case が Apex 到達後に中断した場合のみ「受付済みの可能性」を返す。
+    // トークン取得フェーズ(起票前で安全)や照会系ツールのタイムアウトは
+    // index.mjs の汎用タイムアウト処理(再試行案内)に任せる。
+    const isAmbiguousCreateCaseTimeout =
+      isCreateCase &&
+      error?.name === "TimeoutError" &&
+      error.salesforcePhase === SALESFORCE_APEX_CALL_PHASE;
+    if (isAmbiguousCreateCaseTimeout) {
+      console.error("create-case timed out after reaching Salesforce (outcome unknown):", error);
+      return { success: false, error: CREATE_CASE_TIMEOUT_MESSAGE, errorType: "TimeoutError" };
+    }
+    throw error;
+  }
 }

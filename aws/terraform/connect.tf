@@ -58,3 +58,25 @@ resource "aws_connect_lambda_function_association" "mcp_server" {
   instance_id  = aws_connect_instance.poc.id
   function_arn = aws_lambda_function.mcp_server.arn
 }
+
+# チャット添付有効化(instance storage config ATTACHMENTS)
+# これで CCP のエージェント側とカスタム UI(Participant API)の添付が有効になる。
+# ホスト型チャット Widget の添付 ON はコンソール操作が別途必要(Widget 編集画面)
+resource "aws_connect_instance_storage_config" "attachments" {
+  instance_id   = aws_connect_instance.poc.id
+  resource_type = "ATTACHMENTS"
+
+  storage_config {
+    storage_type = "S3"
+
+    s3_config {
+      bucket_name   = aws_s3_bucket.attachments.id
+      bucket_prefix = local.attachments_prefix
+    }
+  }
+
+  depends_on = [
+    aws_s3_bucket_versioning.attachments,
+    aws_s3_bucket_server_side_encryption_configuration.attachments,
+  ]
+}

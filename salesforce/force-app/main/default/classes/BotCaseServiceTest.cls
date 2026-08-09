@@ -109,12 +109,74 @@ private class BotCaseServiceTest {
 
     @IsTest
     static void createCaseGeneratesUniqueReceiptNumbers() {
+        Map<String, Object> secondParams = baseParams('その他');
+        secondParams.put('subject', '別件のテスト起票');
+
         Test.startTest();
         Map<String, Object> first = BotCaseService.createCase(baseParams('その他'));
-        Map<String, Object> second = BotCaseService.createCase(baseParams('その他'));
+        Map<String, Object> second = BotCaseService.createCase(secondParams);
         Test.stopTest();
 
         System.assertNotEquals(first.get('receiptNumber'), second.get('receiptNumber'), '受付番号は一意');
+    }
+
+    @IsTest
+    static void createCaseReturnsExistingOpenCaseForDuplicateRequest() {
+        // Arrange & Act: 同一 connectContactId + subject で 2 回起票(タイムアウト後の再実行を想定)
+        Test.startTest();
+        Map<String, Object> first = BotCaseService.createCase(baseParams('修繕'));
+        Map<String, Object> second = BotCaseService.createCase(baseParams('修繕'));
+        Test.stopTest();
+
+        // Assert: 新規作成せず既存 Case を返す(冪等)
+        System.assertEquals(false, (Boolean) first.get('duplicate'), '1 回目は新規起票(duplicate=false)');
+        System.assertEquals(true, (Boolean) second.get('duplicate'), '2 回目は既存返却(duplicate=true)');
+        System.assertEquals(first.get('caseId'), second.get('caseId'), '同一 Case を返す');
+        System.assertEquals(first.get('caseNumber'), second.get('caseNumber'), 'CaseNumber も同一');
+        System.assertEquals(first.get('receiptNumber'), second.get('receiptNumber'), '受付番号も同一');
+        System.assertEquals(
+            1,
+            [SELECT COUNT() FROM Case WHERE ConnectContactId__c = :CONNECT_CONTACT_ID],
+            'Case は 1 件のみ(二重起票されない)'
+        );
+    }
+
+    @IsTest
+    static void createCaseCreatesNewCaseWhenExistingIsClosed() {
+        Map<String, Object> first = BotCaseService.createCase(baseParams('修繕'));
+        update new Case(Id = (Id) first.get('caseId'), Status = 'Closed');
+
+        Test.startTest();
+        Map<String, Object> second = BotCaseService.createCase(baseParams('修繕'));
+        Test.stopTest();
+
+        System.assertNotEquals(first.get('caseId'), second.get('caseId'), 'クローズ済みなら新規起票する');
+        System.assertEquals(false, (Boolean) second.get('duplicate'), '新規起票は duplicate=false');
+    }
+
+    @IsTest
+    static void createCaseCreatesNewCaseWhenExistingIsOlderThanTenMinutes() {
+        Map<String, Object> first = BotCaseService.createCase(baseParams('修繕'));
+        Test.setCreatedDate((Id) first.get('caseId'), Datetime.now().addMinutes(-11));
+
+        Test.startTest();
+        Map<String, Object> second = BotCaseService.createCase(baseParams('修繕'));
+        Test.stopTest();
+
+        System.assertNotEquals(first.get('caseId'), second.get('caseId'), '10 分より前の Case は重複排除の対象外');
+    }
+
+    @IsTest
+    static void createCaseCreatesNewCaseForDifferentSubject() {
+        Map<String, Object> differentSubject = baseParams('修繕');
+        differentSubject.put('subject', '別の問い合わせ');
+
+        Test.startTest();
+        Map<String, Object> first = BotCaseService.createCase(baseParams('修繕'));
+        Map<String, Object> second = BotCaseService.createCase(differentSubject);
+        Test.stopTest();
+
+        System.assertNotEquals(first.get('caseId'), second.get('caseId'), '件名が異なれば別 Case として起票する');
     }
 
     @IsTest
