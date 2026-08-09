@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>チャットウィジェット検証ページ — amazon-connect-poc</title>
+  <style>
+    body { font-family: "Hiragino Sans", "Helvetica Neue", Arial, sans-serif; margin: 0; padding: 40px 24px; background: #f5f7fa; color: #1a1a2e; }
+    main { max-width: 720px; margin: 0 auto; }
+    h1 { font-size: 22px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px 24px; margin: 16px 0; }
+    .card h2 { font-size: 15px; margin-top: 0; }
+    ol { padding-left: 20px; } li { margin: 6px 0; }
+    code { background: #eef1f6; padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+    .note { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>チャットウィジェット検証ページ</h1>
+    <p>右下のチャットボタンから AI アシスタント(poc-self-service v2)と会話できます。</p>
+    <div class="card">
+      <h2>検証シナリオ(runbook §1-2)</h2>
+      <ol>
+        <li>チャットを開く → 日本語の挨拶が返る</li>
+        <li>「どんなことをお願いできますか?」→ AI が対応範囲を説明する</li>
+        <li>「家賃の支払日を教えて」→ FAQ の内容(27日口座振替)が返る ※要: セキュリティプロファイル割当</li>
+        <li>「サンライズ渋谷の空室はありますか?」→ 空室情報(101号室)が返る ※同上</li>
+        <li>「担当者につないで」→ 転送の案内が出る(BasicQueue へ)</li>
+      </ol>
+      <p class="note">3・4 で「システムエラー」になる場合は AI エージェントへのセキュリティプロファイル割当が未実施です(Connect 管理画面 → AI agent designer → poc-self-service → Security Profiles)。</p>
+    </div>
+  </main>
+  <script type="text/javascript">
+    (function(w, d, x, id){
+      s=d.createElement('script');
+      s.src='https://amazon-connect-poc-350655711289.my.connect.aws/connectwidget/static/amazon-connect-chat-interface-client.js';
+      s.async=1;
+      s.id=id;
+      d.getElementsByTagName('head')[0].appendChild(s);
+      w[x] =  w[x] || function() { (w[x].ac = w[x].ac || []).push(arguments) };
+    })(window, document, 'amazon_connect', 'e264a6f2-d956-4dd6-9184-7e2be2d2f907');
+    amazon_connect('styles', { iconType: 'CHAT', openChat: { color: '#ffffff', backgroundColor: '#123456' }, closeChat: { color: '#ffffff', backgroundColor: '#123456'} });
+    amazon_connect('snippetId', 'QVFJREFIaGFBVi9GforcFl6SzlvakpJVVJmRG9OOGxuVkRRWEhGbHFPNG1XM2gvckFIU25NSytaQ3g4c2t2cXJHdUZwUzhJQUFBQWJqQnNCZ2txaGtpRzl3MEJCd2FnWHpCZEFnRUFNRmdHQ1NxR1NJYjNEUUVIQVRBZUJnbGdoa2dCWlFNRUFTNHdFUVFNSUhRdFBlYVA0ZnMxSGlISEFnRVFnQ3U2bURNQnMyVjdkZURyNWNJYnlmNkVBdnhFODZTZUZEdjMveHZ1azltQzFmdElSSlhESHM1VU9xYjE6OjZQUUxRb0lzSlhwOFBTMTJaQnY1NzBtWEg5a0RsdzZmTzlLdXloWXA5cXdpRkU2UjFhcG4welY4Zlc4ZkJkZHd0MFQrRUZQTmpZRERvS2w2cForR0pvQU9QQVIxWUttSXRHNGVyS04yMjd0T0NzZFU4aTRLR2didzRESWRoNm1QSDhCUzRGK1BpM29LbHZMb09CbGNGNC9TUVhDS0RwUT0=');
+    amazon_connect('supportedMessagingContentTypes', [ 'text/plain', 'text/markdown', 'application/vnd.amazonaws.connect.message.interactive', 'application/vnd.amazonaws.connect.message.interactive.response' ]);
+  </script>
+</body>
+</html>
