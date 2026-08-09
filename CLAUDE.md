@@ -30,8 +30,12 @@ Amazon Connect + Salesforce による CRM + ボイスボット + チャットボ
 - Apex テスト: `sf apex run test --wait 10 --code-coverage`
 
 ### AWS / Terraform
+- AWS プロファイルは **`person-aws`**(アカウント 350655711289 / ap-northeast-1)。すべての aws / terraform コマンドで使用
 - Terraform は `aws/terraform/` 内で実行。`plan` を確認してから `apply`
 - Connect のフローをコンソールで変更したら JSON export を `aws/connect/` に保存して差分管理
+- **新 API(qconnect の AI エージェント系 / bedrock-agentcore / app-integrations MCP_SERVER 等)はローカル aws CLI が古く未対応** → scratchpad の venv に最新 boto3 を入れて実行する
+- **AI エージェントの新バージョンを公開したら、`connect associate-security-profiles`(EntityType=AI_AGENT)を新バージョンの ARN(バージョン付き)へ再実行する**。忘れると MCP ツール実行が「システムエラー」になる(セキュリティプロファイル `poc-ai-agent` が MCP ツール 5 種と KB 検索を許可している)
+- コンソールのウィジェットスニペットは編集で再生成されることがある。埋め込み先(`aws/connect/widget-test.html`)との不一致は 403 になる
 
 ## 開発プロセス
 
