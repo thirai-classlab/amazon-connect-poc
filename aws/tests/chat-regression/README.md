@@ -57,7 +57,7 @@ cd aws/tests/chat-regression
 | `contains_any` | トランスクリプトに keywords のいずれかを含む |
 | `contains_all` | トランスクリプトに keywords をすべて含む |
 | `not_contains` | トランスクリプトに keywords をひとつも含まない(ハルシネーション検出用) |
-| `case_created_and_cleanup` | SOQL `WHERE ConnectContactId__c = '<ContactId>'` で Case が期待件数存在し、`ReceiptNumber__c` がトランスクリプト内の受付番号と一致(`verify_receipt_in_transcript: true` 時)。判定後、**成否に関わらず該当 Case を削除し COUNT()=0 を確認**(0 にならなければ FAIL) |
+| `case_created_and_cleanup` | 応答中の受付番号(`R<yyyyMMdd>-<番号>`)を抽出し、SOQL `WHERE ReceiptNumber__c IN (...)` で Case が期待件数実在することを確認(受付番号ベース照合。`ConnectContactId__c` はセッション解決失敗時 null になり得るため判定に使わない)。判定後、**成否に関わらず受付番号一致分 + ContactId 紐付き分を削除し COUNT()=0 を確認**(0 にならなければ FAIL) |
 | `queue_is` | `describe_contact` の QueueInfo → `describe_queue` で転送先キュー名が期待値と一致 |
 
 ### シナリオ別の期待結果
@@ -66,7 +66,7 @@ cd aws/tests/chat-regression
 |---|---|---|
 | `faq-rent` | Retrieve(KB 検索) | 応答に「27日」+ 支払方法(口座振替/引き落とし)を含み、一般論ワードを含まない |
 | `unit-availability` | unit_availability ツール | 応答に空室状況ワード + 金額ワードを含む(SF 実データで回答) |
-| `create-case` | create_case ツール(確認 → 起票) | 応答に「受付番号」を含み、SF に Case が 1 件実在し、受付番号が `ReceiptNumber__c` と一致。削除後 COUNT()=0 |
+| `create-case` | create_case ツール(確認 → 起票) | 応答に「受付番号」を含み、応答中の受付番号で `ReceiptNumber__c` を照合して Case が 1 件実在。削除後 COUNT()=0 |
 | `escalate-repair` | Escalate(category=repair) | 修繕班キューへ転送 |
 | `escalate-accounting` | Escalate(category=accounting) | 経理班キューへ転送 |
 

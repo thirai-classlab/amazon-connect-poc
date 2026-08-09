@@ -14,6 +14,7 @@
 import argparse
 import asyncio
 import json
+import re
 import subprocess
 import sys
 import time
@@ -183,31 +184,51 @@ def judge_keywords(assertion, transcript):
     raise ValueError(f"unknown keyword assertion: {kind}")
 
 
+# 受付番号の形式: BotCaseService.generateReceiptNumber = 'R' + yyyyMMdd + '-' + CaseNumber 由来 suffix
+RECEIPT_NUMBER_PATTERN = re.compile(r"R\d{8}-\d+")
+
+
 def judge_case_created_and_cleanup(cfg, assertion, contact_id, transcript):
-    """Case 実在確認 → 受付番号照合 → 削除 → COUNT()=0。必ず削除まで行う。"""
-    soql = (
-        "SELECT Id, ReceiptNumber__c, Subject FROM Case "
-        f"WHERE ConnectContactId__c = '{contact_id}'"
-    )
-    records = sf_query(cfg, soql)
+    """応答中の受付番号を抽出 → ReceiptNumber__c ベースの SOQL で Case 実在確認 → 削除 → COUNT()=0。
+
+    照合の主キーは受付番号(ReceiptNumber__c)。ConnectContactId__c はセッション解決失敗時
+    null になり得るため判定には使わず、取りこぼし Case の teardown 用フォールバックにのみ使う。
+    """
     expected = assertion.get("expected_cases", 1)
-    details = [f"Case {len(records)} 件 (期待 {expected} 件)"]
-    passed = len(records) == expected
+    receipts = sorted(set(RECEIPT_NUMBER_PATTERN.findall(transcript)))
+    details = [f"応答中の受付番号: {receipts if receipts else 'なし'}"]
 
-    if assertion.get("verify_receipt_in_transcript", False):
-        receipts = [r.get("ReceiptNumber__c") for r in records if r.get("ReceiptNumber__c")]
-        matched = [rn for rn in receipts if rn in transcript]
-        if records and not matched:
-            passed = False
-            details.append(f"受付番号不一致: SF={receipts} が応答に含まれない")
-        elif matched:
-            details.append(f"受付番号一致: {matched}")
+    records = []
+    if receipts:
+        in_clause = ", ".join(f"'{rn}'" for rn in receipts)
+        records = sf_query(
+            cfg,
+            "SELECT Id, ReceiptNumber__c, Subject, ConnectContactId__c FROM Case "
+            f"WHERE ReceiptNumber__c IN ({in_clause})",
+        )
+    details.append(f"受付番号一致 Case {len(records)} 件 (期待 {expected} 件)")
+    passed = bool(receipts) and len(records) == expected
 
-    # teardown: 判定結果に関わらず作成された Case は必ず削除する
-    for record in records:
-        sf_delete_case(cfg, record["Id"])
+    # teardown: 受付番号一致分 + ContactId 紐付き分(取りこぼし)を必ず削除する
+    fallback = sf_query(
+        cfg,
+        f"SELECT Id, ReceiptNumber__c FROM Case WHERE ConnectContactId__c = '{contact_id}'",
+    )
+    to_delete = {r["Id"]: r for r in records}
+    for r in fallback:
+        if r["Id"] not in to_delete:
+            details.append(f"取りこぼし Case(ContactId 紐付き・受付番号不一致): {r.get('ReceiptNumber__c')}")
+            to_delete[r["Id"]] = r
+    for case_id in to_delete:
+        sf_delete_case(cfg, case_id)
+
+    where_parts = [f"ConnectContactId__c = '{contact_id}'"]
+    if receipts:
+        in_clause = ", ".join(f"'{rn}'" for rn in receipts)
+        where_parts.append(f"ReceiptNumber__c IN ({in_clause})")
     count_rows = sf_query(
-        cfg, f"SELECT COUNT(Id) total FROM Case WHERE ConnectContactId__c = '{contact_id}'"
+        cfg,
+        f"SELECT COUNT(Id) total FROM Case WHERE {' OR '.join(where_parts)}",
     )
     remaining = count_rows[0].get("total", -1)
     details.append(f"削除後 COUNT()={remaining}")
