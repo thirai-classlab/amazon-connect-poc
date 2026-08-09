@@ -39,7 +39,7 @@
       "properties": {
         "connectContactId": {
           "type": "string",
-          "description": "Amazon Connect のコンタクト ID(現在の会話セッションの一意 ID)"
+          "description": "現在の会話セッションの ID をそのまま渡す(会話とレコードを紐付けるためのセッション特定のヒント。サーバ側で実際のコンタクト ID に解決される)。不明なら省略可(推測・生成はしないこと)"
         },
         "recordType": {
           "type": "string",
@@ -70,7 +70,7 @@
           "description": "問い合わせチャネル。指定可能: voice(音声通話)/ phone(電話)/ chat(チャット)/ sms / other。省略時は電話扱い"
         }
       },
-      "required": ["connectContactId", "recordType", "subject"]
+      "required": ["recordType", "subject"]
     }
   },
   {
@@ -93,6 +93,20 @@
         }
       },
       "required": []
+    }
+  },
+  {
+    "name": "faq-search",
+    "description": "家賃(支払日・支払方法・口座振替・滞納時の扱い)、契約・更新・解約の手続き、修繕・設備の修理依頼方法、退去・原状回復、ゴミ出し・駐輪駐車・ペット・騒音などの物件ルール、内見・鍵の受け渡し方法といった一般的な質問は、推測や一般知識で答える前に必ずこのツールで FAQ を検索する。回答は検索結果(results の contentText)の内容のみに基づき行い、一般論・推測で補完してはならない。検索結果が空(found=false)の場合は勝手に答えを作らず Escalate で有人に引き継ぐこと。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "検索クエリ。顧客の質問の要点を日本語で指定する(例: 家賃 支払日 支払方法)"
+        }
+      },
+      "required": ["query"]
     }
   },
   {

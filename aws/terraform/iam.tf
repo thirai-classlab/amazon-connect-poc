@@ -29,6 +29,21 @@ data "aws_iam_policy_document" "mcp_server" {
     actions   = ["secretsmanager:GetSecretValue"]
     resources = [aws_secretsmanager_secret.salesforce_jwt.arn]
   }
+
+  # faq-search(QueryAssistant)と create-case のセッション解決(GetSession / SearchSessions)。
+  # assistant は CLI 構築のため ARN を変数から組み立てる(qconnect の IAM アクションは wisdom:*)
+  statement {
+    sid = "QConnectFaqSearchAndSessionResolve"
+    actions = [
+      "wisdom:QueryAssistant",
+      "wisdom:SearchSessions",
+      "wisdom:GetSession",
+    ]
+    resources = [
+      local.qconnect_assistant_arn,
+      "${local.qconnect_session_arn_prefix}/*",
+    ]
+  }
 }
 
 data "aws_iam_policy_document" "faq_sync" {

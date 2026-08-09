@@ -180,6 +180,39 @@ private class BotCaseServiceTest {
     }
 
     @IsTest
+    static void createCaseAcceptsMissingConnectContactId() {
+        // Lambda 側のセッション解決が失敗した場合は connectContactId なしで起票される
+        Map<String, Object> params = baseParams('修繕');
+        params.remove('connectContactId');
+
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(params);
+        Test.stopTest();
+
+        Case created = [SELECT ConnectContactId__c, ReceiptNumber__c FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals(null, created.ConnectContactId__c, 'ConnectContactId__c は null で起票される');
+        System.assertNotEquals(null, created.ReceiptNumber__c, '受付番号は通常どおり採番される');
+        System.assertEquals(false, (Boolean) data.get('duplicate'), '新規起票は duplicate=false');
+    }
+
+    @IsTest
+    static void createCaseSkipsDedupeWhenConnectContactIdIsMissing() {
+        // connectContactId が無い場合、Subject だけの一致で別会話の Case を重複扱いしない
+        Map<String, Object> first = baseParams('修繕');
+        first.remove('connectContactId');
+        Map<String, Object> second = baseParams('修繕');
+        second.remove('connectContactId');
+
+        Test.startTest();
+        Map<String, Object> firstResult = BotCaseService.createCase(first);
+        Map<String, Object> secondResult = BotCaseService.createCase(second);
+        Test.stopTest();
+
+        System.assertNotEquals(firstResult.get('caseId'), secondResult.get('caseId'), 'ID なし同士は重複排除しない');
+        System.assertEquals(false, (Boolean) secondResult.get('duplicate'), '2 件目も新規起票');
+    }
+
+    @IsTest
     static void createCaseRejectsUnknownRecordType() {
         try {
             BotCaseService.createCase(baseParams('営業'));

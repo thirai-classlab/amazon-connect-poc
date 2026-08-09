@@ -46,7 +46,8 @@ public with sharing class BotCaseService {
     };
 
     public static Map<String, Object> createCase(Map<String, Object> params) {
-        String connectContactId = BotParams.requireString(params, 'connectContactId');
+        // Lambda 側で qconnect セッションから解決される。解決失敗時は null で起票する(省略可)
+        String connectContactId = BotParams.optString(params, 'connectContactId');
         String recordType = BotParams.requireString(params, 'recordType');
         String subject = BotParams.requireString(params, 'subject');
         Map<String, Object> existing = findRecentDuplicate(connectContactId, subject);
@@ -101,6 +102,10 @@ public with sharing class BotCaseService {
      * タイムアウト後の AI agent 再実行・二重呼び出しによる二重起票を防ぐ。
      */
     private static Map<String, Object> findRecentDuplicate(String connectContactId, String subject) {
+        if (connectContactId == null) {
+            // ID なしの起票は会話を特定できないため、Subject だけの一致で別会話の Case を重複扱いしない
+            return null;
+        }
         Datetime dedupSince = Datetime.now().addMinutes(-DEDUP_WINDOW_MINUTES);
         List<Case> recent = [
             SELECT Id, CaseNumber, ReceiptNumber__c, OwnerId

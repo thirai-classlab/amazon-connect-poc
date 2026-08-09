@@ -5,6 +5,9 @@
  *   "${target_name}___${tool_name}" 形式で渡す(extractToolName で末尾を取り出す)
  * - 各ツールのリクエストビルダーは入力を検証し { action, payload } を返す純関数
  * - ツールスキーマの正は tool-schema.json(Gateway target 登録用)。整合はテストで担保する
+ * - faq-search は Apex ではなく Q in Connect(QueryAssistant)を検索する(deps.searchFaq)
+ * - create-case の connectContactId は LLM 入力をヒントに qconnect セッションから解決する
+ *   (deps.resolveConnectContactId。解決失敗時は null で起票し、起票自体を止めない)
  * - sms-otp は Phase 2 スコープのため NotImplemented スタブ
  *
  * 設計: docs/draft/mcp-agentcore-gateway-update.md §5-2 / docs/draft/bot-architecture-2026.md §2
@@ -18,7 +21,11 @@ export class ToolInputError extends Error {}
 const TOOL_NAME_SEPARATOR = "___";
 const SMS_OTP_TOOL_NAME = "sms-otp";
 const CREATE_CASE_TOOL_NAME = "create-case";
+const FAQ_SEARCH_TOOL_NAME = "faq-search";
 const HTTP_BAD_REQUEST = 400;
+
+/** clientContext.custom からセッション情報を拾うキーのパターン(例: bedrockAgentCoreSessionId) */
+const SESSION_HINT_KEY_PATTERN = /session/i;
 
 /**
  * create-case 専用の Apex fetch タイムアウト(ms)。
@@ -131,7 +138,9 @@ function buildCreateCaseRequest(input) {
   return {
     action: "create-case",
     payload: pruneUndefined({
-      connectContactId: requireString(input, "connectContactId"),
+      // LLM 入力の connectContactId はセッション特定のヒント(省略可)。
+      // dispatchTool が qconnect セッション解決後の実 ContactId に差し替える
+      connectContactId: optString(input, "connectContactId"),
       recordType: requireString(input, "recordType"),
       subject: requireString(input, "subject"),
       description: optString(input, "description"),
@@ -161,11 +170,17 @@ function buildSmsOtpRequest(input) {
   return { action: SMS_OTP_TOOL_NAME, payload: { phoneE164: requirePhoneE164(input) } };
 }
 
+/** faq-search は Apex ではなく qconnect QueryAssistant を呼ぶ(dispatchTool 内で分岐) */
+function buildFaqSearchRequest(input) {
+  return { action: FAQ_SEARCH_TOOL_NAME, payload: { query: requireString(input, "query") } };
+}
+
 const REQUEST_BUILDERS = Object.freeze({
   identify: buildIdentifyRequest,
   "unit-availability": buildUnitAvailabilityRequest,
   "create-case": buildCreateCaseRequest,
   "send-doc": buildSendDocRequest,
+  [FAQ_SEARCH_TOOL_NAME]: buildFaqSearchRequest,
   [SMS_OTP_TOOL_NAME]: buildSmsOtpRequest,
 });
 
@@ -195,6 +210,27 @@ export function extractToolName(context) {
   return separatorIndex === -1 ? raw : raw.slice(separatorIndex + TOOL_NAME_SEPARATOR.length);
 }
 
+/**
+ * Lambda context の clientContext.custom からセッション情報らしき値を抽出する(純関数)。
+ * Gateway が渡すセッション系キー(例: bedrockAgentCoreSessionId)があれば、
+ * LLM 入力の connectContactId ヒントより優先して create-case のセッション解決に使う。
+ *
+ * @param {object} context Lambda context
+ * @returns {string[]} セッションヒント(非空文字列のみ・キー名昇順ではなく出現順)
+ */
+export function extractSessionHints(context) {
+  const custom = context?.clientContext?.custom;
+  if (custom === null || typeof custom !== "object") {
+    return [];
+  }
+  return Object.entries(custom)
+    .filter(
+      ([key, value]) =>
+        SESSION_HINT_KEY_PATTERN.test(key) && typeof value === "string" && value.trim() !== "",
+    )
+    .map(([, value]) => value.trim());
+}
+
 /** Apex REST の統一エンベロープ { success, data, error } を Gateway 応答へ変換する */
 function toToolResponse(status, envelope) {
   const isEnvelopeObject = envelope !== null && typeof envelope === "object" && !Array.isArray(envelope);
@@ -213,16 +249,43 @@ function toToolResponse(status, envelope) {
 }
 
 /**
+ * create-case の connectContactId をセッション解決する(失敗しても throw しない)。
+ * clientContext 由来のセッションヒントを先頭、LLM 入力のヒントを末尾に渡す。
+ *
+ * @returns {Promise<string|null>} 解決した実 Connect ContactId(失敗時 null)
+ */
+async function resolveContactIdSafely({ resolveConnectContactId, sessionHints }, llmHint) {
+  const hints = [...(sessionHints ?? []), ...(llmHint === undefined ? [] : [llmHint])];
+  if (typeof resolveConnectContactId !== "function") {
+    console.error("create-case: resolveConnectContactId 未注入のため connectContactId=null で起票します");
+    return null;
+  }
+  try {
+    return await resolveConnectContactId({ hints });
+  } catch (error) {
+    // 解決失敗で起票を止めない(ConnectContactId__c は null で起票する)
+    console.error("create-case: セッション解決で例外(null で起票します):", error);
+    return null;
+  }
+}
+
+/**
  * ツール名で各実装へディスパッチする。
  * 既知のエラー(未知ツール・引数検証・Apex エラー)は構造化応答で返し、
  * 予期しない例外(ネットワーク等)は握りつぶさず呼び出し元へ伝播させる。
  *
  * @param {string} toolName extractToolName で取り出したツール名
  * @param {object} input ツール引数(Gateway からの event そのもの)
- * @param {{ callBotApi: (action: string, payload: object) => Promise<{ status: number, envelope: unknown }> }} deps
+ * @param {{
+ *   callBotApi: (action: string, payload: object) => Promise<{ status: number, envelope: unknown }>,
+ *   searchFaq?: (query: string) => Promise<object>,
+ *   resolveConnectContactId?: (params: { hints: string[] }) => Promise<string|null>,
+ *   sessionHints?: string[],
+ * }} deps
  * @returns {Promise<object>} Gateway がパース可能な JSON 応答
  */
-export async function dispatchTool(toolName, input, { callBotApi }) {
+export async function dispatchTool(toolName, input, deps) {
+  const { callBotApi, searchFaq } = deps;
   const buildRequest = REQUEST_BUILDERS[toolName];
   if (!buildRequest) {
     return {
@@ -250,7 +313,21 @@ export async function dispatchTool(toolName, input, { callBotApi }) {
     };
   }
 
+  // faq-search は Apex ではなく Q in Connect(QueryAssistant)を検索する
+  if (toolName === FAQ_SEARCH_TOOL_NAME) {
+    const data = await searchFaq(request.payload.query);
+    return { success: true, data };
+  }
+
   const isCreateCase = toolName === CREATE_CASE_TOOL_NAME;
+  if (isCreateCase) {
+    const { connectContactId: llmHint, ...payloadRest } = request.payload;
+    const resolved = await resolveContactIdSafely(deps, llmHint);
+    request = {
+      ...request,
+      payload: pruneUndefined({ ...payloadRest, connectContactId: resolved ?? undefined }),
+    };
+  }
   try {
     const { status, envelope } = isCreateCase
       ? await callBotApi(request.action, request.payload, {

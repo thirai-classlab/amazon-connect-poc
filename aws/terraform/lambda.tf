@@ -69,7 +69,7 @@ resource "aws_cloudwatch_log_group" "faq_sync" {
 
 resource "aws_lambda_function" "mcp_server" {
   function_name = "${var.project_name}-mcp-server"
-  description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / sms-otp"
+  description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / faq-search / sms-otp"
   role          = aws_iam_role.mcp_server.arn
   runtime       = var.lambda_runtime
   handler       = "mcp-server/index.handler"
@@ -84,6 +84,8 @@ resource "aws_lambda_function" "mcp_server" {
   environment {
     variables = {
       SALESFORCE_SECRET_ARN = aws_secretsmanager_secret.salesforce_jwt.arn
+      # faq-search(QueryAssistant)と create-case のセッション解決に使う Q in Connect assistant
+      ASSISTANT_ID = var.qconnect_assistant_id
     }
   }
 

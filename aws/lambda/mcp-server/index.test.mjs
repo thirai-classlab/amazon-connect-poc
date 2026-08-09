@@ -52,6 +52,86 @@ describe("handler", () => {
     assert.deepEqual(calls, [{ action: "identify", payload: { phoneE164: "+819012345678" } }]);
   });
 
+  test("faq-search: searchFaq へディスパッチし data を返す(Salesforce は呼ばない)", async () => {
+    // Arrange
+    const { fn, calls } = createCallBotApiMock();
+    const faqCalls = [];
+    const searchFaq = async (query) => {
+      faqCalls.push(query);
+      return { found: true, results: [{ contentText: "家賃は毎月27日に口座振替" }] };
+    };
+    const invoke = createHandler({ callBotApi: fn, searchFaq });
+
+    // Act
+    const result = await invoke({ query: "家賃の支払日" }, contextFor("faq-search"));
+
+    // Assert
+    assert.deepEqual(result, {
+      success: true,
+      data: { found: true, results: [{ contentText: "家賃は毎月27日に口座振替" }] },
+    });
+    assert.deepEqual(faqCalls, ["家賃の支払日"]);
+    assert.equal(calls.length, 0);
+  });
+
+  test("faq-search: searchFaq の例外は InternalError の固定文言に変換する", async () => {
+    const failing = async () => {
+      throw new Error("AccessDeniedException: wisdom:QueryAssistant");
+    };
+    const invoke = createHandler({ callBotApi: createCallBotApiMock().fn, searchFaq: failing });
+
+    const result = await invoke({ query: "質問" }, contextFor("faq-search"));
+
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "InternalError");
+    assert.ok(!result.error.includes("AccessDenied"), "上流エラー詳細を応答へ流さない");
+  });
+
+  test("faq-search: qconnect タイムアウト(TimeoutError)は TimeoutError の構造化エラーで返す", async () => {
+    const timingOut = async () => {
+      const error = new Error("qconnect deadline exceeded");
+      error.name = "TimeoutError";
+      throw error;
+    };
+    const invoke = createHandler({ callBotApi: createCallBotApiMock().fn, searchFaq: timingOut });
+
+    const result = await invoke({ query: "質問" }, contextFor("faq-search"));
+
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "TimeoutError");
+    assert.match(result.error, /タイムアウト/);
+  });
+
+  test("create-case: clientContext のセッションヒントを resolver に渡し、解決値で起票する", async () => {
+    // Arrange
+    const { fn, calls } = createCallBotApiMock();
+    const resolverCalls = [];
+    const resolveConnectContactId = async (args) => {
+      resolverCalls.push(args);
+      return "real-contact-id";
+    };
+    const invoke = createHandler({ callBotApi: fn, resolveConnectContactId });
+    const context = {
+      clientContext: {
+        custom: {
+          bedrockAgentCoreToolName: "connect-poc-tools___create-case",
+          bedrockAgentCoreSessionId: "gw-session-1",
+        },
+      },
+    };
+
+    // Act
+    const result = await invoke(
+      { connectContactId: "llm-hint", recordType: "Other", subject: "テスト" },
+      context,
+    );
+
+    // Assert
+    assert.equal(result.success, true);
+    assert.deepEqual(resolverCalls, [{ hints: ["gw-session-1", "llm-hint"] }]);
+    assert.equal(calls[0].payload.connectContactId, "real-contact-id");
+  });
+
   test("sms-otp: Phase 2 スタブ応答を返す", async () => {
     const { fn, calls } = createCallBotApiMock();
     const invoke = createHandler({ callBotApi: fn });

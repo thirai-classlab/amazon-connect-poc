@@ -5,15 +5,18 @@
  *   - event   = ツール引数のマップ(tool-schema.json の inputSchema どおり)
  *   - ツール名 = context.clientContext.custom.bedrockAgentCoreToolName("target___tool" 形式)
  *
- * ツール: identify / unit-availability / create-case / send-doc(+ sms-otp は Phase 2 スタブ)。
+ * ツール: identify / unit-availability / create-case / send-doc / faq-search
+ * (+ sms-otp は Phase 2 スタブ)。
  * Salesforce へは JWT Bearer(Secrets Manager: SALESFORCE_SECRET_ARN)で認証し
- * Apex REST /services/apexrest/bot/* を呼ぶ。応答は常に構造化 JSON
+ * Apex REST /services/apexrest/bot/* を呼ぶ。faq-search と create-case のセッション解決は
+ * Q in Connect(qconnect / env: ASSISTANT_ID)を呼ぶ。応答は常に構造化 JSON
  * ({ success, data } または { success:false, error, errorType })で返し、例外を握りつぶさない。
  *
  * 設計: docs/draft/mcp-agentcore-gateway-update.md §5-2
  */
-import { extractToolName, dispatchTool, ToolInputError } from "./tools.mjs";
+import { extractToolName, extractSessionHints, dispatchTool, ToolInputError } from "./tools.mjs";
 import { createSalesforceClient } from "./salesforce-client.mjs";
+import { createQConnectClient } from "./qconnect-client.mjs";
 
 const TIMEOUT_ERROR_MESSAGE =
   "Salesforce への接続がタイムアウトしました。時間をおいて再試行してください。";
@@ -26,6 +29,7 @@ function isTimeoutError(error) {
 }
 
 let defaultClient = null;
+let defaultQConnect = null;
 
 /** 既定の Salesforce クライアント(コンテナ生存中は再利用してセッションキャッシュを効かせる) */
 function getDefaultCallBotApi() {
@@ -33,17 +37,41 @@ function getDefaultCallBotApi() {
   return defaultClient.callBotApi;
 }
 
+/** 既定の Q in Connect クライアント(faq-search / create-case のセッション解決用) */
+function getDefaultQConnect() {
+  defaultQConnect ??= createQConnectClient();
+  return defaultQConnect;
+}
+
 /**
- * ハンドラを生成する。テストでは callBotApi を注入して Salesforce 呼び出しをモックする。
+ * ハンドラを生成する。テストでは callBotApi / searchFaq / resolveConnectContactId を
+ * 注入して AWS / Salesforce 呼び出しをモックする。
  *
- * @param {{ callBotApi?: (action: string, payload: object) => Promise<{ status: number, envelope: unknown }> }} [overrides]
+ * @param {{
+ *   callBotApi?: (action: string, payload: object) => Promise<{ status: number, envelope: unknown }>,
+ *   searchFaq?: (query: string) => Promise<object>,
+ *   resolveConnectContactId?: (params: { hints: string[] }) => Promise<string|null>,
+ * }} [overrides]
  */
-export function createHandler({ callBotApi } = {}) {
+export function createHandler({ callBotApi, searchFaq, resolveConnectContactId } = {}) {
   return async (event, context) => {
     try {
       const toolName = extractToolName(context);
-      const api = callBotApi ?? getDefaultCallBotApi();
-      return await dispatchTool(toolName, event ?? {}, { callBotApi: api });
+      const sessionHints = extractSessionHints(context);
+      // Gateway が渡す clientContext.custom の実態調査ログ(セッション情報の有無を実イベントで確認する)
+      console.log(
+        "mcp-server context custom keys:",
+        Object.keys(context?.clientContext?.custom ?? {}).join(","),
+        "| sessionHints:",
+        sessionHints.join(",") || "(none)",
+      );
+      return await dispatchTool(toolName, event ?? {}, {
+        callBotApi: callBotApi ?? getDefaultCallBotApi(),
+        searchFaq: searchFaq ?? getDefaultQConnect().searchFaq,
+        resolveConnectContactId:
+          resolveConnectContactId ?? getDefaultQConnect().resolveConnectContactId,
+        sessionHints,
+      });
     } catch (error) {
       if (error instanceof ToolInputError) {
         return { success: false, error: error.message, errorType: "InputValidationError" };

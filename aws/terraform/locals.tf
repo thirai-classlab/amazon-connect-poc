@@ -10,6 +10,11 @@ locals {
 
   kb_bucket_name = "${var.project_name}-kb-${local.account_id}"
 
+  # Q in Connect assistant(CLI 構築・Terraform 管理外)の ARN。
+  # mcp-server Lambda の IAM(faq-search / セッション解決)で使用する
+  qconnect_assistant_arn     = "arn:aws:wisdom:${var.aws_region}:${local.account_id}:assistant/${var.qconnect_assistant_id}"
+  qconnect_session_arn_prefix = "arn:aws:wisdom:${var.aws_region}:${local.account_id}:session/${var.qconnect_assistant_id}"
+
   # チャット添付ファイル保存先。Connect の service-linked role は
   # arn:aws:s3:::amazon-connect-* のみ S3 アクセス許可を持つため、
   # バケット名は必ず amazon-connect- で始めること(project_name = amazon-connect-poc)

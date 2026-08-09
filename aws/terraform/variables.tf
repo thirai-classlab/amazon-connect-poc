@@ -64,6 +64,16 @@ variable "agentcore_gateway_allowed_audiences" {
   default     = ["pending-gateway-id"]
 }
 
+variable "qconnect_assistant_id" {
+  description = <<-EOT
+    Q in Connect assistant の ID(CLI 構築のため Terraform 管理外)。
+    mcp-server Lambda が faq-search(wisdom:QueryAssistant)と create-case の
+    セッション解決(wisdom:GetSession / SearchSessions)に使用する。
+    値は terraform.tfvars で指定する。
+  EOT
+  type        = string
+}
+
 variable "kb_bucket_force_destroy" {
   description = "Allow destroying the KB bucket even when it contains objects (PoC convenience; set false for production)"
   type        = bool

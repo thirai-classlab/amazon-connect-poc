@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 
 import {
   extractToolName,
+  extractSessionHints,
   dispatchTool,
   TOOL_NAMES,
   ToolInputError,
@@ -96,10 +97,10 @@ describe("extractToolName", () => {
 });
 
 describe("tool-schema.json とディスパッチ表の整合", () => {
-  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(5 ツール)", () => {
+  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(6 ツール)", () => {
     const schemaNames = toolSchema.map((def) => def.name).sort();
     const dispatchNames = [...TOOL_NAMES].sort();
-    assert.equal(schemaNames.length, 5);
+    assert.equal(schemaNames.length, 6);
     assert.deepEqual(schemaNames, dispatchNames);
   });
 
@@ -123,9 +124,34 @@ describe("tool-schema.json とディスパッチ表の整合", () => {
     );
     assert.deepEqual(requiredByName["identify"], ["phoneE164"]);
     assert.deepEqual(requiredByName["unit-availability"], ["propertyName"]);
-    assert.deepEqual(requiredByName["create-case"], ["connectContactId", "recordType", "subject"]);
+    // connectContactId は Lambda 側でセッション解決するため必須から外す(LLM 入力はヒント扱い)
+    assert.deepEqual(requiredByName["create-case"], ["recordType", "subject"]);
     assert.deepEqual(requiredByName["send-doc"], []);
     assert.deepEqual(requiredByName["sms-otp"], ["phoneE164"]);
+    assert.deepEqual(requiredByName["faq-search"], ["query"]);
+  });
+});
+
+describe("tool-schema.json: faq-search(FAQ 検索の根本対策)", () => {
+  test("description は FAQ 検索・結果のみに基づく回答・空なら Escalate を明記する", () => {
+    const description = findToolDef("faq-search").description;
+    assert.match(description, /FAQ/);
+    assert.match(description, /のみに基づき/);
+    assert.match(description, /Escalate/);
+  });
+
+  test("query の description がある", () => {
+    const query = findToolDef("faq-search").inputSchema.properties.query;
+    assert.equal(query.type, "string");
+    assert.ok(query.description.length >= 10);
+  });
+});
+
+describe("tool-schema.json: create-case connectContactId のヒント格下げ", () => {
+  test("description は『セッション ID をそのまま渡す・不明なら省略可』を明記する", () => {
+    const description = findToolDef("create-case").inputSchema.properties.connectContactId.description;
+    assert.match(description, /そのまま渡す/);
+    assert.match(description, /省略可/);
   });
 });
 
@@ -310,40 +336,140 @@ describe("dispatchTool: create-case", () => {
     channel: "voice",
   };
 
-  test("全項目を Apex REST /bot/create-case へそのまま渡す(延長タイムアウト付き)", async () => {
+  function createResolverMock(resolved = "resolved-contact-id") {
+    const calls = [];
+    const fn = async (args) => {
+      calls.push(args);
+      return resolved;
+    };
+    return { fn, calls };
+  }
+
+  test("connectContactId は Lambda 側で解決した値に差し替えて Apex へ渡す(延長タイムアウト付き)", async () => {
     const { fn, calls } = createCallBotApiMock();
-    await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
+    const resolver = createResolverMock("resolved-contact-id");
+
+    await dispatchTool("create-case", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+    });
+
     assert.deepEqual(calls[0], {
       action: "create-case",
-      payload: FULL_INPUT,
+      payload: { ...FULL_INPUT, connectContactId: "resolved-contact-id" },
       options: { fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS },
     });
   });
 
-  test("必須 3 項目のみの場合は任意項目をペイロードに含めない", async () => {
+  test("解決時は clientContext 由来のセッションヒントを先頭に、LLM 入力をヒント末尾に渡す", async () => {
+    const { fn } = createCallBotApiMock();
+    const resolver = createResolverMock();
+
+    await dispatchTool("create-case", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+      sessionHints: ["ctx-session-1", "ctx-session-2"],
+    });
+
+    assert.deepEqual(resolver.calls, [
+      { hints: ["ctx-session-1", "ctx-session-2", "contact-abc"] },
+    ]);
+  });
+
+  test("解決失敗(null)時は connectContactId を省いて起票する(起票自体は成功させる)", async () => {
     const { fn, calls } = createCallBotApiMock();
-    await dispatchTool(
+    const resolver = createResolverMock(null);
+
+    const result = await dispatchTool("create-case", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+    });
+
+    assert.equal(result.success, true);
+    assert.equal("connectContactId" in calls[0].payload, false);
+  });
+
+  test("resolver が例外を投げても解決失敗として扱い起票を続行する", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const failingResolver = async () => {
+      throw new Error("qconnect unavailable");
+    };
+
+    const result = await dispatchTool("create-case", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: failingResolver,
+    });
+
+    assert.equal(result.success, true);
+    assert.equal("connectContactId" in calls[0].payload, false);
+  });
+
+  test("resolver 未注入でも解決失敗(null)として起票する", async () => {
+    const { fn, calls } = createCallBotApiMock();
+
+    const result = await dispatchTool("create-case", FULL_INPUT, { callBotApi: fn });
+
+    assert.equal(result.success, true);
+    assert.equal("connectContactId" in calls[0].payload, false);
+  });
+
+  test("connectContactId が LLM 入力に無くても受理する(ヒント扱い・省略可)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const resolver = createResolverMock("resolved-contact-id");
+
+    const result = await dispatchTool(
       "create-case",
-      { connectContactId: "contact-abc", recordType: "Repair", subject: "水漏れ" },
-      { callBotApi: fn },
+      { recordType: "Repair", subject: "水漏れ" },
+      { callBotApi: fn, resolveConnectContactId: resolver.fn },
     );
+
+    assert.equal(result.success, true);
+    assert.deepEqual(resolver.calls, [{ hints: [] }]);
     assert.deepEqual(calls[0].payload, {
-      connectContactId: "contact-abc",
+      connectContactId: "resolved-contact-id",
       recordType: "Repair",
       subject: "水漏れ",
     });
   });
 
-  test("subject が無い場合は InputValidationError", async () => {
+  test("identify では resolver を呼ばない", async () => {
+    const { fn } = createCallBotApiMock();
+    const resolver = createResolverMock();
+
+    await dispatchTool("identify", { phoneE164: "+819012345678" }, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+    });
+
+    assert.equal(resolver.calls.length, 0);
+  });
+
+  test("必須 2 項目のみの場合は任意項目をペイロードに含めない", async () => {
     const { fn, calls } = createCallBotApiMock();
+    const resolver = createResolverMock(null);
+    await dispatchTool(
+      "create-case",
+      { connectContactId: "contact-abc", recordType: "Repair", subject: "水漏れ" },
+      { callBotApi: fn, resolveConnectContactId: resolver.fn },
+    );
+    assert.deepEqual(calls[0].payload, {
+      recordType: "Repair",
+      subject: "水漏れ",
+    });
+  });
+
+  test("subject が無い場合は InputValidationError(resolver も Apex も呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const resolver = createResolverMock();
     const result = await dispatchTool(
       "create-case",
       { connectContactId: "contact-abc", recordType: "Repair" },
-      { callBotApi: fn },
+      { callBotApi: fn, resolveConnectContactId: resolver.fn },
     );
     assert.equal(result.errorType, "InputValidationError");
     assert.match(result.error, /subject/);
     assert.equal(calls.length, 0);
+    assert.equal(resolver.calls.length, 0);
   });
 
   test("callbackRequestedAt が ISO8601 として解釈できない場合は InputValidationError", async () => {
@@ -496,6 +622,97 @@ describe("dispatchTool: send-doc", () => {
     });
     const result = await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
     assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: faq-search", () => {
+  function createSearchFaqMock(result = { found: true, results: [{ contentText: "家賃は毎月27日" }] }) {
+    const calls = [];
+    const fn = async (query) => {
+      calls.push(query);
+      return result;
+    };
+    return { fn, calls };
+  }
+
+  test("query を searchFaq に渡し data を返す(Apex は呼ばない)", async () => {
+    // Arrange
+    const { fn: callBotApi, calls: apexCalls } = createCallBotApiMock();
+    const search = createSearchFaqMock();
+
+    // Act
+    const result = await dispatchTool("faq-search", { query: "家賃の支払日" }, {
+      callBotApi,
+      searchFaq: search.fn,
+    });
+
+    // Assert
+    assert.deepEqual(search.calls, ["家賃の支払日"]);
+    assert.deepEqual(result, {
+      success: true,
+      data: { found: true, results: [{ contentText: "家賃は毎月27日" }] },
+    });
+    assert.equal(apexCalls.length, 0);
+  });
+
+  test("query が無い場合は InputValidationError(検索しない)", async () => {
+    const { fn: callBotApi } = createCallBotApiMock();
+    const search = createSearchFaqMock();
+
+    const result = await dispatchTool("faq-search", {}, { callBotApi, searchFaq: search.fn });
+
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /query/);
+    assert.equal(search.calls.length, 0);
+  });
+
+  test("searchFaq の例外は伝播する(index.mjs の汎用エラー処理に任せる)", async () => {
+    const { fn: callBotApi } = createCallBotApiMock();
+    const failing = async () => {
+      throw new Error("AccessDeniedException");
+    };
+
+    await assert.rejects(
+      dispatchTool("faq-search", { query: "質問" }, { callBotApi, searchFaq: failing }),
+      /AccessDeniedException/,
+    );
+  });
+});
+
+describe("extractSessionHints", () => {
+  test("clientContext.custom のセッション系キーの値を抽出する", () => {
+    const context = {
+      clientContext: {
+        custom: {
+          bedrockAgentCoreToolName: "mcp-server___create-case",
+          bedrockAgentCoreSessionId: "sess-abc",
+          mcpSessionId: "sess-def",
+        },
+      },
+    };
+
+    assert.deepEqual(extractSessionHints(context), ["sess-abc", "sess-def"]);
+  });
+
+  test("セッション系キーが無い・context が無い場合は空配列", () => {
+    assert.deepEqual(extractSessionHints(undefined), []);
+    assert.deepEqual(extractSessionHints({}), []);
+    assert.deepEqual(
+      extractSessionHints({
+        clientContext: { custom: { bedrockAgentCoreToolName: "t___identify" } },
+      }),
+      [],
+    );
+  });
+
+  test("非文字列・空文字の値は除外する", () => {
+    const context = {
+      clientContext: {
+        custom: { sessionCount: 3, gatewaySessionId: "  ", agentSessionArn: "arn:sess" },
+      },
+    };
+
+    assert.deepEqual(extractSessionHints(context), ["arn:sess"]);
   });
 });
 
