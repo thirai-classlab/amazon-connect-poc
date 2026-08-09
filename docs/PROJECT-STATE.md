@@ -49,7 +49,9 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **JWT 認証稼働中**: 証明書 RSA 2048(〜2028-08-07)+ Connected App `ConnectPoc_JWT`。秘密鍵等は `~/.connect-poc-secrets/`(リポジトリ外)。本番は専用統合ユーザーへ切替要
 - **Phase 1 配線完了(2026-08-09 総合検証 12 項目 PASS)**: faq-sync .txt 化デプロイ済み(76 テスト PASS)/ MCP 統合登録済み(Application `e4414ba1-…` MCP_SERVER、**Namespace は Gateway ID 必須**という API 仕様)/ AI エージェント **v2 = 8 ツール**(ビルトイン 3 + MCP 5、create_case のみ実行前ユーザー確認 true)デフォルト設定済み / `query_assistant("家賃の支払日…")` で FAQ ヒット(score 0.713)/ create-case 実弾は起票→SOQL 確認→削除済み / terraform plan No changes
 - **入口フロー稼働(2026-08-09)**: `poc-selfservice-entry`(ACTIVE・Terraform 管理・export 保存済み)。agentic self-service チャットは **Lex V2 ボット経由が必須**(AMAZON.QInConnectIntent + セッション属性 `x-amz-lex:q-in-connect:session-arn`)→ 付帯で `poc-selfservice-bot`(FCXLJXQJRZ、ja_JP/en_US)+ 実行ロール構築。**チャット実弾で AI 日本語応答・Escalate→BasicQueue 転送を確認済み**
-- **Phase 1 残り**: ① チャット Widget 作成 + テストチャット(**ユーザー作業**・runbook §1、フローは poc-selfservice-entry を選択)② **AI エージェントへのセキュリティプロファイル割当(コンソールのみ・ユーザー作業)** — 未割当だとツール使用時に「システムエラー」→エスカレーションする(有力原因として特定済み)③ 会話テスト API での回帰テスト(Claude・②の後)④ Cognito(任意)
+- **チャット Widget 開通(2026-08-09)**: Widget 作成済み・検証ページ `aws/connect/widget-test.html`(http://localhost:8080)。初回スニペットの 1 文字欠損 403 は差し替えで解消
+- **セキュリティプロファイル割当も CLI で完了(2026-08-09)**: 新 API `connect create-security-profile`(Applications に MCP namespace + ツール 5 種)+ `associate-security-profiles`(EntityType=AI_AGENT、**バージョン付き ARN `:2` への関連付けが有効**)。根本原因は Gateway メトリクスで証拠特定(tools/call が 0 件・認証は成功 → Connect が送出前にブロック)。**修正後の実チャットで空室情報の実データ応答を確認**。⚠ AI agent 新版公開時は新 ARN へ associate 再実行
+- **Phase 1 残り**: ① 会話テスト API での回帰テスト(Claude)② ユーザーの最終動作確認(widget-test.html でシナリオ 3〜5)③ Cognito(任意)
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
 - **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
 
