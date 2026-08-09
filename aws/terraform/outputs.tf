@@ -57,3 +57,8 @@ output "salesforce_jwt_secret_arn" {
   description = "Secrets Manager ARN for the Salesforce JWT credentials (populate the value manually, see secrets.tf)"
   value       = aws_secretsmanager_secret.salesforce_jwt.arn
 }
+
+output "connect_selfservice_flow_id" {
+  description = "poc-selfservice-entry contact flow ID (chat entry for Q in Connect agentic self-service)"
+  value       = aws_connect_contact_flow.selfservice_entry.contact_flow_id
+}

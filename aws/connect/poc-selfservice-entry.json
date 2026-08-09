@@ -1,0 +1,162 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "b7c20a51-3a01-4f0e-8c2d-000000000001",
+  "Metadata": {
+    "entryPointPosition": { "x": 40, "y": 200 },
+    "ActionMetadata": {
+      "b7c20a51-3a01-4f0e-8c2d-000000000001": { "position": { "x": 180, "y": 200 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000002": { "position": { "x": 420, "y": 200 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000003": { "position": { "x": 660, "y": 200 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000004": { "position": { "x": 900, "y": 200 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000005": { "position": { "x": 1140, "y": 320 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000006": { "position": { "x": 1380, "y": 320 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000007": { "position": { "x": 1620, "y": 320 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000008": { "position": { "x": 1620, "y": 520 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000009": { "position": { "x": 1860, "y": 200 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000001",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": { "FlowLoggingBehavior": "Enabled" },
+      "Transitions": { "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000002" }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000002",
+      "Type": "CreateWisdomSession",
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:ap-northeast-1:350655711289:assistant/39192a4e-2f38-436a-b26d-9c5733915323"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000003",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000003",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "こんにちは。AIアシスタントが対応いたします。ご用件をお知らせください。",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:ap-northeast-1:350655711289:bot-alias/FCXLJXQJRZ/D0ZBE2JO8B"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:q-in-connect:session-arn": "$.Wisdom.SessionArn"
+        }
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000004",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000004",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000004",
+      "Type": "Compare",
+      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.Tool" },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+        "Conditions": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+            "Condition": { "Operator": "Equals", "Operands": ["Complete"] }
+          },
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000005",
+            "Condition": { "Operator": "Equals", "Operands": ["Escalate"] }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000005",
+      "Type": "MessageParticipant",
+      "Parameters": { "Text": "担当者におつなぎいたします。少々お待ちください。" },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000006",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000006",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000006",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/7abe09fa-c73e-4332-a02c-90f9dbc77597"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000007",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000007",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000008",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000008",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000008",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "申し訳ございません。ただいまおつなぎできません。お手数ですが、時間をおいて再度お問い合わせください。"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}

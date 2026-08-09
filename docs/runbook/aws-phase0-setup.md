@@ -36,15 +36,15 @@
 
 | # | 担当 | 作業 | 所要 | 手順 |
 |---|---|---|---|---|
-| 1 | **Claude** | 入口フロー作成(Q in Connect ブロック配置) | 依頼のみ | §2-1 |
+| 1 | **Claude** | ~~入口フロー作成(Q in Connect ブロック配置)~~ **✅ 完了(2026-08-09)** | — | §2-1 |
 | 2 | **ユーザー** | チャット Widget 作成(コンソールのみ) | **約 20 分** | §1-1 |
 | 3 | **Claude** | 回帰テスト(会話テストで FAQ 回答・ツール呼び出し確認) | 依頼のみ | §2-2 |
 | 4 | **ユーザー** | 動作確認(テストチャットで AI 応答を見る) | 約 10 分 | §1-2 |
 | 5 | ユーザー(任意) | Customer authentication 用 Cognito(チャット本人確認を使う場合のみ) | 約 40 分 | §1-3 |
 | 6 | Claude(任意) | 米国番号へのフロー紐付け(電話検証 = Phase 2 先行) | 依頼のみ | §2-3 |
 
-> **推奨順序**: #1(Claude のフロー作成)→ #2(Widget 作成。作成画面でそのフローを選択するため)→ #3 → #4。
-> #2 を先にやる場合は Widget 作成時に一旦「Sample inbound flow」を選び、#1 完了後に Widget 設定でフローを差し替えれば OK。
+> **推奨順序**: #1 は完了済みのため、**#2(Widget 作成)から着手** → #3 → #4。
+> Widget 作成画面のコンタクトフロー選択で **`poc-selfservice-entry`** を選ぶこと(§1-1)。
 
 ---
 
@@ -69,7 +69,7 @@ Connect の「管理画面」は AWS コンソールとは別物で、専用 URL
 - **実行(何をする)**:
   1. **「ウィジェットを追加(Add widget)」** をクリック
   2. 名前: `poc-chat-widget`(説明は任意)
-  3. チャネル: **チャット**を有効化し、コンタクトフローに **Claude が作成した入口フロー(§2-1。名称: `poc-selfservice-entry` 予定)** を選択(未作成なら暫定で `Sample inbound flow` を選び、後で差し替え)
+  3. チャネル: **チャット**を有効化し、コンタクトフローに **`poc-selfservice-entry`** を選択(**§2-1 で作成・公開済み(2026-08-09)**。ACTIVE / PUBLISHED のため選択肢に表示される。暫定フローでの仮置きは不要)
   4. デザインカスタマイズ(色・文言)はデフォルトのまま「次へ」
   5. **ドメイン許可リスト**: Widget を貼るテストページのドメインを **HTTPS で登録**(例: `https://example.classlab.co.jp`。後から追加・変更可能。未定なら仮のドメインで OK — 登録ドメイン以外では Widget が表示されないという安全機構)
   6. セキュリティ(JWT)の追加は **「いいえ」**(PoC では不要。本人確認は §1-3 の Customer authentication で別途)
@@ -114,11 +114,17 @@ Connect の「管理画面」は AWS コンソールとは別物で、専用 URL
 
 依頼するだけで実行される作業。委譲時の完了条件・検証手順も明記済み。
 
-### 2-1. 入口フロー作成(Q in Connect ブロック配置)【必須】
+### 2-1. 入口フロー作成(Q in Connect ブロック配置)【✅ 完了(2026-08-09)】
 
-- **内容**: 現状フローは default/sample の 20 本のみで、Q in Connect(AI エージェント)へつなぐカスタムフローが存在しない。`create-contact-flow` API で入口フロー **`poc-selfservice-entry`** を作成する — Amazon Q in Connect ブロック(アシスタント `39192a4e-2f38-436a-b26d-9c5733915323` を指定)+ Complete / Escalate の分岐 + エスカレーション時のキュー転送
-- **完了条件**: `list-contact-flows` に表示され、テストチャット(§1-2)で AI 応答すること。フロー JSON を `aws/connect/` に export 保存
-- **検証手順**: describe-contact-flow で内容確認 → §2-2 の回帰テストで実弾検証
+- **結果**: 入口フロー **`poc-selfservice-entry`** を Terraform(`aws/terraform/flows.tf` + `aws/connect/poc-selfservice-entry.json`)で作成・公開済み。**ACTIVE / PUBLISHED**(ID: `b30a4c8e-3bf7-4fb1-935d-6ee58c90681e`)。チャット実弾検証(start-chat-contact + WebSocket)で **AI エージェントの日本語応答とエスカレーション経路(Escalate → BasicQueue 転送)を確認済み**
+- **構成**: ログ有効化 → Amazon Q in Connect(`CreateWisdomSession`)→ Get customer input(Lex V2 ボット `poc-selfservice-bot`、**セッション属性 `x-amz-lex:q-in-connect:session-arn` = `$.Wisdom.SessionArn` を必ず渡す**)→ Lex セッション属性 `Tool` で分岐(Complete → 切断 / Escalate → BasicQueue へ転送 ※総合キューが無いためデフォルトの BasicQueue を採用)
+- **併せて構築(Terraform 管理外・boto3)**: Lex V2 ボット `poc-selfservice-bot`(botId `FCXLJXQJRZ` / alias `live` `D0ZBE2JO8B` → version 3 / ロケール ja_JP + en_US / `AMAZON.QInConnectIntent`)+ 実行ロール `poc-selfservice-lex-role` + Connect への bot 関連付け。会話ログは CW `/lex/poc-selfservice-bot`
+- **既知の残課題(§2-2 で対応)**: AI がツール(Retrieve / MCP)を実行しようとすると「システムエラー」になりエスカレーションする。**AI エージェントにセキュリティプロファイルが未割当**なのが有力原因(割当はコンソールの AI agent 編集画面のみ。qconnect API に該当フィールドなし)。ツール不要の応答・Escalate 分岐は正常動作
+
+### 2-1補足. 当時の作成手順(記録)
+
+- Amazon Q in Connect ブロック(アシスタント `39192a4e-2f38-436a-b26d-9c5733915323` を指定)+ Complete / Escalate の分岐 + エスカレーション時のキュー転送という構成で起案 → agentic self-service の公式手順に従い **Lex V2 ボット(QInConnectIntent)経由**の構成に確定
+- **検証済み**: `list-contact-flows` に表示 / describe-contact-flow の公開内容 = `aws/connect/poc-selfservice-entry.json`(export 保存済み)/ チャット実弾で AI 応答確認
 
 ### 2-2. 回帰テスト(会話テスト)【必須】
 
@@ -139,7 +145,7 @@ Connect の「管理画面」は AWS コンソールとは別物で、専用 URL
 | # | 項目 | 確認方法 | 状態 |
 |---|---|---|---|
 | 1 | 基盤(Terraform / Gateway / Q in Connect / KB / Lambda) | 付録 §A の検証マトリクス | ✅ 済(2026-08-09) |
-| 2 | 入口フロー | §2-1 | 🔲 |
+| 2 | 入口フロー | §2-1 | ✅ 済(2026-08-09) |
 | 3 | チャット Widget | §1-1 | 🔲 |
 | 4 | 回帰テスト 4 パターン | §2-2 | 🔲 |
 | 5 | ユーザー体感確認 | §1-2 | 🔲 |
@@ -572,6 +578,9 @@ terraform apply tfplan-destroy
 | AI agent の応答が顧客に表示されない | オーケストレーションプロンプトの応答が **`<message>` タグで囲まれていない** |
 | MCP ツールがタイムアウトする | **30 秒制限**。Lambda 側の処理(SF API 呼び出し含む)を 30 秒以内に(Lambda timeout 25 秒設定済み) |
 | MCP ツール呼び出しがトークン拒否される | Gateway の **Allowed audiences に Gateway ID が未設定**(§G) |
+| チャットで Lex ブロックが即エラー(`Amazon Lex needs active session for Q In Connect`) | Get customer input ブロックで **Lex セッション属性 `x-amz-lex:q-in-connect:session-arn` = `$.Wisdom.SessionArn`** を渡していない(Q in Connect ブロックのセッションは自動では渡らない) |
+| Lex ブロックがエラー(直接 recognize-text は成功する) | ① コンタクト言語未設定だと Connect は **en_US** で呼ぶ → ボット alias で en_US ロケールも有効化(または Set voice / 言語属性で ja-JP 設定)② **ボットバージョンは roleArn をスナップショット**する → 実行ロール変更後は新バージョン作成 + alias 付け替えが必要 |
+| `AMAZON.QinConnectIntent` が「Unknown parent intent signature」 | 正しい表記は **`AMAZON.QInConnectIntent`**(In の I が大文字)。また SLR では wisdom 権限が自動付与されないことがある → カスタムロール(`poc-selfservice-lex-role` 参照)を使う |
 | 権限不足(AccessDenied)— qconnect / KB / agentcore 系 | terraform_user のインラインポリシーは 2048 字上限到達済み → **IAM グループ `connect-poc-qconnect-kb` のインラインポリシーへ追記**(§F) |
 | 新 API が aws CLI で「操作が存在しない」 | ローカル CLI が古い。**scratchpad venv の boto3 で実行**(§C) |
 | `sf org login jwt` が `invalid_grant` | ① Connected App の反映待ち(最大 10 分)② ユーザーが事前承認されていない ③ `login_url` 誤り(sandbox は `https://test.salesforce.com`)④ 証明書と秘密鍵の不一致 |
