@@ -16,7 +16,7 @@
                 text-align: center;
                 font-size: 18pt;
                 font-weight: bold;
-                letter-spacing: 6pt;
+                letter-spacing: 3pt;
                 margin: 0 0 4pt 0;
             }
             .subtitle {
@@ -69,6 +69,25 @@
                 font-size: 10pt;
                 margin-bottom: 24pt;
             }
+            .section-title {
+                font-size: 11.5pt;
+                font-weight: bold;
+                border-bottom: 1pt solid #1a1a1a;
+                padding-bottom: 2pt;
+                margin: 0 0 6pt 0;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+            .detail-block {
+                border: 0.8pt solid #999999;
+                padding: 8pt 10pt;
+                min-height: 24pt;
+                font-size: 9.5pt;
+                line-height: 1.6;
+                margin-bottom: 18pt;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
             .note-label {
                 font-size: 9pt;
                 color: #555555;
@@ -82,8 +101,18 @@
         </style>
     </head>
 
-    <div class="title">月次収支報告書</div>
-    <div class="subtitle">対象月: {!OwnerStatement__c.StatementMonth__c}(報告書番号: {!OwnerStatement__c.Name})</div>
+    <div class="title">管理業務報告書 兼 月次収支報告書</div>
+    <div class="subtitle">
+        対象月: {!OwnerStatement__c.StatementMonth__c}(報告書番号: {!OwnerStatement__c.Name})<br/>
+        報告対象期間:
+        <apex:outputText value="{0,date,yyyy'年'M'月'd'日'}">
+            <apex:param value="{!OwnerStatement__c.ReportPeriodStart__c}"/>
+        </apex:outputText>
+        〜
+        <apex:outputText value="{0,date,yyyy'年'M'月'd'日'}">
+            <apex:param value="{!OwnerStatement__c.ReportPeriodEnd__c}"/>
+        </apex:outputText>
+    </div>
 
     <table class="meta-table">
         <tr>
@@ -115,6 +144,15 @@
             <td><apex:outputField value="{!OwnerStatement__c.RemittanceAmount__c}"/></td>
         </tr>
     </table>
+
+    <div class="section-title">維持保全の実施状況(完了
+        <apex:outputField value="{!OwnerStatement__c.MaintenanceCompletedCount__c}"/> 件)</div>
+    <div class="detail-block"><apex:outputText value="{!OwnerStatement__c.MaintenanceSummary__c}"/></div>
+
+    <div class="section-title">入居者対応・苦情の発生状況及び対応状況(受付
+        <apex:outputField value="{!OwnerStatement__c.CaseTotalCount__c}"/> 件・うち苦情
+        <apex:outputField value="{!OwnerStatement__c.ComplaintCount__c}"/> 件)</div>
+    <div class="detail-block"><apex:outputText value="{!OwnerStatement__c.CaseSummary__c}"/></div>
 
     <div class="note-label">備考</div>
     <div class="note-block">

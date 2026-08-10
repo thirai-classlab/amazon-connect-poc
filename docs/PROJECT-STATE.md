@@ -21,9 +21,9 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 
 ## 3. 構築済み(Salesforce CRM — connect-poc org: thirai+pmc@classlab.co.jp)
 
-- **オブジェクト**: Property__c(建物詳細 12 項目+緊急連絡先)/ Unit__c(募集詳細 27+ 項目・マイソク URL・空室期間管理)/ PropertyRule__c / LeaseContract__c(解約理由・退去日)/ RentInvoice__c / Application__c(審査日数)/ ViewingReservation__c / Advertisement__c(媒体×反響)/ MaintenanceTask__c(法定点検・期限超過)/ KpiSnapshot__c(月次 18 ヶ月+毎月 1 日自動記録)/ OwnerStatement__c(収支報告・PDF 出力)/ Opportunity 拡張(受託営業)/ Case 拡張(RT 7 種・ボット項目・エスカレーション)
-- **自動化**: Flow 6 本(申込承認→契約 / 解約 Case→契約更新 / 更新アラート / 緊急キュー割当 / 空室期間記録 / 審査確定日)+ KpiSnapshotScheduler(Apex)
-- **Apex**: ImageGalleryController(85%)/ KpiSnapshotService(95%)/ OwnerStatementService(98%)— テスト 13/13 PASS・Org カバレッジ 92%
+- **オブジェクト**: Property__c(建物詳細 12 項目+緊急連絡先)/ Unit__c(募集詳細 27+ 項目・マイソク URL・空室期間管理)/ PropertyRule__c / LeaseContract__c(解約理由・退去日)/ RentInvoice__c / Application__c(審査日数)/ ViewingReservation__c / Advertisement__c(媒体×反響)/ MaintenanceTask__c(法定点検・期限超過)/ KpiSnapshot__c(月次 18 ヶ月+毎月 1 日自動記録)/ OwnerStatement__c(管理業務報告書 兼 収支報告・業法 20 条対応 7 項目・PDF 出力)/ Opportunity 拡張(受託営業)/ Case 拡張(RT 7 種・ボット項目・エスカレーション)
+- **自動化**: Flow 6 本(申込承認→契約 / 解約 Case→契約更新 / 更新アラート / 緊急キュー割当 / 空室期間記録 / 審査確定日)+ KpiSnapshotScheduler(Apex)+ OwnerStatementScheduler(Apex・毎月 1 日 3:00 JST に前月分生成。**スケジュール登録は未実行** — 登録コマンドはメイン判断で実行)
+- **Apex**: ImageGalleryController(85%)/ KpiSnapshotService(95%)/ OwnerStatementService(99%)/ OwnerStatementScheduler(100%)— Apex 全 91 テスト PASS・Org カバレッジ 96%(2026-08-10)
 - **LWC**: imageGallery(複数画像・メイン画像選択・区分)
 - **UX**: 業務別 4 アプリ(入居者サポート/リーシング/物件管理/経営・受託営業、各アプリ先頭にダッシュボードタブ)/ ダッシュボード 9 枚(Analytics API 実行検証済み)/ レポート 30+ 本 / リストビュー 24 本(カンバン用含む)/ Path 9 本 / Dynamic Forms レコードページ 4 枚 / ランチャー整理済み
 - **データ**: 物件 8・部屋 60・契約 49・請求 117・Case 205+ ほか(全ダッシュボードにデータあり)
@@ -68,7 +68,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
 
 ### 提案済み・未着手(ユーザー承認待ち)
-- 管理業務報告書拡張(業法 20 条: OwnerStatement に維持保全実績 + Case 実績を自動転記)— 業務ツリーの優先度「高」
+- ~~管理業務報告書拡張(業法 20 条)~~ **完了(2026-08-10・起案 `docs/draft/mgmt-report-enhancement.md` どおり実装)**: OwnerStatement__c に 7 項目追加(報告対象期間 自/至・維持保全明細+件数・Case サマリ+総数+苦情件数)/ Service 転記拡張(完了タスク明細・RT 別件数+苦情明細・BrokerInquiry 除外・金銭ゼロでも実績ありオーナー生成・32KB 切詰ガード)/ OwnerStatementScheduler 新設 / PDF 3 セクション化(タイトル「管理業務報告書 兼 月次収支報告書」)。Apex 91 テスト PASS・実 org 検証済(検証生成分は削除済)。**残り(メイン判断)**: ① スケジュール登録 ② 既存 2026-03〜08 分のバックフィル(generateForMonth 再実行で新項目転記)③ business-coverage-tree F2 を 🟩 へ更新
 - 法定点検の要否自動判定(物件属性 → 14 種周期 → タスク自動生成 Flow)— 同「高」
 
 ## 5. 運用ルール(このプロジェクトの合意事項)
