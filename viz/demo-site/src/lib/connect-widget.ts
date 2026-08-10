@@ -10,6 +10,27 @@ const WIDGET_SCRIPT_SRC =
 const WIDGET_SNIPPET_ID =
   "QVFJREFIaGFBVi9GbForcFl6SzlvakpJVVJmRG9OOGxuVkRRWEhGbHFPNG1XM2gvckFIU25NSytaQ3g4c2t2cXJHdUZwUzhJQUFBQWJqQnNCZ2txaGtpRzl3MEJCd2FnWHpCZEFnRUFNRmdHQ1NxR1NJYjNEUUVIQVRBZUJnbGdoa2dCWlFNRUFTNHdFUVFNSUhRdFBlYVA0ZnMxSGlISEFnRVFnQ3U2bURNQnMyVjdkZURyNWNJYnlmNkVBdnhFODZTZUZEdjMveHZ1azltQzFmdElSSlhESHM1VU9xYjE6OjZQUUxRb0lzSlhwOFBTMTJaQnY1NzBtWEg5a0RsdzZmTzlLdXloWXA5cXdpRkU2UjFhcG4welY4Zlc4ZkJkZHd0MFQrRUZQTmpZRERvS2w2cForR0pvQU9QQVIxWUttSXRHNGVyS04yMjd0T0NzZFU4aTRLR2didzRESWRoNm1QSDhCUzRGK1BpM29LbHZMb09CbGNGNC9TUVhDS0RwUT0="
 
+const WIDGET_CONFIG_URL = `https://amazon-connect-poc-350655711289.my.connect.aws/connectwidget/api/${WIDGET_SCRIPT_ID}`
+
+export type WidgetConfigStatus = "ok" | "broken" | "unknown"
+
+let configStatusPromise: Promise<WidgetConfigStatus> | null = null
+
+/**
+ * ウィジェット設定 API を事前照会する。
+ * スニペット失効(コンソール再生成)時は 4xx が返るため "broken" と判定し、
+ * ネットワーク/CORS 例外は誤検知を避けるため "unknown" とする。結果はメモ化。
+ */
+export function checkWidgetConfig(): Promise<WidgetConfigStatus> {
+  if (configStatusPromise !== null) return configStatusPromise
+  configStatusPromise = fetch(WIDGET_CONFIG_URL, {
+    headers: { "x-amz-snippet-id": WIDGET_SNIPPET_ID },
+  })
+    .then((res): WidgetConfigStatus => (res.ok ? "ok" : "broken"))
+    .catch((): WidgetConfigStatus => "unknown")
+  return configStatusPromise
+}
+
 interface AmazonConnectQueue {
   (...args: unknown[]): void
   ac?: unknown[][]
@@ -27,6 +48,16 @@ function createQueue(): AmazonConnectQueue {
     queue.ac.push(args)
   }
   return queue
+}
+
+/**
+ * 設定 API の事前照会が "broken" でない場合のみウィジェットを読み込む。
+ * 壊れたウィジェット(起動後に "Something went wrong" になるバブル)を出さないための入口。
+ */
+export async function loadConnectWidgetIfConfigOk(): Promise<void> {
+  const status = await checkWidgetConfig()
+  if (status === "broken") return
+  loadConnectWidget()
 }
 
 /** ウィジェットのスクリプトを 1 回だけ読み込み、スタイル・スニペット設定を適用する */

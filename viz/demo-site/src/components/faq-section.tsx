@@ -10,10 +10,14 @@ export function FaqSection() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <div className="reveal" data-reveal>
           <SectionHeading
-            index="02"
+            index="03"
             title="AI が答えられる質問(FAQ)"
             lead="AI が回答の根拠にしている社内 FAQ です。"
             description="代表的な 3 カテゴリの例。AI は回答するだけでなく、受付登録・予約・担当者への転送などの後続アクションまで実行します。"
+            usedBy={[
+              { num: 3, label: "FAQ" },
+              { num: 4, label: "修繕受付" },
+            ]}
           />
         </div>
 

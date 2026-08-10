@@ -145,4 +145,86 @@
     background-clip: text;
     color: transparent;
   }
+
+  /* CTA ホバーの光沢スイープ */
+  .cta-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, oklch(1 0 0 / 0.4) 50%, transparent 65%);
+    transform: translateX(-130%);
+    transition: transform 0.65s ease;
+    pointer-events: none;
+  }
+  .cta-sheen:hover::after {
+    transform: translateX(130%);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cta-sheen::after {
+      display: none;
+    }
+  }
+
+  /* シナリオカード「関連データを見る」到着時のセクションハイライト */
+  .section-flash {
+    animation: section-flash 2.2s ease-out;
+  }
+  @keyframes section-flash {
+    0% {
+      background-color: oklch(0.94 0.05 190 / 0.55);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .section-flash {
+      animation: none;
+    }
+  }
+
+  /* シナリオモーダルのスプリング展開(scale プロパティのみ。translate は Tailwind 側を維持) */
+  .dialog-spring[data-state="open"] {
+    animation: dialog-spring-in 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  @keyframes dialog-spring-in {
+    from {
+      opacity: 0;
+      scale: 0.93;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog-spring[data-state="open"] {
+      animation: none;
+    }
+  }
+
+  /* 再現音声プレーヤーのシークバー thumb */
+  .audio-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 1px 4px oklch(0 0 0 / 0.35);
+    cursor: pointer;
+  }
+  .audio-range::-moz-range-thumb {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: none;
+    border-radius: 9999px;
+    background: #ffffff;
+    box-shadow: 0 1px 4px oklch(0 0 0 / 0.35);
+    cursor: pointer;
+  }
 }

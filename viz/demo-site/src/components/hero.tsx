@@ -1,27 +1,23 @@
-import { Building2, MessageCircle, Phone, PhoneCall, PlayCircle, Recycle, Wrench } from "lucide-react"
+import { ArrowDown, MessageCircle, Sparkles } from "lucide-react"
 import heroBg from "@/assets/design/hero-bg.jpg"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { AudioDemo } from "@/components/audio-demo"
+import { PhoneCta } from "@/components/phone-cta"
 import { openChatWidget } from "@/lib/connect-widget"
 import { useChatReadiness } from "@/lib/use-chat-ready"
 
-const TENANT_PHONE_DISPLAY = "+1 402-810-7536"
-const TENANT_PHONE_TEL = "tel:+14028107536"
-
-const EXAMPLE_CHIPS = [
-  { icon: Building2, label: "サンライズ渋谷の空室はありますか?" },
-  { icon: Recycle, label: "ゴミ出しのルールを教えて" },
-  { icon: Wrench, label: "蛇口から水漏れしています" },
-] as const
-
-/** ヒーロー: 生成背景 + 自己紹介 + 電話 2 系統 + チャット CTA + 例文チップ */
+/** ヒーロー: 1 主 CTA(チャット)+ 1 副 CTA(電話 Popover)+ 再現音声プレーヤー */
 export function Hero() {
   const chatReadiness = useChatReadiness()
   const isChatReady = chatReadiness === "ready"
+  const isChatUnavailable = chatReadiness === "unavailable"
 
-  const handleOpenChat = () => {
-    if (!isChatReady) return
-    openChatWidget()
+  const handlePrimaryClick = () => {
+    if (isChatReady) {
+      openChatWidget()
+      return
+    }
+    // チャット不可時はデモ再生セクションへ誘導する
+    document.getElementById("crm")?.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
   return (
@@ -30,128 +26,84 @@ export function Hero() {
         src={heroBg}
         alt=""
         aria-hidden="true"
-        className="absolute inset-0 -z-10 size-full object-cover"
+        className="absolute inset-0 -z-20 size-full object-cover"
       />
-      {/* 文字可読性のための暗めオーバーレイ */}
+      {/* 可読性オーバーレイ + 奥行きのためのティールグロー */}
       <div
         aria-hidden="true"
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "linear-gradient(180deg, oklch(0.22 0.06 258 / 0.82) 0%, oklch(0.24 0.07 255 / 0.55) 45%, oklch(0.22 0.06 258 / 0.88) 100%)",
+            "linear-gradient(180deg, oklch(0.2 0.06 258 / 0.88) 0%, oklch(0.23 0.07 255 / 0.62) 45%, oklch(0.2 0.06 258 / 0.92) 100%)",
         }}
       />
+      <div
+        aria-hidden="true"
+        className="absolute -top-32 right-[-10%] -z-10 size-[34rem] rounded-full opacity-50 blur-3xl"
+        style={{ background: "radial-gradient(circle, oklch(0.6 0.12 190 / 0.55), transparent 70%)" }}
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-[-14rem] left-[-8%] -z-10 size-[30rem] rounded-full opacity-35 blur-3xl"
+        style={{ background: "radial-gradient(circle, oklch(0.5 0.12 255 / 0.6), transparent 70%)" }}
+      />
 
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 md:pt-24 md:pb-28">
-        <Badge
-          variant="outline"
-          className="gap-1.5 rounded-full border-white/25 bg-white/10 px-3 py-1 font-mono text-xs font-normal tracking-wide text-white/90 backdrop-blur"
-        >
-          Proof of Concept(概念実証)— Amazon Connect
-        </Badge>
-        <h1 className="mt-6 max-w-3xl text-4xl font-extrabold leading-[1.15] tracking-tight text-balance sm:text-5xl md:text-6xl">
+      <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24 md:pb-32">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 font-mono text-xs tracking-wide text-white/90 backdrop-blur">
+          <Sparkles className="size-3.5 text-teal-300" aria-hidden="true" />
+          Proof of Concept — Amazon Connect + CRM
+        </span>
+
+        <h1 className="mt-7 max-w-3xl text-[2.6rem] font-extrabold leading-[1.12] tracking-[-0.02em] text-balance sm:text-6xl md:text-7xl">
           問い合わせ対応は、
           <br />
-          <span className="bg-gradient-to-r from-teal-300 to-emerald-300 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-teal-300 via-emerald-300 to-teal-200 bg-clip-text text-transparent">
             AI が 24 時間
           </span>
           代行する。
         </h1>
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
-          これは、賃貸管理会社の入居者様・仲介業者様からのお問い合わせを AI
-          が電話とチャットで受け付け、対応内容を CRM(顧客管理システム)へ自動記録する仕組みのデモページです。
-          下の番号に実際に電話して試せます。
+        <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
+          賃貸管理会社への問い合わせを AI が電話とチャットで受け付け、CRM
+          へ自動記録するデモです。
+          <span className="font-semibold text-white">いま、この場で試せます。</span>
         </p>
 
-        {/* チャネル 3 カード: 入居者電話 / 仲介電話 / チャット */}
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/20 bg-white/10 p-6 shadow-lg backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-teal-200">
-              <Phone className="size-4" aria-hidden="true" />
-              入居者様 お問い合わせ
-            </div>
-            <a
-              href={TENANT_PHONE_TEL}
-              className="font-mono text-2xl font-semibold tracking-tight whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-white xl:text-3xl"
-            >
-              {TENANT_PHONE_DISPLAY}
-            </a>
-            <p className="mt-auto text-xs leading-relaxed text-white/70">
-              空室確認・修繕受付・各種 FAQ に AI が応対します。
-              <br />
-              <strong className="font-semibold text-amber-200">※米国番号のため国際通話料がかかります</strong>
-              (PoC 検証用)
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-white/30 bg-white/5 p-6 backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-teal-200">
-              <PhoneCall className="size-4" aria-hidden="true" />
-              仲介業者様 空室確認(物確)専用
-            </div>
-            <a
-              href={TENANT_PHONE_TEL}
-              className="font-mono text-2xl font-semibold tracking-tight whitespace-nowrap hover:underline focus-visible:outline-2 focus-visible:outline-white xl:text-3xl"
-            >
-              {TENANT_PHONE_DISPLAY}
-            </a>
-            <p className="mt-auto text-xs leading-relaxed text-white/70">
-              物件名を言うだけで、空室状況・賃料・入居可能日を AI が即答します。
-              <br />
-              ※専用番号は準備中(現在は共通番号)
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 rounded-2xl border border-white/20 bg-white/10 p-6 shadow-lg backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5">
-            <div className="flex items-center gap-2 text-sm font-semibold text-teal-200">
-              <MessageCircle className="size-4" aria-hidden="true" />
-              Web チャット
-            </div>
-            {isChatReady ? (
-              <Button
-                size="lg"
-                className="w-full bg-white font-semibold text-brand-navy hover:bg-white/90"
-                onClick={handleOpenChat}
-              >
-                <MessageCircle aria-hidden="true" />
-                チャットで試す
-              </Button>
+        {/* CTA: 1 主(チャット) + 1 副(電話 Popover) */}
+        <div className="mt-10 flex flex-wrap items-center gap-4">
+          <button
+            type="button"
+            onClick={handlePrimaryClick}
+            disabled={chatReadiness === "checking"}
+            className="cta-sheen group inline-flex h-14 items-center gap-2.5 rounded-2xl bg-gradient-to-r from-teal-400 to-emerald-400 px-8 text-base font-bold text-brand-navy-deep shadow-[0_10px_36px_-8px_oklch(0.7_0.14_180/0.65)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_44px_-8px_oklch(0.7_0.14_180/0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-80 sm:px-9"
+          >
+            {isChatUnavailable ? (
+              <>
+                <ArrowDown
+                  className="size-5 transition-transform duration-200 group-hover:translate-y-0.5"
+                  aria-hidden="true"
+                />
+                チャット準備中 → デモ再生で体験
+              </>
             ) : (
-              <div className="rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-center text-sm font-medium text-white/75">
-                {chatReadiness === "checking" ? "チャットを準備しています…" : "チャットは現在準備中です"}
-              </div>
+              <>
+                <MessageCircle className="size-5" aria-hidden="true" />
+                {chatReadiness === "checking" ? "チャットを準備しています…" : "チャットで AI に質問する"}
+              </>
             )}
-            <p className="mt-auto text-xs leading-relaxed text-white/70">
-              {isChatReady
-                ? "電話と同じ AI がチャットで応対します。"
-                : "お電話でお試しいただくか、下の「デモを再生」で記録の流れをご覧ください。"}
-            </p>
-            {!isChatReady && chatReadiness === "unavailable" && (
-              <a
-                href="#crm"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-200 hover:underline"
-              >
-                <PlayCircle className="size-3.5" aria-hidden="true" />
-                デモを再生して体験する
-              </a>
-            )}
-          </div>
+          </button>
+          <PhoneCta />
         </div>
+        <p className="mt-4 text-xs leading-relaxed text-white/60">
+          {isChatReady
+            ? "無料・登録不要。電話と同じ AI がチャットで応対します。"
+            : isChatUnavailable
+              ? "チャットは現在準備中です。「電話で試す」か、CRM デモ再生で流れをご覧いただけます。"
+              : "チャットの起動確認をしています。お電話でもお試しいただけます。"}
+        </p>
 
-        {/* 例文チップ */}
+        {/* 再現音声プレーヤー(かける前に聞ける) */}
         <div className="mt-9">
-          <p className="text-sm font-medium text-white/70">お電話でこんな質問を試せます</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {EXAMPLE_CHIPS.map((chip) => (
-              <span
-                key={chip.label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white/90 backdrop-blur"
-              >
-                <chip.icon className="size-4 text-teal-300" aria-hidden="true" />
-                {chip.label}
-              </span>
-            ))}
-          </div>
+          <AudioDemo />
         </div>
       </div>
     </section>

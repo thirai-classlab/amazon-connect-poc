@@ -11,12 +11,44 @@ import type { Inquiry, ViewingReservation } from "@/types"
 
 type PlaybackState = "idle" | "playing" | "done"
 
+/** viewport 進入時に 1 回だけ自動再生する(reduced-motion 時はスキップ) */
+function useAutoPlayOnEnter(
+  sectionRef: React.RefObject<HTMLElement | null>,
+  onEnter: () => void,
+): void {
+  const onEnterRef = useRef(onEnter)
+  useEffect(() => {
+    onEnterRef.current = onEnter
+  })
+  useEffect(() => {
+    const el = sectionRef.current
+    if (el === null || typeof IntersectionObserver === "undefined") return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            onEnterRef.current()
+            observer.disconnect()
+          }
+        }
+      },
+      // セクションが viewport より縦長でも発火するよう低めの閾値にする
+      { threshold: 0.15 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [sectionRef])
+}
+
 /** CRM 画面セクション: カレンダー + 履歴をウィンドウ風フレームで包み、擬似ライブ再生を提供 */
 export function CrmSection() {
   const [playback, setPlayback] = useState<PlaybackState>("idle")
   const [liveInquiries, setLiveInquiries] = useState<readonly Inquiry[]>([])
   const [liveReservations, setLiveReservations] = useState<readonly ViewingReservation[]>([])
   const timersRef = useRef<number[]>([])
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const hasAutoPlayedRef = useRef(false)
 
   const clearTimers = () => {
     for (const timer of timersRef.current) window.clearTimeout(timer)
@@ -52,20 +84,30 @@ export function CrmSection() {
     setPlayback("idle")
   }
 
+  useAutoPlayOnEnter(sectionRef, () => {
+    if (hasAutoPlayedRef.current || playback !== "idle") return
+    hasAutoPlayedRef.current = true
+    handlePlay()
+  })
+
   const liveIds = new Set(liveInquiries.map((inquiry) => inquiry.id))
   const liveReservationIds = new Set(liveReservations.map((reservation) => reservation.id))
   const mergedInquiries = [...liveInquiries, ...baseInquiries]
   const mergedReservations = [...baseReservations, ...liveReservations]
 
   return (
-    <section id="crm" className="scroll-mt-16 border-y bg-muted/40">
+    <section id="crm" ref={sectionRef} className="scroll-mt-16 border-y bg-muted/40">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <div className="reveal" data-reveal>
           <SectionHeading
-            index="03"
+            index="04"
             title="お問い合わせは CRM に自動記録されます"
             lead="管理会社側には、こう見えます(イメージ画面)。"
-            description="AI が受け付けた内見予約と問い合わせ履歴は、管理会社の CRM(顧客管理システム)に自動記録されます。下の「▶ デモを再生」で、新しい問い合わせが記録されていく流れを体験できます。"
+            description="AI が受け付けた内見予約と問い合わせ履歴は、管理会社の CRM(顧客管理システム)に自動記録されます。このセクションが画面に入ると、記録されていく流れが自動で再生されます。"
+            usedBy={[
+              { num: 5, label: "内見予約" },
+              { num: 7, label: "担当者転送" },
+            ]}
           />
         </div>
 

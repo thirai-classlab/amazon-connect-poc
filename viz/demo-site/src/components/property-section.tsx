@@ -8,10 +8,15 @@ export function PropertySection() {
     <section id="properties" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 md:py-24">
       <div className="reveal" data-reveal>
         <SectionHeading
-          index="01"
+          index="02"
           title="物件・空室一覧"
           lead="AI はこのデータを見て、空室や賃料を答えています。"
           description="管理物件 8 棟の空室状況(検証用サンプルデータ)。空室の号室・賃料はカードにそのまま表示しています。「全 N 室…を見る」で全部屋の状況・物件ルール・資料も確認できます。"
+          usedBy={[
+            { num: 1, label: "空室確認(物確)" },
+            { num: 2, label: "物件ルール" },
+            { num: 6, label: "資料案内" },
+          ]}
         />
       </div>
 
