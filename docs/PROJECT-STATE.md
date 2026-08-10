@@ -1,6 +1,6 @@
 # PROJECT-STATE — 現在地と残タスク(セッション開始時に必読)
 
-最終更新: 2026-08-10(レイテンシ・信頼性対策の完了を追記)
+最終更新: 2026-08-10(音声・空室照会の実通話障害対応 = AI agent v10 を追記)
 
 ## 1. プロジェクト概要
 
@@ -56,6 +56,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **🎉 Phase 1 完了(2026-08-10 判定合格)**: 回帰ハーネス全 5 シナリオ PASS(FAQ 実データ回答 / 物確全室列挙 / create-case 3 ターン起票 4/4 / Escalate 修繕班・経理班転送)。**AI agent v9 = orchestration モデルを Claude Sonnet 4.5(jp. クロスリージョン)に強化**(カスタム AI プロンプト poc-self-service-orchestration-claude)— v8 で頻発した応答途切れ・受付番号捏造はモデル強化後ゼロ。判定の教訓: v9 は起票前に氏名・状況ヒアリングを挟む(設計 §3-2 準拠の適正挙動)ため試験脚本を 3 ターン化。リグレッション: node 143/143・Apex 60/60(94%)・plan No changes
 - **Phase 1 残り(任意)**: ユーザーの体感確認(widget-test.html)/ Cognito(本人確認強化を試す場合のみ)/ 回帰ハーネスの .venv 構築(現状は scratchpad venv で実行)
 - **📞 Phase 2 先行: 電話の最小開通(2026-08-10)**: 音声専用入口フロー **poc-voice-entry**(`d02170e2-1ea6-47fb-85cf-aad29ca85264`・Terraform 管理 `flows.tf` + export `aws/connect/poc-voice-entry.json`)を新設し、**+1 402-810-7536 を関連付け済み**(`associate-phone-number-contact-flow`。番号は TF 管理外のため API 運用 — import すると destroy 時 release リスク)。構成 = チャット入口と同一の QiC ルーティングに音声必須 2 アクションを前置: ① `UpdateContactTextToSpeechVoice`(**Kazuha / Neural** — Lex ボット応答含む全 TTS に適用が公式仕様)② `UpdateContactData`(LanguageCode **ja-JP** — 非 en-US ボイス × Lex V2 で必須。これで Lex が ja_JP ロケール = 日本語 ASR で呼ばれる)。**Lex ボット・alias・AI agent v9 はチャットと共用・無変更**(チャット回帰ハーネス 5/5 PASS 確認済み)。⚠ **Test & Simulate API(CreateTestCase 等)は権限・API とも利用可能だが、observe(応答検証)が英語のみ対応のため日本語 AI 応答の自動判定は不可** — 音声の実弾確認は実機架電で行う(未実施。ユーザー確認待ち)
+- **📞 音声実弾第 1 号の障害対応 = AI agent v10(2026-08-10)**: 実通話(contact 5510d7cf・11:36 JST)で「サンライズ渋谷の空室状況」照会が『自動的に 101 宛』に聞こえた事象を調査。**ASR・unit-availability(Gateway メトリクスで 11:37 に 1 回のみ・create-case 0 回)・応答生成はすべて正常**(応答内容は SOQL 実データと完全一致・Case 起票なし)。真因 = **TTS 読み上げ開始 3 秒後の相槌「うんうん」がバージインで読み上げを中断** → AI が相槌を確認完了と解釈し唯一の空室 101 号室に話題を固定。対策として **v10** を公開(unit_availability instruction に①冒頭 1 文で要点言い切り②直後の相槌のみ発話では話題を進めず要点を言い直す③顧客が言っていない部屋番号への決め打ち禁止を追記。スクリプト: scratchpad/apply_and_publish_agent_v10.py)。SP :10 関連付け + Connect.SelfService デフォルト差替済み・チャット回帰 5/5 PASS(空室照会は要約先出し形式に改善を確認)。**音声の実弾再確認は実機架電待ち**。調査で得た知見: セッション/get_assistant の `aiAgentConfiguration.ORCHESTRATION` に見える `539eb230:1`(SYSTEM ConnectAssistant)は汎用表示で、実際の self-service 実行エージェントは `orchestratorConfigurationList`(orchestratorUseCase=Connect.SelfService)が正
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
 - **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
 
