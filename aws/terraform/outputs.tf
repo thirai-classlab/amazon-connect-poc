@@ -62,3 +62,8 @@ output "connect_selfservice_flow_id" {
   description = "poc-selfservice-entry contact flow ID (chat entry for Q in Connect agentic self-service)"
   value       = aws_connect_contact_flow.selfservice_entry.contact_flow_id
 }
+
+output "connect_voice_flow_id" {
+  description = "poc-voice-entry contact flow ID (voice entry for agentic voice; +1 402-810-7536 is associated via API)"
+  value       = aws_connect_contact_flow.voice_entry.contact_flow_id
+}

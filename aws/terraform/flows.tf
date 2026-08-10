@@ -38,3 +38,25 @@ resource "aws_connect_contact_flow" "selfservice_entry" {
   type        = "CONTACT_FLOW"
   content     = file("${path.module}/../connect/poc-selfservice-entry.json")
 }
+
+# poc-voice-entry(音声専用入口フロー — チャット入口と完全分離。Phase 2 先行検証):
+#   チャット入口(poc-selfservice-entry)と同一の QiC ルーティングに、音声チャネル必須の
+#   2 アクションを先頭へ追加したもの:
+#   1. UpdateContactTextToSpeechVoice(Kazuha / Neural)— フロー内の全 TTS(Lex ボット
+#      応答含む。flow action 公式仕様)を日本語ニューラルボイスにする。未設定だと
+#      既定 Joanna(en-US)で日本語が読めない
+#   2. UpdateContactData(LanguageCode: ja-JP)— コンサ Set voice の「Set language
+#      attribute」相当。Lex V2 は非 en-US ボイスでこれが無いと Get customer input が
+#      エラーになる(公式)。これで Connect が Lex を ja_JP ロケールで呼び、日本語 ASR になる
+#   Lex ボット / alias / AI エージェントはチャットと共用・無変更(agentic self-service は
+#   音声・チャット同一 AI agent が公式構成)。
+#   電話番号 +1 402-810-7536(PhoneNumberId 52f1f8c9-…)は Terraform 管理外のため、
+#   本フローへの紐付けは connect associate-phone-number-contact-flow(API)で実施
+#   (aws_connect_phone_number を import すると destroy 時に番号 release リスクがあるため不採用)
+resource "aws_connect_contact_flow" "voice_entry" {
+  instance_id = aws_connect_instance.poc.id
+  name        = "poc-voice-entry"
+  description = "agentic voice(音声)入口フロー。Kazuha Neural + ja-JP 言語属性を設定して QiC AI エージェントに接続。Escalate 時はチャットと同一のカテゴリ別キュー転送"
+  type        = "CONTACT_FLOW"
+  content     = file("${path.module}/../connect/poc-voice-entry.json")
+}

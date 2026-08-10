@@ -1,0 +1,343 @@
+{
+  "Version": "2019-10-30",
+  "StartAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000001",
+  "Metadata": {
+    "entryPointPosition": { "x": 40, "y": 200 },
+    "ActionMetadata": {
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000001": { "position": { "x": 180, "y": 200 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000011": {
+        "position": { "x": 420, "y": 200 },
+        "children": ["d4e8f7a3-5b20-4c1d-9e3f-000000000012"],
+        "overrideConsoleVoice": true,
+        "fragments": { "SetContactData": "d4e8f7a3-5b20-4c1d-9e3f-000000000012" },
+        "overrideLanguageAttribute": true
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000012": { "position": { "x": 420, "y": 360 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000002": { "position": { "x": 660, "y": 200 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000003": { "position": { "x": 900, "y": 200 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000004": { "position": { "x": 1140, "y": 200 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000a": { "position": { "x": 1380, "y": 460 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000005": { "position": { "x": 1620, "y": 460 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000b": { "position": { "x": 1860, "y": 460 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000c": { "position": { "x": 2100, "y": 160 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000d": { "position": { "x": 2100, "y": 280 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000e": { "position": { "x": 2100, "y": 400 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000f": { "position": { "x": 2100, "y": 520 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000010": { "position": { "x": 2100, "y": 640 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000006": { "position": { "x": 2100, "y": 760 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000007": { "position": { "x": 2340, "y": 460 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000008": { "position": { "x": 2340, "y": 660 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000009": { "position": { "x": 2580, "y": 200 } }
+    }
+  },
+  "Actions": [
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000001",
+      "Type": "UpdateFlowLoggingBehavior",
+      "Parameters": { "FlowLoggingBehavior": "Enabled" },
+      "Transitions": { "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000011" }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000011",
+      "Type": "UpdateContactTextToSpeechVoice",
+      "Parameters": {
+        "TextToSpeechVoice": "Kazuha",
+        "TextToSpeechEngine": "Neural"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000012",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000012",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000012",
+      "Type": "UpdateContactData",
+      "Parameters": { "LanguageCode": "ja-JP" },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000002",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000002",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000002",
+      "Type": "CreateWisdomSession",
+      "Parameters": {
+        "WisdomAssistantArn": "arn:aws:wisdom:ap-northeast-1:350655711289:assistant/39192a4e-2f38-436a-b26d-9c5733915323"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
+      "Type": "ConnectParticipantWithLexBot",
+      "Parameters": {
+        "Text": "お電話ありがとうございます。AIアシスタントが対応いたします。ご用件をお話しください。",
+        "LexV2Bot": {
+          "AliasArn": "arn:aws:lex:ap-northeast-1:350655711289:bot-alias/FCXLJXQJRZ/D0ZBE2JO8B"
+        },
+        "LexSessionAttributes": {
+          "x-amz-lex:q-in-connect:session-arn": "$.Wisdom.SessionArn"
+        }
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000004",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000004",
+            "ErrorType": "NoMatchingCondition"
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000004",
+      "Type": "Compare",
+      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.Tool" },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+        "Conditions": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+            "Condition": { "Operator": "Equals", "Operands": ["Complete"] }
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000a",
+            "Condition": { "Operator": "Equals", "Operands": ["Escalate"] }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000a",
+      "Type": "UpdateContactAttributes",
+      "Parameters": {
+        "Attributes": {
+          "escalationReason": "$.Lex.SessionAttributes.reason",
+          "escalationCategory": "$.Lex.SessionAttributes.category"
+        }
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+      "Type": "MessageParticipant",
+      "Parameters": { "Text": "担当者におつなぎいたします。少々お待ちください。" },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000b",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000b",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000b",
+      "Type": "Compare",
+      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.category" },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000006",
+        "Conditions": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000c",
+            "Condition": { "Operator": "Equals", "Operands": ["emergency"] }
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000d",
+            "Condition": { "Operator": "Equals", "Operands": ["repair"] }
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000e",
+            "Condition": { "Operator": "Equals", "Operands": ["contract"] }
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000f",
+            "Condition": { "Operator": "Equals", "Operands": ["accounting"] }
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000010",
+            "Condition": { "Operator": "Equals", "Operands": ["brokerage"] }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000006",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000c",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/301f7ac1-2a53-4f90-889c-f461c09a759e"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000d",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/b0aa963d-2e59-435f-ac63-c8d94f1e848d"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000e",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/3aa82c20-ea6c-498f-8786-d5f374350b0a"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000f",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/d40ca4b2-7fa6-4eae-a606-987906dc7616"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000010",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/0eb5b288-4564-4b0c-9e64-3a8398289bf8"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000006",
+      "Type": "UpdateContactTargetQueue",
+      "Parameters": {
+        "QueueId": "arn:aws:connect:ap-northeast-1:350655711289:instance/813195c2-d918-4568-804a-be9ee1413b17/queue/7abe09fa-c73e-4332-a02c-90f9dbc77597"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000007",
+      "Type": "TransferContactToQueue",
+      "Parameters": {},
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "QueueAtCapacity"
+          },
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000008",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "申し訳ございません。ただいまおつなぎできません。お手数ですが、時間をおいて再度お問い合わせください。"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
+      "Type": "DisconnectParticipant",
+      "Parameters": {},
+      "Transitions": {}
+    }
+  ]
+}
