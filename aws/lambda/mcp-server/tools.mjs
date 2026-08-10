@@ -70,6 +70,12 @@ const CREATE_CASE_TIMEOUT_MESSAGE =
  */
 export const E164_PATTERN = /^\+[1-9][0-9]{6,14}$/;
 
+/**
+ * 請求年月(YYYY-MM)パターン。Apex 側 BotRentStatusService.BILLING_MONTH_PATTERN と対
+ * (整合は tool-schema.json の description テストで担保)。
+ */
+export const BILLING_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
 // ---------------------------------------------------------------------------
 // 引数取得ユーティリティ(Apex 側 BotParams と対になる境界検証)
 // ---------------------------------------------------------------------------
@@ -211,6 +217,42 @@ function buildSendDocRequest(input) {
 }
 
 /**
+ * rent-status(Phase 1.5): identify で特定済みの顧客専用の家賃請求照会。
+ * contactId 必須(未指定は Apex に到達させず InputValidationError = 個人情報保護の一段目)。
+ * 金銭の変更操作 API は存在しない(設計 §3-2 構造的排除)。
+ */
+function buildRentStatusRequest(input) {
+  const contactId = optString(input, "contactId");
+  if (contactId === undefined) {
+    throw new ToolInputError(
+      "contactId は必須です。identify で特定済みの顧客の contactId を指定してください(未特定の相手には請求情報を回答できません)。",
+    );
+  }
+  const billingMonth = optString(input, "billingMonth");
+  if (billingMonth !== undefined && !BILLING_MONTH_PATTERN.test(billingMonth)) {
+    throw new ToolInputError(
+      `billingMonth は YYYY-MM 形式(例: 2026-08)で指定してください: ${billingMonth}`,
+    );
+  }
+  return { action: "rent-status", payload: pruneUndefined({ contactId, billingMonth }) };
+}
+
+/** property-rule(Phase 1.5): propertyId または contactId(契約物件から解決)で物件ルールを照会 */
+function buildPropertyRuleRequest(input) {
+  const propertyId = optString(input, "propertyId");
+  const contactId = optString(input, "contactId");
+  if (propertyId === undefined && contactId === undefined) {
+    throw new ToolInputError(
+      "propertyId、または contactId(契約中の物件から解決)のいずれかを指定してください。",
+    );
+  }
+  return {
+    action: "property-rule",
+    payload: pruneUndefined({ propertyId, contactId, ruleType: optString(input, "ruleType") }),
+  };
+}
+
+/**
  * sms-otp は Phase 2 スコープの NotImplemented スタブだが、スキーマ上 phoneE164 は required のため
  * スタブでも入力契約(検証)は守る。Phase 2 実装時はこのビルダーをそのまま使える。
  */
@@ -228,6 +270,8 @@ const REQUEST_BUILDERS = Object.freeze({
   "unit-availability": buildUnitAvailabilityRequest,
   "create-case": buildCreateCaseRequest,
   "send-doc": buildSendDocRequest,
+  "rent-status": buildRentStatusRequest,
+  "property-rule": buildPropertyRuleRequest,
   [FAQ_SEARCH_TOOL_NAME]: buildFaqSearchRequest,
   [SMS_OTP_TOOL_NAME]: buildSmsOtpRequest,
 });

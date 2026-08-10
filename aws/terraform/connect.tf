@@ -59,6 +59,12 @@ resource "aws_connect_lambda_function_association" "mcp_server" {
   function_arn = aws_lambda_function.mcp_server.arn
 }
 
+# 音声入口フローから qic-session-data Lambda(発信者番号のセッションデータ登録)を呼び出せるように関連付け
+resource "aws_connect_lambda_function_association" "qic_session_data" {
+  instance_id  = aws_connect_instance.poc.id
+  function_arn = aws_lambda_function.qic_session_data.arn
+}
+
 # チャット添付有効化(instance storage config ATTACHMENTS)
 # これで CCP のエージェント側とカスタム UI(Participant API)の添付が有効になる。
 # ホスト型チャット Widget の添付 ON はコンソール操作が別途必要(Widget 編集画面)

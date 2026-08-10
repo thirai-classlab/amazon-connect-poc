@@ -20,7 +20,7 @@ locals {
   # Connect インスタンス(CONNECT_MANAGED)自身が OIDC IdP として JWT を発行する
   connect_oidc_discovery_url = "https://${aws_connect_instance.poc.instance_alias}.my.connect.aws/.well-known/openid-configuration"
 
-  # ツールスキーマ 6 種(identify / unit-availability / create-case / send-doc / faq-search / sms-otp)
+  # ツールスキーマ 8 種(identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search / sms-otp)
   mcp_tool_schema = jsondecode(file("${local.lambda_source_root}/mcp-server/tool-schema.json"))
 }
 
@@ -89,7 +89,7 @@ resource "aws_bedrockagentcore_gateway" "mcp" {
 resource "aws_bedrockagentcore_gateway_target" "mcp_server" {
   gateway_identifier = aws_bedrockagentcore_gateway.mcp.gateway_id
   name               = "mcp-server"
-  description        = "Lambda target exposing Salesforce/Q-in-Connect-backed tools: identify / unit-availability / create-case / send-doc / faq-search / sms-otp"
+  description        = "Lambda target exposing Salesforce/Q-in-Connect-backed tools: identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search / sms-otp"
 
   # Lambda target の outbound auth は Gateway 実行ロール(SigV4 不要の IAM ロール認証)
   credential_provider_configuration {

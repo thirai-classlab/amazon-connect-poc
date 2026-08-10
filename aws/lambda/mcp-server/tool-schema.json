@@ -10,7 +10,9 @@
           "description": "発信者の電話番号。E.164 形式(例: +819012345678、パターン: ^\\+[1-9][0-9]{6,14}$)"
         }
       },
-      "required": ["phoneE164"]
+      "required": [
+        "phoneE164"
+      ]
     }
   },
   {
@@ -28,7 +30,9 @@
           "description": "部屋番号(例: 101)。指定すると該当する部屋のみ返す。省略時は全部屋を返す"
         }
       },
-      "required": ["propertyName"]
+      "required": [
+        "propertyName"
+      ]
     }
   },
   {
@@ -70,7 +74,10 @@
           "description": "問い合わせチャネル。指定可能: voice(音声通話)/ phone(電話)/ chat(チャット)/ sms / other。省略時は電話扱い"
         }
       },
-      "required": ["recordType", "subject"]
+      "required": [
+        "recordType",
+        "subject"
+      ]
     }
   },
   {
@@ -96,6 +103,48 @@
     }
   },
   {
+    "name": "rent-status",
+    "description": "identify で特定済みの顧客のみ利用できる家賃請求の照会ツール。contactId は identify の結果(contact.id)を使うこと(推測・生成は禁止。未特定の相手には使用しない)。指定月(省略時は当月)の請求番号・請求年月・金額・支払期日・入金ステータス(未入金 / 入金済 / 一部入金 / 滞納)・入金日を返す。本ツールは照会のみで、減額・期日変更・入金消込などの変更はできない。支払相談・分割希望は Escalate で有人に引き継ぐこと。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "contactId": {
+          "type": "string",
+          "description": "identify で特定した Salesforce Contact のレコード ID(必須。identify の結果 contact.id をそのまま使う)"
+        },
+        "billingMonth": {
+          "type": "string",
+          "description": "請求年月。YYYY-MM 形式(例: 2026-08)。省略時は日本時間の当月"
+        }
+      },
+      "required": [
+        "contactId"
+      ]
+    }
+  },
+  {
+    "name": "property-rule",
+    "description": "物件ごとの生活ルール(ゴミ出し・駐車場・ペット・設備マニュアル・手続き案内・その他)を照会する。propertyId(identify や unit-availability の結果に含まれる物件 ID)、または contactId(identify の結果。契約中の物件から自動解決)のどちらかで物件を指定すること。ruleType で種別を絞り込める。ルール本文(body)とゴミ出しの収集スケジュール(collectionSchedule)が返るので、要約して案内する。複数物件の契約がある場合は candidates が返るため、物件を確認してから propertyId で再照会すること。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "propertyId": {
+          "type": "string",
+          "description": "物件(Property)の Salesforce レコード ID。identify の activeLeases や unit-availability の結果から取得"
+        },
+        "contactId": {
+          "type": "string",
+          "description": "identify で特定した Salesforce Contact のレコード ID。契約中の物件からルールを解決する(propertyId 未指定時に使用)"
+        },
+        "ruleType": {
+          "type": "string",
+          "description": "ルール種別で絞り込む(任意)。指定可能: ゴミ出し / 駐車場 / ペット / 設備マニュアル / 手続き案内 / その他。省略時は全種別"
+        }
+      },
+      "required": []
+    }
+  },
+  {
     "name": "faq-search",
     "description": "家賃(支払日・支払方法・口座振替・滞納時の扱い)、契約・更新・解約の手続き、修繕・設備の修理依頼方法、退去・原状回復、ゴミ出し・駐輪駐車・ペット・騒音などの物件ルール、内見・鍵の受け渡し方法といった一般的な質問は、推測や一般知識で答える前に必ずこのツールで FAQ を検索する。回答は検索結果(results の contentText)の内容のみに基づき行い、一般論・推測で補完してはならない。検索結果が空(found=false)の場合は勝手に答えを作らず Escalate で有人に引き継ぐこと。",
     "inputSchema": {
@@ -106,7 +155,9 @@
           "description": "検索クエリ。顧客の質問の要点を日本語で指定する(例: 家賃 支払日 支払方法)"
         }
       },
-      "required": ["query"]
+      "required": [
+        "query"
+      ]
     }
   },
   {
@@ -120,7 +171,9 @@
           "description": "送信先の携帯電話番号。E.164 形式(例: +819012345678、パターン: ^\\+[1-9][0-9]{6,14}$)"
         }
       },
-      "required": ["phoneE164"]
+      "required": [
+        "phoneE164"
+      ]
     }
   }
 ]

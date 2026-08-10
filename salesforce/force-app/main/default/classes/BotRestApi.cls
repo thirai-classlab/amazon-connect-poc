@@ -1,7 +1,7 @@
 /**
  * Amazon Connect AI ボット(Lambda MCP サーバ)向け Apex REST API ディスパッチャ
  * POST /services/apexrest/bot/{action}
- * action: identify / unit-availability / create-case / send-doc
+ * action: identify / unit-availability / create-case / send-doc / rent-status / property-rule
  * レスポンスは統一エンベロープ { "success": bool, "data": {...}, "error": "..." }
  * 設計: docs/draft/bot-architecture-2026.md §2(MCP ツール層)
  * 注: 金銭変更・契約変更・暗証番号開示のツールは実装しない(§3-2 構造的排除)
@@ -45,9 +45,15 @@ global with sharing class BotRestApi {
             when 'send-doc' {
                 return BotUnitService.getDocuments(params);
             }
+            when 'rent-status' {
+                return BotRentStatusService.getRentStatus(params);
+            }
+            when 'property-rule' {
+                return BotPropertyRuleService.getRules(params);
+            }
             when else {
                 throw new BotValidationException(
-                    '不明なアクションです: ' + action + '(指定可能: identify / unit-availability / create-case / send-doc)'
+                    '不明なアクションです: ' + action + '(指定可能: identify / unit-availability / create-case / send-doc / rent-status / property-rule)'
                 );
             }
         }

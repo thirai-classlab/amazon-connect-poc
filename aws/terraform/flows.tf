@@ -53,10 +53,20 @@ resource "aws_connect_contact_flow" "selfservice_entry" {
 #   電話番号 +1 402-810-7536(PhoneNumberId 52f1f8c9-…)は Terraform 管理外のため、
 #   本フローへの紐付けは connect associate-phone-number-contact-flow(API)で実施
 #   (aws_connect_phone_number を import すると destroy 時に番号 release リスクがあるため不採用)
+#
+#   発信者番号の配線(Phase 1.5): CreateWisdomSession 直後に InvokeLambdaFunction
+#   (qic-session-data)を挿入し、$.CustomerEndpoint.Address を Q in Connect セッションデータ
+#   (UpdateSessionData / namespace=Custom / key=callerPhoneNumber)へ登録する。
+#   AI プロンプト(poc-self-service-orchestration-claude)が {{$.Custom.callerPhoneNumber}} で
+#   参照し、identify ツールの入力に使う(公式仕様: adminguide/ai-agent-session.html)。
+#   Lambda の失敗・スキップ時も Lex へ進む(番号なし = チャットと同じ応対にフォールバック)
 resource "aws_connect_contact_flow" "voice_entry" {
   instance_id = aws_connect_instance.poc.id
   name        = "poc-voice-entry"
-  description = "agentic voice(音声)入口フロー。Kazuha Neural + ja-JP 言語属性を設定して QiC AI エージェントに接続。Escalate 時はチャットと同一のカテゴリ別キュー転送"
+  description = "agentic voice(音声)入口フロー。Kazuha Neural + ja-JP 言語属性を設定し、発信者番号を QiC セッションデータへ登録して AI エージェントに接続。Escalate 時はチャットと同一のカテゴリ別キュー転送"
   type        = "CONTACT_FLOW"
   content     = file("${path.module}/../connect/poc-voice-entry.json")
+
+  # フロー内の Lambda 参照は関連付け済みであることが保存時に検証される
+  depends_on = [aws_connect_lambda_function_association.qic_session_data]
 }

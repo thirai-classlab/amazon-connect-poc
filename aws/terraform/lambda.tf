@@ -1,6 +1,8 @@
-# Lambda 関数 2 本
+# Lambda 関数 3 本
 #   - mcp-server: Connect AI agents 用 MCP ツール実装(AgentCore Gateway の Lambda target)
 #   - faq-sync:   Salesforce Faq__c → S3 KB バケット同期(1 日 1 回)
+#   - qic-session-data: 音声入口フローから発信者番号を Q in Connect セッションデータへ登録
+#     (UpdateSessionData / namespace=Custom。AI プロンプトの {{$.Custom.callerPhoneNumber}} が参照)
 #
 # zip レイアウト: 両関数とも共通モジュール aws/lambda/shared/ に依存するため、
 # 関数ディレクトリ単体ではなく lambda/ のディレクトリ構造(<function>/ + shared/)のまま zip する。
@@ -29,6 +31,13 @@ locals {
     "faq-sync/${f}" => "${local.lambda_source_root}/faq-sync/${f}"
     if !endswith(f, ".test.mjs")
   })
+
+  # qic-session-data は shared/(Salesforce 認証)に依存しない単体関数
+  qic_session_data_files = {
+    for f in fileset("${local.lambda_source_root}/qic-session-data", "*.mjs") :
+    "qic-session-data/${f}" => "${local.lambda_source_root}/qic-session-data/${f}"
+    if !endswith(f, ".test.mjs")
+  }
 }
 
 data "archive_file" "mcp_server" {
@@ -57,6 +66,19 @@ data "archive_file" "faq_sync" {
   }
 }
 
+data "archive_file" "qic_session_data" {
+  type        = "zip"
+  output_path = "${local.lambda_build_dir}/qic-session-data.zip"
+
+  dynamic "source" {
+    for_each = local.qic_session_data_files
+    content {
+      filename = source.key
+      content  = file(source.value)
+    }
+  }
+}
+
 resource "aws_cloudwatch_log_group" "mcp_server" {
   name              = "/aws/lambda/${var.project_name}-mcp-server"
   retention_in_days = var.lambda_log_retention_days
@@ -67,9 +89,14 @@ resource "aws_cloudwatch_log_group" "faq_sync" {
   retention_in_days = var.lambda_log_retention_days
 }
 
+resource "aws_cloudwatch_log_group" "qic_session_data" {
+  name              = "/aws/lambda/${var.project_name}-qic-session-data"
+  retention_in_days = var.lambda_log_retention_days
+}
+
 resource "aws_lambda_function" "mcp_server" {
   function_name = "${var.project_name}-mcp-server"
-  description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / faq-search / sms-otp"
+  description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search / sms-otp"
   role          = aws_iam_role.mcp_server.arn
   runtime       = var.lambda_runtime
   handler       = "mcp-server/index.handler"
@@ -113,6 +140,36 @@ resource "aws_lambda_function" "faq_sync" {
   }
 
   depends_on = [aws_cloudwatch_log_group.faq_sync]
+}
+
+# qic-session-data: 音声入口フロー(poc-voice-entry)の Invoke AWS Lambda function ブロックから
+# 呼び出される。発信者番号($.CustomerEndpoint.Address)を UpdateSessionData で
+# Q in Connect セッション(namespace=Custom / key=callerPhoneNumber)へ登録する。
+# フローブロックの上限(8 秒)に合わせ timeout=8。環境変数は不要(ID は Session ARN から解決)
+resource "aws_lambda_function" "qic_session_data" {
+  function_name = "${var.project_name}-qic-session-data"
+  description   = "Registers the caller phone number into the Q in Connect session data (UpdateSessionData Custom namespace) for the voice entry flow"
+  role          = aws_iam_role.qic_session_data.arn
+  runtime       = var.lambda_runtime
+  handler       = "qic-session-data/index.handler"
+  architectures = ["arm64"]
+  timeout       = 8
+  memory_size   = 128
+
+  filename         = data.archive_file.qic_session_data.output_path
+  source_code_hash = data.archive_file.qic_session_data.output_base64sha256
+
+  depends_on = [aws_cloudwatch_log_group.qic_session_data]
+}
+
+# Connect フローからの Invoke を許可(関連付けは connect.tf の
+# aws_connect_lambda_function_association.qic_session_data)
+resource "aws_lambda_permission" "connect_invoke_qic_session_data" {
+  statement_id  = "AllowConnectInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.qic_session_data.function_name
+  principal     = "connect.amazonaws.com"
+  source_arn    = aws_connect_instance.poc.arn
 }
 
 # NOTE: mcp-server への connect.amazonaws.com からの aws_lambda_permission は削除済み。

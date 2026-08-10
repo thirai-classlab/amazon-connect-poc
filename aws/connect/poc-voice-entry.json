@@ -2,40 +2,145 @@
   "Version": "2019-10-30",
   "StartAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000001",
   "Metadata": {
-    "entryPointPosition": { "x": 40, "y": 200 },
+    "entryPointPosition": {
+      "x": 40,
+      "y": 200
+    },
     "ActionMetadata": {
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000001": { "position": { "x": 180, "y": 200 } },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000001": {
+        "position": {
+          "x": 180,
+          "y": 200
+        }
+      },
       "d4e8f7a3-5b20-4c1d-9e3f-000000000011": {
-        "position": { "x": 420, "y": 200 },
-        "children": ["d4e8f7a3-5b20-4c1d-9e3f-000000000012"],
+        "position": {
+          "x": 420,
+          "y": 200
+        },
+        "children": [
+          "d4e8f7a3-5b20-4c1d-9e3f-000000000012"
+        ],
         "overrideConsoleVoice": true,
-        "fragments": { "SetContactData": "d4e8f7a3-5b20-4c1d-9e3f-000000000012" },
+        "fragments": {
+          "SetContactData": "d4e8f7a3-5b20-4c1d-9e3f-000000000012"
+        },
         "overrideLanguageAttribute": true
       },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000012": { "position": { "x": 420, "y": 360 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000002": { "position": { "x": 660, "y": 200 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000003": { "position": { "x": 900, "y": 200 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000004": { "position": { "x": 1140, "y": 200 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000a": { "position": { "x": 1380, "y": 460 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000005": { "position": { "x": 1620, "y": 460 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000b": { "position": { "x": 1860, "y": 460 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000c": { "position": { "x": 2100, "y": 160 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000d": { "position": { "x": 2100, "y": 280 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000e": { "position": { "x": 2100, "y": 400 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-00000000000f": { "position": { "x": 2100, "y": 520 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000010": { "position": { "x": 2100, "y": 640 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000006": { "position": { "x": 2100, "y": 760 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000007": { "position": { "x": 2340, "y": 460 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000008": { "position": { "x": 2340, "y": 660 } },
-      "d4e8f7a3-5b20-4c1d-9e3f-000000000009": { "position": { "x": 2580, "y": 200 } }
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000012": {
+        "position": {
+          "x": 420,
+          "y": 360
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000002": {
+        "position": {
+          "x": 660,
+          "y": 200
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000003": {
+        "position": {
+          "x": 900,
+          "y": 200
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000004": {
+        "position": {
+          "x": 1140,
+          "y": 200
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000a": {
+        "position": {
+          "x": 1380,
+          "y": 460
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000005": {
+        "position": {
+          "x": 1620,
+          "y": 460
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000b": {
+        "position": {
+          "x": 1860,
+          "y": 460
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000c": {
+        "position": {
+          "x": 2100,
+          "y": 160
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000d": {
+        "position": {
+          "x": 2100,
+          "y": 280
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000e": {
+        "position": {
+          "x": 2100,
+          "y": 400
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-00000000000f": {
+        "position": {
+          "x": 2100,
+          "y": 520
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000010": {
+        "position": {
+          "x": 2100,
+          "y": 640
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000006": {
+        "position": {
+          "x": 2100,
+          "y": 760
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000007": {
+        "position": {
+          "x": 2340,
+          "y": 460
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000008": {
+        "position": {
+          "x": 2340,
+          "y": 660
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000009": {
+        "position": {
+          "x": 2580,
+          "y": 200
+        }
+      },
+      "d4e8f7a3-5b20-4c1d-9e3f-000000000013": {
+        "position": {
+          "x": 660,
+          "y": 400
+        }
+      }
     }
   },
   "Actions": [
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000001",
       "Type": "UpdateFlowLoggingBehavior",
-      "Parameters": { "FlowLoggingBehavior": "Enabled" },
-      "Transitions": { "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000011" }
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000011"
+      }
     },
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000011",
@@ -57,7 +162,9 @@
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000012",
       "Type": "UpdateContactData",
-      "Parameters": { "LanguageCode": "ja-JP" },
+      "Parameters": {
+        "LanguageCode": "ja-JP"
+      },
       "Transitions": {
         "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000002",
         "Errors": [
@@ -75,10 +182,34 @@
         "WisdomAssistantArn": "arn:aws:wisdom:ap-northeast-1:350655711289:assistant/39192a4e-2f38-436a-b26d-9c5733915323"
       },
       "Transitions": {
-        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000013",
         "Errors": [
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000013",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:ap-northeast-1:350655711289:function:amazon-connect-poc-qic-session-data",
+        "InvocationTimeLimitSeconds": "8",
+        "LambdaInvocationAttributes": {
+          "callerPhoneNumber": "$.CustomerEndpoint.Address",
+          "wisdomSessionArn": "$.Wisdom.SessionArn"
+        },
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
+      },
+      "Transitions": {
+        "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
+        "Errors": [
+          {
+            "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
             "ErrorType": "NoMatchingError"
           }
         ]
@@ -113,17 +244,29 @@
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000004",
       "Type": "Compare",
-      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.Tool" },
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.Tool"
+      },
       "Transitions": {
         "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
         "Conditions": [
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000009",
-            "Condition": { "Operator": "Equals", "Operands": ["Complete"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Complete"
+              ]
+            }
           },
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000a",
-            "Condition": { "Operator": "Equals", "Operands": ["Escalate"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Escalate"
+              ]
+            }
           }
         ],
         "Errors": [
@@ -156,7 +299,9 @@
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000005",
       "Type": "MessageParticipant",
-      "Parameters": { "Text": "担当者におつなぎいたします。少々お待ちください。" },
+      "Parameters": {
+        "Text": "担当者におつなぎいたします。少々お待ちください。"
+      },
       "Transitions": {
         "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000b",
         "Errors": [
@@ -170,29 +315,56 @@
     {
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-00000000000b",
       "Type": "Compare",
-      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.category" },
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.category"
+      },
       "Transitions": {
         "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000006",
         "Conditions": [
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000c",
-            "Condition": { "Operator": "Equals", "Operands": ["emergency"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "emergency"
+              ]
+            }
           },
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000d",
-            "Condition": { "Operator": "Equals", "Operands": ["repair"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "repair"
+              ]
+            }
           },
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000e",
-            "Condition": { "Operator": "Equals", "Operands": ["contract"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "contract"
+              ]
+            }
           },
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-00000000000f",
-            "Condition": { "Operator": "Equals", "Operands": ["accounting"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "accounting"
+              ]
+            }
           },
           {
             "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000010",
-            "Condition": { "Operator": "Equals", "Operands": ["brokerage"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "brokerage"
+              ]
+            }
           }
         ],
         "Errors": [

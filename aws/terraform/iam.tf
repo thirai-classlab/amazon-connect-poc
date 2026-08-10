@@ -2,6 +2,7 @@
 #
 # - mcp-server: CloudWatch Logs 書込み + Salesforce JWT シークレット読取り
 # - faq-sync:   上記 + KB バケット(faq/ プレフィックス)への読み書き
+# - qic-session-data: CloudWatch Logs 書込み + wisdom:UpdateSessionData(assistant のセッション限定)
 
 data "aws_iam_policy_document" "lambda_assume_role" {
   statement {
@@ -107,4 +108,34 @@ resource "aws_iam_role_policy" "faq_sync" {
   name   = "faq-sync-least-privilege"
   role   = aws_iam_role.faq_sync.id
   policy = data.aws_iam_policy_document.faq_sync.json
+}
+
+data "aws_iam_policy_document" "qic_session_data" {
+  statement {
+    sid = "WriteLogs"
+    actions = [
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+    ]
+    resources = ["${aws_cloudwatch_log_group.qic_session_data.arn}:*"]
+  }
+
+  # 発信者番号のセッションデータ登録(qconnect の IAM アクションは wisdom:*)
+  statement {
+    sid       = "QConnectUpdateSessionData"
+    actions   = ["wisdom:UpdateSessionData"]
+    resources = ["${local.qconnect_session_arn_prefix}/*"]
+  }
+}
+
+resource "aws_iam_role" "qic_session_data" {
+  name               = "${var.project_name}-qic-session-data"
+  description        = "Execution role for the Q in Connect session data Lambda (voice caller number)"
+  assume_role_policy = data.aws_iam_policy_document.lambda_assume_role.json
+}
+
+resource "aws_iam_role_policy" "qic_session_data" {
+  name   = "qic-session-data-least-privilege"
+  role   = aws_iam_role.qic_session_data.id
+  policy = data.aws_iam_policy_document.qic_session_data.json
 }

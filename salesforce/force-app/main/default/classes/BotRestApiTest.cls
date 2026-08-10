@@ -82,6 +82,51 @@ private class BotRestApiTest {
     }
 
     @IsTest
+    static void doPostRentStatusWithoutContactIdReturns400() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('rent-status', '{}');
+        Test.stopTest();
+
+        System.assertEquals(400, RestContext.response.statusCode, 'contactId 未指定は 400(特定済み顧客専用)');
+        System.assertEquals(false, envelope.get('success'), 'success=false');
+        System.assert(String.valueOf(envelope.get('error')).contains('contactId'), 'エラーメッセージ: ' + envelope.get('error'));
+    }
+
+    @IsTest
+    static void doPostRentStatusReturnsInvoices() {
+        Contact tenant = [SELECT Id FROM Contact WHERE LastName = '入居者テスト' LIMIT 1];
+        Unit__c unit = [SELECT Id FROM Unit__c LIMIT 1];
+        LeaseContract__c lease = BotTestDataFactory.createLease(tenant.Id, unit.Id, '契約中');
+        BotTestDataFactory.createInvoice(lease.Id, '2026-02', '未入金');
+
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'rent-status',
+            '{ "contactId": "' + tenant.Id + '", "billingMonth": "2026-02" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(true, data.get('found'), '請求が見つかること');
+        System.assertEquals(1, ((List<Object>) data.get('invoices')).size(), '請求 1 件');
+    }
+
+    @IsTest
+    static void doPostPropertyRuleReturnsRules() {
+        Property__c property = [SELECT Id FROM Property__c LIMIT 1];
+        BotTestDataFactory.createPropertyRule(property.Id, 'ゴミ出しルール', 'ゴミ出し', '可燃ごみは指定袋で出してください。', '可燃: 月木');
+
+        Test.startTest();
+        Map<String, Object> envelope = invokePost('property-rule', '{ "propertyId": "' + property.Id + '" }');
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(1, ((List<Object>) data.get('rules')).size(), 'ルールが返ること');
+    }
+
+    @IsTest
     static void doPostUnknownActionReturnsError() {
         Test.startTest();
         Map<String, Object> envelope = invokePost('unknown-action', '{}');

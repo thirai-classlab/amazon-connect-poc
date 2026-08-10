@@ -98,10 +98,10 @@ describe("extractToolName", () => {
 });
 
 describe("tool-schema.json とディスパッチ表の整合", () => {
-  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(6 ツール)", () => {
+  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(8 ツール)", () => {
     const schemaNames = toolSchema.map((def) => def.name).sort();
     const dispatchNames = [...TOOL_NAMES].sort();
-    assert.equal(schemaNames.length, 6);
+    assert.equal(schemaNames.length, 8);
     assert.deepEqual(schemaNames, dispatchNames);
   });
 
@@ -130,6 +130,35 @@ describe("tool-schema.json とディスパッチ表の整合", () => {
     assert.deepEqual(requiredByName["send-doc"], []);
     assert.deepEqual(requiredByName["sms-otp"], ["phoneE164"]);
     assert.deepEqual(requiredByName["faq-search"], ["query"]);
+    // rent-status は identify で特定済みの顧客専用(contactId 必須 — 設計 §3-2 個人情報保護)
+    assert.deepEqual(requiredByName["rent-status"], ["contactId"]);
+    // property-rule は propertyId / contactId のどちらか(相関必須は Lambda ビルダーで検証)
+    assert.deepEqual(requiredByName["property-rule"], []);
+  });
+});
+
+describe("tool-schema.json: rent-status(Phase 1.5・特定済み顧客専用)", () => {
+  test("description は『特定済みの顧客のみ・contactId は identify の結果を使う』を明記する", () => {
+    const def = toolSchema.find((d) => d.name === "rent-status");
+    assert.ok(def, "rent-status がスキーマに存在する");
+    assert.match(def.description, /特定済み/);
+    assert.match(def.description, /identify/);
+    assert.match(def.description, /照会のみ|変更.*できない/);
+  });
+
+  test("billingMonth の description は YYYY-MM 形式を明記する", () => {
+    const def = toolSchema.find((d) => d.name === "rent-status");
+    assert.match(def.inputSchema.properties.billingMonth.description, /YYYY-MM/);
+  });
+});
+
+describe("tool-schema.json: property-rule(Phase 1.5)", () => {
+  test("description は propertyId / contactId の指定方法とルール種別を含む", () => {
+    const def = toolSchema.find((d) => d.name === "property-rule");
+    assert.ok(def, "property-rule がスキーマに存在する");
+    assert.match(def.description, /propertyId/);
+    assert.match(def.description, /contactId/);
+    assert.match(def.description, /ゴミ出し/);
   });
 });
 
@@ -328,6 +357,132 @@ describe("dispatchTool: unit-availability", () => {
       { propertyName: "サンプルコート" },
       { callBotApi: fn },
     );
+    assert.deepEqual(result, { success: true, data: apexData });
+  });
+});
+
+describe("dispatchTool: rent-status", () => {
+  test("contactId のみの場合は billingMonth を含めず読み取りタイムアウトで呼ぶ", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("rent-status", { contactId: "003XX0000001AAA" }, { callBotApi: fn });
+    assert.deepEqual(calls[0], {
+      action: "rent-status",
+      payload: { contactId: "003XX0000001AAA" },
+      options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+    });
+  });
+
+  test("billingMonth(YYYY-MM)はそのまま透過する", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "rent-status",
+      { contactId: "003XX0000001AAA", billingMonth: "2026-08" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, { contactId: "003XX0000001AAA", billingMonth: "2026-08" });
+  });
+
+  test("contactId が無い場合は InputValidationError(Apex は呼ばない = 個人情報保護)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("rent-status", { billingMonth: "2026-08" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /contactId/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("billingMonth が YYYY-MM 形式でない場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool(
+      "rent-status",
+      { contactId: "003XX0000001AAA", billingMonth: "2026/08" },
+      { callBotApi: fn },
+    );
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /billingMonth/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("billingMonth の月が 13 以上は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool(
+      "rent-status",
+      { contactId: "003XX0000001AAA", billingMonth: "2026-13" },
+      { callBotApi: fn },
+    );
+    assert.equal(result.errorType, "InputValidationError");
+    assert.equal(calls.length, 0);
+  });
+
+  test("Apex の 400(SalesforceValidationError)を構造化エラーで透過する", async () => {
+    const { fn } = createCallBotApiMock({
+      status: 400,
+      envelope: { success: false, data: null, error: "contactId に該当する顧客が見つかりません" },
+    });
+    const result = await dispatchTool("rent-status", { contactId: "003XX0000001AAA" }, { callBotApi: fn });
+    assert.deepEqual(result, {
+      success: false,
+      error: "contactId に該当する顧客が見つかりません",
+      errorType: "SalesforceValidationError",
+    });
+  });
+});
+
+describe("dispatchTool: property-rule", () => {
+  test("propertyId のみで呼び出せる(読み取りタイムアウト)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("property-rule", { propertyId: "a03XX0000001AAA" }, { callBotApi: fn });
+    assert.deepEqual(calls[0], {
+      action: "property-rule",
+      payload: { propertyId: "a03XX0000001AAA" },
+      options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+    });
+  });
+
+  test("contactId のみでも呼び出せる(契約物件から解決)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("property-rule", { contactId: "003XX0000001AAA" }, { callBotApi: fn });
+    assert.deepEqual(calls[0].payload, { contactId: "003XX0000001AAA" });
+  });
+
+  test("ruleType はそのまま透過する", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "property-rule",
+      { propertyId: "a03XX0000001AAA", ruleType: "ゴミ出し" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, { propertyId: "a03XX0000001AAA", ruleType: "ゴミ出し" });
+  });
+
+  test("propertyId / contactId 両方が無い場合は InputValidationError(Apex は呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("property-rule", { ruleType: "ゴミ出し" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /propertyId/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("rules 実データ(実 Apex 形状)を透過する", async () => {
+    const apexData = {
+      found: true,
+      property: { id: "a03XX0000001AAA", name: "サンライズ渋谷" },
+      candidates: [],
+      rules: [
+        {
+          ruleName: "ゴミ出しルール",
+          ruleType: "ゴミ出し",
+          body: "可燃ごみは指定袋で出してください。",
+          collectionSchedule: "可燃: 月木 / 資源: 火",
+          documentKey: null,
+        },
+      ],
+      message: null,
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool("property-rule", { propertyId: "a03XX0000001AAA" }, { callBotApi: fn });
     assert.deepEqual(result, { success: true, data: apexData });
   });
 });

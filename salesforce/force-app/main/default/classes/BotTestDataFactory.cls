@@ -82,6 +82,18 @@ public class BotTestDataFactory {
         return lease;
     }
 
+    public static PropertyRule__c createPropertyRule(Id propertyId, String name, String ruleType, String body, String collectionSchedule) {
+        PropertyRule__c rule = new PropertyRule__c(
+            Name = name,
+            Property__c = propertyId,
+            RuleType__c = ruleType,
+            Body__c = body,
+            CollectionSchedule__c = collectionSchedule
+        );
+        insert rule;
+        return rule;
+    }
+
     public static RentInvoice__c createInvoice(Id leaseId, String billingMonth, String paymentStatus) {
         RentInvoice__c inv = new RentInvoice__c(
             LeaseContract__c = leaseId,
