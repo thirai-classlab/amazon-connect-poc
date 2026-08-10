@@ -70,3 +70,28 @@ resource "aws_connect_contact_flow" "voice_entry" {
   # フロー内の Lambda 参照は関連付け済みであることが保存時に検証される
   depends_on = [aws_connect_lambda_function_association.qic_session_data]
 }
+
+# poc-voice-broker-entry(仲介業者向け・物確専用の音声入口フロー):
+#   poc-voice-entry と同構成(Kazuha Neural / ja-JP / qic-session-data / QiC /
+#   Lex / Escalate カテゴリ分岐)をベースに、仲介専用ダイヤル向けの差分 3 点のみ:
+#   1. 挨拶 TTS: 「お電話ありがとうございます。物件確認専用ダイヤルです。
+#      ご確認されたい物件名をお話しください。」
+#   2. コンタクト属性 channelMode=broker を CreateWisdomSession 前に設定
+#      (将来の分析・AI 仲介モード特化用タグ。qic-session-data Lambda は
+#      callerPhoneNumber 固定実装のためセッションデータへは渡さない —
+#      Lambda コード変更が必要になるため凍結方針に従いフロー属性のみ)
+#   3. Escalate の既定キュー(カテゴリ不明・属性なし)は BasicQueue ではなく
+#      仲介対応キュー(仲介専用ダイヤルのため)。カテゴリ明示時は §3-3 どおり
+#   Lex ボット / alias / AI エージェントは入居者用と共用・無変更(凍結中)。
+#   仲介専用番号は Terraform 管理外のため、本フローへの紐付けは
+#   connect associate-phone-number-contact-flow(API)で実施(release リスク回避)
+resource "aws_connect_contact_flow" "voice_broker_entry" {
+  instance_id = aws_connect_instance.poc.id
+  name        = "poc-voice-broker-entry"
+  description = "仲介業者向け(物確専用)音声入口フロー。poc-voice-entry と同構成に channelMode=broker 属性を付与し、Escalate のカテゴリ不明時は仲介対応キューへ転送"
+  type        = "CONTACT_FLOW"
+  content     = file("${path.module}/../connect/poc-voice-broker-entry.json")
+
+  # フロー内の Lambda 参照は関連付け済みであることが保存時に検証される
+  depends_on = [aws_connect_lambda_function_association.qic_session_data]
+}

@@ -67,3 +67,8 @@ output "connect_voice_flow_id" {
   description = "poc-voice-entry contact flow ID (voice entry for agentic voice; +1 402-810-7536 is associated via API)"
   value       = aws_connect_contact_flow.voice_entry.contact_flow_id
 }
+
+output "connect_voice_broker_flow_id" {
+  description = "poc-voice-broker-entry contact flow ID (broker-only property-check voice entry; dedicated US DID is associated via API)"
+  value       = aws_connect_contact_flow.voice_broker_entry.contact_flow_id
+}
