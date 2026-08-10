@@ -26,6 +26,7 @@ Amazon Connect + Salesforce による CRM + ボイスボット + チャットボ
 ### Salesforce (sf CLI)
 - **sf コマンドは必ず `salesforce/` 内で実行する**(`cd salesforce && sf ...`)。sfdx-project.json がそこにある
 - 対象 org は `--target-org` で明示するか `sf config set target-org` で設定
+- **MCP の salesforce ツール(mcp__salesforce__*)は別 org に接続されているため本 PoC では使わない**。必ず sf CLI + `--target-org connect-poc` を使う
 - 本番 org への直接 deploy 禁止。sandbox / scratch org を使う
 - Apex テスト: `sf apex run test --wait 10 --code-coverage`
 
