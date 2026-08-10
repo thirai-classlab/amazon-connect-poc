@@ -1,0 +1,75 @@
+<template>
+    <lightning-card title="内見カレンダー" icon-name="standard:event">
+        <div slot="actions">
+            <lightning-button-group>
+                <lightning-button
+                    label="月"
+                    data-action="month"
+                    variant={monthButtonVariant}
+                    onclick={handleMonthView}
+                ></lightning-button>
+                <lightning-button
+                    label="週"
+                    data-action="week"
+                    variant={weekButtonVariant}
+                    onclick={handleWeekView}
+                ></lightning-button>
+            </lightning-button-group>
+        </div>
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <div class="calendar-toolbar slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_x-small">
+                <lightning-button label="前へ" data-action="prev" onclick={handlePrev}></lightning-button>
+                <h2 class="header-label slds-text-heading_small">{headerLabel}</h2>
+                <div>
+                    <lightning-button
+                        label="今日"
+                        data-action="today"
+                        class="slds-m-right_x-small"
+                        onclick={handleToday}
+                    ></lightning-button>
+                    <lightning-button label="次へ" data-action="next" onclick={handleNext}></lightning-button>
+                </div>
+            </div>
+            <div class="legend slds-m-bottom_x-small">
+                <span class="legend-chip status-reserved">予約</span>
+                <span class="legend-chip status-done">実施</span>
+                <span class="legend-chip status-cancelled">キャンセル</span>
+            </div>
+            <table class="calendar-grid" aria-label="内見予約カレンダー">
+                <thead>
+                    <tr>
+                        <template for:each={weekdayLabels} for:item="weekday">
+                            <th key={weekday.key} class="weekday-header" scope="col">{weekday.label}</th>
+                        </template>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={weeks} for:item="week">
+                        <tr key={week.key}>
+                            <template for:each={week.days} for:item="day">
+                                <td key={day.key} class={day.cellClass}>
+                                    <span class="day-number">{day.dayNumber}</span>
+                                    <template for:each={day.reservations} for:item="reservation">
+                                        <button
+                                            key={reservation.id}
+                                            class={reservation.chipClass}
+                                            data-id={reservation.id}
+                                            title={reservation.title}
+                                            type="button"
+                                            onclick={handleReservationClick}
+                                        >
+                                            {reservation.label}
+                                        </button>
+                                    </template>
+                                </td>
+                            </template>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+            <template if:true={isLoading}>
+                <lightning-spinner alternative-text="読み込み中" size="small"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-card>
+</template>

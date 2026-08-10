@@ -1,7 +1,7 @@
 # 内見予約の再設計起案(枠管理・カレンダー)
 
 - 起案日: 2026-08-10
-- 状態: **起案(承認待ち)**
+- 状態: **起案(承認待ち)** ※ただし §10「可視化フェーズ」のみユーザー承認済み・実装完了(2026-08-10)
 - 前提: **本書は設計のみ。コード・メタデータ・AWS・AI エージェントへの変更は一切行っていない**(AI 関連 Apex は別部署確認中のため実装凍結中。凍結解除後に §8 のフェーズで着手)
 - 関連文書: `docs/draft/overview-design.md`(承認済み rev.3)/ `docs/draft/bot-architecture-2026.md`(承認済み rev.4)/ `docs/architecture/inquiry-data-flow.md`
 
@@ -299,3 +299,57 @@ Flow: Event 自動生成(担当者カレンダー)+ 確定連絡(PoC は手動�
 3. **Case 起票からの移管**: 内見予約成立時は Case を作らず ViewingReservation__c を正とする(overview-design 共通原則 (3) の適用範囲変更。フォールバック時のみ Case)
 4. **凍結範囲の確認**: フェーズ A(CRM のみ・AI 関連 Apex 非依存)を凍結中に先行着手してよいか(不可なら全フェーズ凍結解除待ち)
 5. **ボットツール追加の設計承認**: viewing-slots / create-viewing(bot-architecture-2026 §2-1 ツール一覧への追加。実装は凍結解除後)
+
+---
+
+## 10. 可視化フェーズ(承認済み・実装完了 2026-08-10)
+
+本章のみ本体起案(§3〜§8)に先行してユーザー承認・実装完了。**CRM のみ — Bot 系 Apex・AI エージェント・AWS には一切触れていない**(凍結維持)。データモデルも**既存スキーマのまま**(EndAt__c 等の §3-1 拡張は未承認のため未実施)。
+
+### 10-1. ユーザー決定事項
+
+1. **物件ごとのカレンダー表示は LWC で実装**(Property__c レコードページに配置)
+2. **ダッシュボードで俯瞰観測**: 内見予約の全体状況 + 空室日数等が見られること
+
+### 10-2. 実装内容
+
+#### LWC 物件カレンダー(viewingCalendar)
+
+| 項目 | 内容 |
+|---|---|
+| Apex | `ViewingCalendarController.getReservations(propertyId, year, month)` — @AuraEnabled(cacheable=true) + with sharing + WITH USER_MODE。月範囲 [月初 00:00, 翌月初 00:00) をユーザー TZ で解決。TDD(failing test 先行 → 8 テスト: 物件絞り込み / 月境界 / 12 月年跨ぎ / 全ステータス転記 / null・範囲外入力)。カバレッジ 100% |
+| LWC | 月表示カレンダー + **週切替**。日付セルに時刻+部屋番号チップ(予約=青 #0176d3 / 実施=緑 #2e844a / キャンセル=灰 #706e6b)。チップクリックで ViewingReservation__c レコードへ遷移(NavigationMixin)。外部 JS ライブラリなし(自前グリッド)。グリッド端の前後月分も cacheable 呼び出しで取得し表示 |
+| Jest | 4 テスト(曜日ヘッダー+当月セル数 / ステータス別チップ+遷移 / 月送り / 週表示 7 セル)。`lightning/navigation` モックを `force-app/test/jest-mocks/` に追加(lwc-recipes 標準パターン)し jest.config.js に moduleNameMapper 登録 |
+| 配置 | `Property_Record_Page` flexipage の mainTabs に「内見カレンダー」タブを追加(部屋一覧の次) |
+
+#### ダッシュボード「内見・空室 俯瞰」(Viewing_Vacancy_Overview)
+
+上段 = 内見、下段 = 空室。リーシングアプリの「リーシングダッシュボード」タブ(Leasing_Dashboard_Page)3 枚目として到達可能。
+
+| # | コンポーネント | レポート | 実行検証値(2026-08-10) |
+|---|---|---|---|
+| ① | 物件別 内見件数(今月・キャンセル除く)Bar | **Viewing_By_Property_Month**(新規) | 計 27 件(リヴェール横浜反町 9 / パークサイド代々木 8 / グランメゾン中目黒 4 / サンライズ渋谷 4 / メゾン・ド・ソレイユ 2) |
+| ② | ステータス内訳 Donut | Viewing_Status(既存) | 実施 31 / 予約 18 / キャンセル 11 = 60 件 |
+| ③ | 週次トレンド(直近 60 日 ≒ 8 週・ステータス積上)ColumnStacked | **Viewing_Weekly_Trend**(新規) | 9 週バケット計 46 件(直近 2 週は 10 件/週) |
+| ④ | 物件別 平均空室日数 Bar | **Avg_Vacant_Days_By_Property**(新規) | 空室 15 室・全体平均 55 日(最長: メゾン・ド・ソレイユ 102 / リヴェール横浜反町 100) |
+| ⑤ | 長期空室(60 日以上)FlexTable | LongTerm_Vacancy(既存) | 8 室(賃料計 ¥796,000) |
+| ⑥ | 募集中なのに今月内見ゼロの部屋 FlexTable | **Vacant_No_Viewing_Units**(新規) | 7 室(ヴェルデ武蔵小杉 101・301 / コートヤード恵比寿 101・301 / ステラコート浅草 101・302 / グランメゾン中目黒 501) |
+
+空室日数は Unit__c の既存項目 `VacantDays__c`(数式: 空室 かつ VacantSince__c あり → TODAY() − VacantSince__c)をそのまま使用。全コンポーネントを Analytics REST API(dashboards refresh → status → results)で実行検証済み(componentDataStatus=DATA・エラーゼロ)。
+
+#### 実装で得たメタデータ知見(再利用価値あり)
+
+- **Unit×内見予約の結合レポートタイプは `CustomEntity$ViewingReservation__c@ViewingReservation__c.Unit__c`**(部屋が関連する内見予約)。`CustomEntityCustomEntity$Unit__c$ViewingReservation__c` は存在しない(Unit は MD 子のため単独タイプもない)
+- 上記タイプで Unit 側項目を参照する Metadata API 列名は **`FK_$Unit__c.<field>`**(例: `FK_$Unit__c.Property__c`。Analytics REST の describe では `FK_Unit__c.<field>` 表記でプレフィックスが異なる)。`<params><name>co</name><value>1</value></params>` が付随
+- **クロスフィルター**(⑤ 内見ゼロ)は Property$Unit タイプで `primaryTableColumn=CHILD_ID`(部屋 ID)+ `relatedTable=ViewingReservation__c` + `relatedTableJoinColumn=Unit__c`、operation=without。サブ条件の相対日付は **`THIS_MONTH`(アンダースコア)** — `THIS MONTH`(空白)は「サブ条件にエラー」で拒否される
+- FlexTable の `flexTableSortInfo.sortOrder` は **1 のみ有効**(-1 は「値を入力してください: [SortBy]」でデプロイ失敗)
+
+### 10-3. 検証結果サマリ
+
+- Apex: 全 **116 テスト PASS**(ベースライン 108 + 新規 8。リグレッションなし)・Org カバレッジ **96%** 維持・ViewingCalendarController 100%
+- LWC Jest: 全 **7 テスト PASS**(既存 imageGallery 3 + 新規 viewingCalendar 4)
+- ダッシュボード: 6/6 コンポーネント Analytics API 実行成功(値は §10-2 の表のとおり実データと SOQL 突合一致)
+
+### 10-4. 本体起案との関係
+
+- 本フェーズは既存 5 項目スキーマ(Unit__c / Broker__c / ReservedAt__c / Status__c 3 値 / KeyHandover__c)前提。§3-1 の項目拡張(EndAt__c・Status 4 値化等)が将来承認された場合、カレンダーの 1 時間ブロック想定を EndAt__c 実値に、レポートのステータスフィルタ値を新 4 値に更新する(§7-1 の追随修正リストに本ダッシュボード 6 コンポーネントを追加)

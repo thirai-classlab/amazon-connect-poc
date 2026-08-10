@@ -141,6 +141,24 @@
                 </componentInstanceProperties>
                 <componentInstanceProperties>
                     <name>body</name>
+                    <value>viewingTabContent</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>title</name>
+                    <value>内見カレンダー</value>
+                </componentInstanceProperties>
+                <componentName>flexipage:tab</componentName>
+                <identifier>viewingTab</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentInstanceProperties>
+                    <name>active</name>
+                    <value>false</value>
+                </componentInstanceProperties>
+                <componentInstanceProperties>
+                    <name>body</name>
                     <value>tasksTabContent</value>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -218,6 +236,16 @@
             </componentInstance>
         </itemInstances>
         <name>unitsTabContent</name>
+        <type>Facet</type>
+    </flexiPageRegions>
+    <flexiPageRegions>
+        <itemInstances>
+            <componentInstance>
+                <componentName>viewingCalendar</componentName>
+                <identifier>c_viewingCalendar</identifier>
+            </componentInstance>
+        </itemInstances>
+        <name>viewingTabContent</name>
         <type>Facet</type>
     </flexiPageRegions>
     <flexiPageRegions>

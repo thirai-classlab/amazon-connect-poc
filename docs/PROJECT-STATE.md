@@ -27,6 +27,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **LWC**: imageGallery(複数画像・メイン画像選択・区分)
 - **UX**: 業務別 4 アプリ(入居者サポート/リーシング/物件管理/経営・受託営業、各アプリ先頭にダッシュボードタブ)/ ダッシュボード 9 枚(Analytics API 実行検証済み)/ レポート 30+ 本 / リストビュー 24 本(カンバン用含む)/ Path 9 本 / Dynamic Forms レコードページ 4 枚 / ランチャー整理済み
 - **データ**: 物件 8・部屋 60・契約 49・請求 117・Case 205+ ほか(全ダッシュボードにデータあり)
+- **内見可視化(2026-08-10・CRM のみ)**: LWC `viewingCalendar`(Property レコードページ「内見カレンダー」タブ・月/週表示・ステータス色分け)+ ViewingCalendarController(TDD 8 テスト・カバレッジ 100%)/ ダッシュボード **内見・空室 俯瞰**(Viewing_Vacancy_Overview・6 コンポーネント Analytics API 実行検証済み・Leasing_Dashboard_Page 3 枚目に配置)+ 新規レポート 4 本(Viewing_By_Property_Month / Viewing_Weekly_Trend / Avg_Vacant_Days_By_Property / Vacant_No_Viewing_Units)。Apex 全 116 テスト PASS・Org 96%・LWC Jest 7/7。詳細とメタデータ知見: `docs/draft/viewing-reservation-redesign.md` §10
 - **CI/CD**: `.github/workflows/`(SF PR ゲート・main デプロイ・Terraform チェック)— **GitHub リポジトリ未作成・未 push のため未稼働**。要: `gh repo create` + Secrets `SFDX_AUTH_URL`
 - **TDD 強制**: Probity(`probity.config.ts` + PreToolUse hook)。⚠ 既知問題: サブエージェントの transcript を読めず false positive 拒否(メモリ `probity-subagent-limitation` 参照。回避: TDD 実体厳守 + Bash 配置)
 

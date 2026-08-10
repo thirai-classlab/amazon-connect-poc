@@ -1,0 +1,86 @@
+.calendar-grid {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+.weekday-header {
+    border: 1px solid #dddbda;
+    background: #f3f3f3;
+    padding: 0.25rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.day-cell {
+    border: 1px solid #dddbda;
+    vertical-align: top;
+    min-height: 5rem;
+    height: 5rem;
+    padding: 0.25rem;
+}
+
+.day-cell.out-month {
+    background: #f9f9f9;
+}
+
+.day-cell.out-month .day-number {
+    color: #b0adab;
+}
+
+.day-cell.today {
+    background: #eef4ff;
+}
+
+.day-cell.today .day-number {
+    color: #0176d3;
+    font-weight: 700;
+}
+
+.day-number {
+    display: block;
+    font-size: 0.75rem;
+    margin-bottom: 0.125rem;
+}
+
+.chip {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: 0.25rem;
+    margin-bottom: 0.125rem;
+    padding: 0.125rem 0.25rem;
+    font-size: 0.6875rem;
+    text-align: left;
+    color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.legend-chip {
+    display: inline-block;
+    border-radius: 0.25rem;
+    margin-right: 0.25rem;
+    padding: 0.0625rem 0.375rem;
+    font-size: 0.6875rem;
+    color: #ffffff;
+}
+
+.status-reserved {
+    background: #0176d3;
+}
+
+.status-done {
+    background: #2e844a;
+}
+
+.status-cancelled {
+    background: #706e6b;
+}
+
+.status-other {
+    background: #939393;
+}
