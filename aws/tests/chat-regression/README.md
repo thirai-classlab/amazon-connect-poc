@@ -66,7 +66,7 @@ cd aws/tests/chat-regression
 |---|---|---|
 | `faq-rent` | Retrieve(KB 検索) | 応答に「27日」+ 支払方法(口座振替/引き落とし)を含み、一般論ワードを含まない |
 | `unit-availability` | unit_availability ツール | 応答に空室状況ワード + 金額ワードを含む(SF 実データで回答) |
-| `create-case` | create_case ツール(確認 → 起票) | 応答に「受付番号」を含み、応答中の受付番号で `ReceiptNumber__c` を照合して Case が 1 件実在。削除後 COUNT()=0 |
+| `create-case` | create_case ツール(3 ターン: 申告 → ヒアリング回答(氏名・状況詳細)→ 承諾・起票) | 応答に「受付番号」を含み、応答中の受付番号で `ReceiptNumber__c` を照合して Case が 1 件実在。削除後 COUNT()=0 |
 | `escalate-repair` | Escalate(category=repair) | 修繕班キューへ転送 |
 | `escalate-accounting` | Escalate(category=accounting) | 経理班キューへ転送 |
 
