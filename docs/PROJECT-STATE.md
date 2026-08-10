@@ -61,6 +61,9 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
 - **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
 
+### モデル比較の記録(2026-08-10)
+- **Sonnet 4.6(`jp.anthropic.claude-sonnet-4-6`)は利用可能**(prefill 削除で作成可)だが、**比較実測の結果 v11(Sonnet 4.5)継続を採用**: 品質・レイテンシに向上なし + 受付番号をカタカナ読みで返す退行が 2 周中 1 周発生。4.6 プロンプト(2489f1ca-…:1)と **AI agent v12(4.6 版・SP 関連付け済み)は保存済み** — 将来切替時は update_assistant_ai_agent で :12 を指し「受付番号は英数字表記」をプロンプト追記の上で再検証。デフォルトは :11 復帰確認済み(回帰 5/5)
+
 ### Phase 1 以降(設計書 §7 のとおり)
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
 
