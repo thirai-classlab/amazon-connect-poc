@@ -88,7 +88,7 @@ public with sharing class BotCaseService {
         }
         String unitId = BotParams.optString(params, 'unitId');
         if (unitId != null) {
-            newCase.Unit__c = BotParams.toId(unitId, 'unitId');
+            newCase.Unit__c = resolveReferableUnitId(unitId);
         }
         String callbackRequestedAt = BotParams.optString(params, 'callbackRequestedAt');
         if (callbackRequestedAt != null) {
@@ -146,6 +146,20 @@ public with sharing class BotCaseService {
             'ownerId' => recent[0].OwnerId,
             'duplicate' => true
         };
+    }
+
+    /**
+     * unitId は任意項目のため、形式は正しいが実在しない・参照不能な ID(AI の捏造 ID 相当)では
+     * 起票を止めず null(未紐付け)で続行する。Lambda 側 sanitizeUnitId と同じ
+     * 「任意項目の不良で起票を無音失敗させない」思想。形式不正は従来どおり 400(BotValidationException)。
+     */
+    private static Id resolveReferableUnitId(String unitId) {
+        Id parsed = BotParams.toId(unitId, 'unitId');
+        if (parsed.getSobjectType() != Unit__c.SObjectType) {
+            return null;
+        }
+        List<Unit__c> units = [SELECT Id FROM Unit__c WHERE Id = :parsed WITH USER_MODE LIMIT 1];
+        return units.isEmpty() ? null : units[0].Id;
     }
 
     /** DeveloperName(大文字小文字無視)→ ラベル → 別名の順で Case RecordType を解決する */

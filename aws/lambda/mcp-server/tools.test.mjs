@@ -20,6 +20,7 @@ import {
   ToolInputError,
   E164_PATTERN,
   CREATE_CASE_FETCH_TIMEOUT_MS,
+  READ_FETCH_TIMEOUT_MS,
 } from "./tools.mjs";
 
 const toolSchema = JSON.parse(
@@ -234,8 +235,14 @@ describe("dispatchTool: identify", () => {
     // Act
     const result = await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
 
-    // Assert
-    assert.deepEqual(calls, [{ action: "identify", payload: { phoneE164: "+819012345678" } }]);
+    // Assert(読み取り系は fetchTimeoutMs=READ_FETCH_TIMEOUT_MS 付きで呼ぶ)
+    assert.deepEqual(calls, [
+      {
+        action: "identify",
+        payload: { phoneE164: "+819012345678" },
+        options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+      },
+    ]);
     assert.deepEqual(result, { success: true, data: { found: true } });
   });
 
@@ -282,6 +289,7 @@ describe("dispatchTool: unit-availability", () => {
     assert.deepEqual(calls[0], {
       action: "unit-availability",
       payload: { propertyName: "サンプルコート" },
+      options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
     });
   });
 
@@ -572,12 +580,12 @@ describe("dispatchTool: create-case タイムアウト保護(起票不整合対�
     assert.deepEqual(calls[0].options, { fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS });
   });
 
-  test("create-case 以外は既定タイムアウトのまま(オプションを渡さない)", async () => {
+  test("読み取り系は READ_FETCH_TIMEOUT_MS(9 秒)を渡す(create-case の 15 秒とは別管理)", async () => {
     const { fn, calls } = createCallBotApiMock();
 
     await dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn });
 
-    assert.equal("options" in calls[0], false);
+    assert.deepEqual(calls[0].options, { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS });
   });
 
   test("Apex 呼び出しフェーズのタイムアウトは『受付済みの可能性・再実行しない』の構造化エラーで返す", async () => {
@@ -616,11 +624,188 @@ describe("dispatchTool: create-case タイムアウト保護(起票不整合対�
   });
 });
 
+describe("dispatchTool: 読み取り系タイムアウト再試行(コールド org 対策)", () => {
+  // 実測(2026-08-10)より: token 取得 1.2〜7.1 秒(まれに 8 秒超)/ 読み取り Apex は
+  // 通常 0.2〜0.4 秒・まれに 5.0〜5.7 秒スパイク。タイムアウト直後の再試行は 1.4 秒前後で成功する
+  const AMPLE_REMAINING_MS = 20000;
+  const INSUFFICIENT_REMAINING_MS = 5000;
+
+  const READ_TOOL_CASES = [
+    ["identify", { phoneE164: "+819012345678" }],
+    ["unit-availability", { propertyName: "サンプルコート" }],
+    ["send-doc", { unitId: "a01XX0000001BBB" }],
+  ];
+
+  function newTimeoutError() {
+    const error = new Error("The operation was aborted due to timeout");
+    error.name = "TimeoutError";
+    return error;
+  }
+
+  function createTimeoutOnceMock() {
+    const calls = [];
+    const fn = async (action, payload, options) => {
+      calls.push({ action, payload, options });
+      if (calls.length === 1) {
+        throw newTimeoutError();
+      }
+      return SUCCESS_RESULT;
+    };
+    return { fn, calls };
+  }
+
+  function createAlwaysTimeoutMock() {
+    const calls = [];
+    const fn = async (action, payload, options) => {
+      calls.push({ action, payload, options });
+      throw newTimeoutError();
+    };
+    return { fn, calls };
+  }
+
+  test("READ_FETCH_TIMEOUT_MS は 9 秒(観測スパイク 5.7 秒・遅い token 7.1 秒を内側に収める)", () => {
+    assert.equal(READ_FETCH_TIMEOUT_MS, 9000);
+  });
+
+  test("全読み取りツールが fetchTimeoutMs=READ_FETCH_TIMEOUT_MS を渡す", async () => {
+    for (const [toolName, input] of READ_TOOL_CASES) {
+      const { fn, calls } = createCallBotApiMock();
+      await dispatchTool(toolName, input, { callBotApi: fn });
+      assert.deepEqual(
+        calls[0].options,
+        { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+        `toolName=${toolName}`,
+      );
+    }
+  });
+
+  test("タイムアウト時、残り時間が十分なら 1 回だけ再試行して成功を返す(全読み取りツール)", async () => {
+    for (const [toolName, input] of READ_TOOL_CASES) {
+      const { fn, calls } = createTimeoutOnceMock();
+      const result = await dispatchTool(toolName, input, {
+        callBotApi: fn,
+        getRemainingTimeMs: () => AMPLE_REMAINING_MS,
+      });
+      assert.equal(result.success, true, `toolName=${toolName}`);
+      assert.equal(calls.length, 2, `toolName=${toolName}`);
+    }
+  });
+
+  test("再試行は 1 回まで(2 回目もタイムアウトなら伝播する)", async () => {
+    const { fn, calls } = createAlwaysTimeoutMock();
+
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, {
+        callBotApi: fn,
+        getRemainingTimeMs: () => AMPLE_REMAINING_MS,
+      }),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(calls.length, 2);
+  });
+
+  test("残り時間が足りない場合は再試行せず伝播する(Lambda 25 秒予算の内側で応答する)", async () => {
+    const { fn, calls } = createTimeoutOnceMock();
+
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, {
+        callBotApi: fn,
+        getRemainingTimeMs: () => INSUFFICIENT_REMAINING_MS,
+      }),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(calls.length, 1);
+  });
+
+  test("getRemainingTimeMs 未注入なら再試行しない(安全側の既定)", async () => {
+    const { fn, calls } = createTimeoutOnceMock();
+
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: fn }),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(calls.length, 1);
+  });
+
+  test("タイムアウト以外のエラーは再試行しない", async () => {
+    const calls = [];
+    const failing = async (...args) => {
+      calls.push(args);
+      throw new Error("socket hang up");
+    };
+
+    await assert.rejects(
+      dispatchTool("identify", { phoneE164: "+819012345678" }, {
+        callBotApi: failing,
+        getRemainingTimeMs: () => AMPLE_REMAINING_MS,
+      }),
+      /socket hang up/,
+    );
+    assert.equal(calls.length, 1);
+  });
+
+  test("faq-search もタイムアウト時 1 回だけ再試行する(qconnect も冪等な読み取り)", async () => {
+    let attempts = 0;
+    const searchFaq = async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw newTimeoutError();
+      }
+      return { found: true, results: [{ contentText: "回答" }] };
+    };
+
+    const result = await dispatchTool("faq-search", { query: "質問" }, {
+      callBotApi: createCallBotApiMock().fn,
+      searchFaq,
+      getRemainingTimeMs: () => AMPLE_REMAINING_MS,
+    });
+
+    assert.equal(result.success, true);
+    assert.equal(attempts, 2);
+  });
+
+  test("faq-search の再試行も 1 回まで(2 回目のタイムアウトは伝播する)", async () => {
+    let attempts = 0;
+    const searchFaq = async () => {
+      attempts += 1;
+      throw newTimeoutError();
+    };
+
+    await assert.rejects(
+      dispatchTool("faq-search", { query: "質問" }, {
+        callBotApi: createCallBotApiMock().fn,
+        searchFaq,
+        getRemainingTimeMs: () => AMPLE_REMAINING_MS,
+      }),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(attempts, 2);
+  });
+
+  test("create-case は残り時間が十分でもタイムアウトを再試行しない(書き込み系・二重起票防止)", async () => {
+    const { fn, calls } = createTimeoutOnceMock();
+
+    await assert.rejects(
+      dispatchTool(
+        "create-case",
+        { connectContactId: "c-1", recordType: "Repair", subject: "水漏れ" },
+        { callBotApi: fn, getRemainingTimeMs: () => AMPLE_REMAINING_MS },
+      ),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(calls.length, 1);
+  });
+});
+
 describe("dispatchTool: send-doc", () => {
   test("unitId のみで呼び出せる", async () => {
     const { fn, calls } = createCallBotApiMock();
     await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
-    assert.deepEqual(calls[0], { action: "send-doc", payload: { unitId: "a01XX0000001BBB" } });
+    assert.deepEqual(calls[0], {
+      action: "send-doc",
+      payload: { unitId: "a01XX0000001BBB" },
+      options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+    });
   });
 
   test("propertyName + roomNumber でも呼び出せる", async () => {

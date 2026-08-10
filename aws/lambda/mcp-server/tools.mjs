@@ -32,9 +32,26 @@ const SESSION_HINT_KEY_PATTERN = /session/i;
  * 実測(2026-08-09): アイドル org への初回 create-case は 8 秒を超えることがある
  * (Lambda コールド + org コールドで JWT 取得約 2 秒 + Apex 初回 8 秒超)。
  * 書き込み系はタイムアウト時に「失敗」と誤案内すると SF 側起票成功との不整合になるため、
- * Lambda timeout 25 秒・Connect 30 秒の内側で 15 秒まで延長する(照会系は既定 8 秒のまま)。
+ * Lambda timeout 25 秒・Connect 30 秒の内側で 15 秒まで延長する(再試行は禁止)。
  */
 export const CREATE_CASE_FETCH_TIMEOUT_MS = 15000;
+
+/**
+ * 読み取り系(identify / unit-availability / send-doc)の Apex fetch タイムアウト(ms)。
+ * 実測(2026-08-10 dev org): token 取得 1.2〜7.1 秒(まれに 8 秒超でタイムアウト)/
+ * 読み取り Apex は通常 0.2〜0.4 秒・まれに 5.0〜5.7 秒のスパイク。CloudWatch 実績(直近 72h)は
+ * p50 622ms / p90 4.8 秒 / 遅い成功が 9.9〜10.2 秒(token 約 2 秒 + Apex 8 秒前後)。
+ * 9 秒は観測された単発スパイクと遅い token 取得を内側に収める値
+ * (旧既定 8 秒では 4 ラン中 2 回タイムアウトした回帰実績への対策)。
+ */
+export const READ_FETCH_TIMEOUT_MS = 9000;
+
+/**
+ * 読み取り再試行に必要な残り時間 = READ_FETCH_TIMEOUT_MS + このマージン(ms)。
+ * マージンは再試行時の token 再取得(セッション未キャッシュ時・実測 1.2〜1.4 秒)と
+ * 応答整形・Gateway 往復分。ガードにより最悪ケースでも Lambda 25 秒予算の内側で応答する。
+ */
+const READ_RETRY_MARGIN_MS = 2000;
 
 /**
  * create-case の Apex 呼び出しフェーズでタイムアウトした場合の応答。
@@ -280,6 +297,36 @@ function toToolResponse(status, envelope) {
 }
 
 /**
+ * 冪等な読み取り呼び出しをタイムアウト時に 1 回だけ再試行する。
+ * 実測(2026-08-10): タイムアウト直後の再試行は token 1.4 秒 + Apex 1 秒未満で成功しており、
+ * コールド org の単発スパイクに有効。残り時間(Lambda context)が
+ * READ_FETCH_TIMEOUT_MS + READ_RETRY_MARGIN_MS に満たない場合は再試行せず伝播し、
+ * Lambda 25 秒予算の内側で構造化エラー(index.mjs)を返す。
+ * getRemainingTimeMs 未注入時も再試行しない(安全側の既定)。
+ *
+ * @param {string} toolName ログ用ツール名
+ * @param {() => Promise<T>} callOnce 冪等な読み取り呼び出し
+ * @param {(() => number)|undefined} getRemainingTimeMs Lambda 実行の残り時間 ms
+ * @returns {Promise<T>}
+ * @template T
+ */
+async function callReadWithRetry(toolName, callOnce, getRemainingTimeMs) {
+  try {
+    return await callOnce();
+  } catch (error) {
+    const canRetry =
+      error?.name === "TimeoutError" &&
+      typeof getRemainingTimeMs === "function" &&
+      getRemainingTimeMs() >= READ_FETCH_TIMEOUT_MS + READ_RETRY_MARGIN_MS;
+    if (!canRetry) {
+      throw error;
+    }
+    console.warn(`${toolName}: タイムアウトしたため 1 回だけ再試行します:`, error?.message ?? error);
+    return callOnce();
+  }
+}
+
+/**
  * create-case の connectContactId をセッション解決する(失敗しても throw しない)。
  * clientContext 由来のセッションヒントを先頭、LLM 入力のヒントを末尾に渡す。
  *
@@ -312,7 +359,8 @@ async function resolveContactIdSafely({ resolveConnectContactId, sessionHints },
  *   searchFaq?: (query: string) => Promise<object>,
  *   resolveConnectContactId?: (params: { hints: string[] }) => Promise<string|null>,
  *   sessionHints?: string[],
- * }} deps
+ *   getRemainingTimeMs?: () => number,
+ * }} deps getRemainingTimeMs: Lambda 実行の残り時間 ms(読み取り再試行の予算ガード。未注入なら再試行しない)
  * @returns {Promise<object>} Gateway がパース可能な JSON 応答
  */
 export async function dispatchTool(toolName, input, deps) {
@@ -344,9 +392,13 @@ export async function dispatchTool(toolName, input, deps) {
     };
   }
 
-  // faq-search は Apex ではなく Q in Connect(QueryAssistant)を検索する
+  // faq-search は Apex ではなく Q in Connect(QueryAssistant)を検索する(冪等な読み取り)
   if (toolName === FAQ_SEARCH_TOOL_NAME) {
-    const data = await searchFaq(request.payload.query);
+    const data = await callReadWithRetry(
+      toolName,
+      () => searchFaq(request.payload.query),
+      deps.getRemainingTimeMs,
+    );
     return { success: true, data };
   }
 
@@ -360,11 +412,16 @@ export async function dispatchTool(toolName, input, deps) {
     };
   }
   try {
+    // 読み取り系は 9 秒 + タイムアウト時 1 回だけ再試行(書き込み系 create-case は 15 秒・再試行禁止)
     const { status, envelope } = isCreateCase
       ? await callBotApi(request.action, request.payload, {
           fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS,
         })
-      : await callBotApi(request.action, request.payload);
+      : await callReadWithRetry(
+          toolName,
+          () => callBotApi(request.action, request.payload, { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS }),
+          deps.getRemainingTimeMs,
+        );
     return toToolResponse(status, envelope);
   } catch (error) {
     // create-case が Apex 到達後に中断した場合のみ「受付済みの可能性」を返す。

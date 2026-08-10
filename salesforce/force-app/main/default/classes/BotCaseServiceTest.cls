@@ -309,6 +309,27 @@ private class BotCaseServiceTest {
     }
 
     @IsTest
+    static void createCaseIgnoresNonExistentUnitId() {
+        // 形式は正しいが実在しない unitId(捏造 ID 相当)は 400 にせず warn 相当で無視して起票を続行する
+        // (Lambda 側 sanitizeUnitId と同じ「任意項目の不良で起票を無音失敗させない」思想)
+        Property__c property = [SELECT Id FROM Property__c LIMIT 1];
+        Unit__c ghost = BotTestDataFactory.createUnit(property.Id, '999', '空室');
+        Id ghostId = ghost.Id;
+        delete ghost;
+        Map<String, Object> params = baseParams('修繕');
+        params.put('unitId', String.valueOf(ghostId));
+
+        Test.startTest();
+        Map<String, Object> data = BotCaseService.createCase(params);
+        Test.stopTest();
+
+        Case created = [SELECT Unit__c, ReceiptNumber__c FROM Case WHERE Id = :(Id) data.get('caseId')];
+        System.assertEquals(null, created.Unit__c, '実在しない unitId は無視され Unit__c は null');
+        System.assertNotEquals(null, created.ReceiptNumber__c, '起票は通常どおり完了し受付番号が採番される');
+        System.assertEquals(false, (Boolean) data.get('duplicate'), '新規起票として成功する');
+    }
+
+    @IsTest
     static void createCaseRejectsUnknownChannel() {
         Map<String, Object> params = baseParams('修繕');
         params.put('channel', 'fax');

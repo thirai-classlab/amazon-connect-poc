@@ -71,6 +71,11 @@ export function createHandler({ callBotApi, searchFaq, resolveConnectContactId }
         resolveConnectContactId:
           resolveConnectContactId ?? getDefaultQConnect().resolveConnectContactId,
         sessionHints,
+        // 読み取り系再試行の予算ガード(Lambda 25 秒予算の内側でだけ再試行する)
+        getRemainingTimeMs:
+          typeof context?.getRemainingTimeInMillis === "function"
+            ? () => context.getRemainingTimeInMillis()
+            : undefined,
       });
     } catch (error) {
       if (error instanceof ToolInputError) {

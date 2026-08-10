@@ -1,6 +1,6 @@
 # PROJECT-STATE — 現在地と残タスク(セッション開始時に必読)
 
-最終更新: 2026-08-08(セッションリセット前の状態固定)
+最終更新: 2026-08-10(レイテンシ・信頼性対策の完了を追記)
 
 ## 1. プロジェクト概要
 
@@ -52,6 +52,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **チャット Widget 開通(2026-08-09)**: Widget 作成済み・検証ページ `aws/connect/widget-test.html`(http://localhost:8080)。初回スニペットの 1 文字欠損 403 は差し替えで解消
 - **セキュリティプロファイル割当も CLI で完了(2026-08-09)**: 新 API `connect create-security-profile`(Applications に MCP namespace + ツール 5 種)+ `associate-security-profiles`(EntityType=AI_AGENT、**バージョン付き ARN `:2` への関連付けが有効**)。根本原因は Gateway メトリクスで証拠特定(tools/call が 0 件・認証は成功 → Connect が送出前にブロック)。**修正後の実チャットで空室情報の実データ応答を確認**。⚠ AI agent 新版公開時は新 ARN へ associate 再実行
 - **faq-search + セッション解決 + AI agent v6(2026-08-09 完了)**: ① MCP ツール **faq-search** 追加(Lambda 内で qconnect QueryAssistant を呼ぶ。EXTERNAL KB は Retrieve で検索不能なことへの根本対策。Gateway target = ツール 6 種、security profile poc-ai-agent の Applications にも追加済み)② **create-case の connectContactId を Lambda 側で解決**(LLM 入力はヒントに格下げ・省略可 → GetSession / SearchSessions でセッション name = 実 ContactId を解決。失敗時は null で起票。Apex BotCaseService も connectContactId optional 化 + null 時は dedupe スキップ)③ **AI agent v6** 公開・デフォルト設定済み(faq_search 追加 / Retrieve は instruction で無効化 / Escalate に「人と話したい」優先を追記 / SP は :6 ARN へ関連付け済み)。実チャット E2E で FAQ 実データ回答(27日・口座振替)と Escalate 優先を確認。**実測: Gateway → Lambda の clientContext.custom は 6 キーのみでセッション情報は含まれない**(bedrockAgentCore{TargetId,GatewayId,MessageVersion,McpMessageId,AwsRequestId,ToolName})— 将来含まれた場合に備え extractSessionHints が最優先で拾う実装済み。Lambda env に ASSISTANT_ID、mcp-server ロールに wisdom:QueryAssistant/GetSession/SearchSessions(assistant/session ARN 限定)追加。IAM グループ connect-poc-qconnect-kb に検証用 wisdom:CreateSession/GetSession/SearchSessions 追記
+- **レイテンシ・信頼性対策(2026-08-10 完了)**: ① Lambda 読み取り系(identify / unit-availability / send-doc / faq-search)の fetch タイムアウトを 9 秒に延長 + 残り時間予算ガード付きで 1 回だけ再試行(create-case は 15 秒・再試行禁止のまま)。node --test 全 6 ファイル **143/143 PASS**、terraform apply 済み(mcp-server code hash のみ変更・再 plan No changes)② Apex BotCaseService: **形式は正しいが実在しない/参照不能な unitId は 400 にせず無視して起票継続**(resolveReferableUnitId 追加。形式不正の除去は Lambda sanitizeUnitId、実在チェックは Apex という分担)。Apex 全テスト **60/60 PASS**・デプロイ済み。実証: 捏造 18 桁 unitId(a05fj0000099999AAA)で Lambda 直接 invoke → 起票成功(Unit__c=null・受付番号採番)→ SOQL 確認後に削除(COUNT()=0)
 - **Phase 1 残り**: ① 会話テスト API での回帰テスト(Claude)② ユーザーの最終動作確認(widget-test.html でシナリオ 3〜5)③ Cognito(任意)
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
 - **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)

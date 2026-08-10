@@ -6,7 +6,8 @@
  * - トークンレスポンスの instance_url を Apex REST のベース URL に使う
  * - セッションはコンテナ生存中キャッシュ(TTL 10 分)し、401 の場合は 1 回だけ再認証してリトライ
  * - 各 fetch は SALESFORCE_FETCH_TIMEOUT_MS で打ち切り(callBotApi の fetchTimeoutMs オプションで
- *   ツール別に延長可能。create-case は書き込み系のため tools.mjs 側で 15 秒を指定する)
+ *   ツール別に上書き可能。tools.mjs 側で読み取り系は 9 秒 + 1 回再試行、
+ *   create-case は書き込み系のため 15 秒・再試行なしを指定する)
  * - Apex REST fetch のタイムアウトには salesforcePhase = "apexCall" をタグ付けする。
  *   リクエスト到達後の中断は Salesforce 側で処理が完了している可能性がある(起票二重化・
  *   不整合対策の判定材料)。トークン取得のタイムアウトはタグなしで伝播する(起票前で安全)

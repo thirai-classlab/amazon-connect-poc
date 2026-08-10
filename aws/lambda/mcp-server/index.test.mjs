@@ -219,6 +219,43 @@ describe("handler", () => {
     assert.match(result.error, /タイムアウト/);
   });
 
+  test("読み取り系タイムアウトは context の残り時間が十分なら 1 回再試行して成功を返す", async () => {
+    // Arrange: 1 回目はタイムアウト、2 回目は成功(コールド org の単発スパイクを想定)
+    let attempts = 0;
+    const timeoutOnce = async () => {
+      attempts += 1;
+      if (attempts === 1) {
+        throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+      }
+      return SUCCESS_RESULT;
+    };
+    const invoke = createHandler({ callBotApi: timeoutOnce });
+    const context = { ...contextFor("identify"), getRemainingTimeInMillis: () => 20000 };
+
+    // Act
+    const result = await invoke({ phoneE164: "+819012345678" }, context);
+
+    // Assert: Lambda 実行 context の残り時間を使って再試行が発火する
+    assert.deepEqual(result, { success: true, data: { found: true } });
+    assert.equal(attempts, 2);
+  });
+
+  test("context の残り時間が足りない場合は再試行せず TimeoutError の構造化エラーで返す", async () => {
+    let attempts = 0;
+    const timingOut = async () => {
+      attempts += 1;
+      throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    };
+    const invoke = createHandler({ callBotApi: timingOut });
+    const context = { ...contextFor("identify"), getRemainingTimeInMillis: () => 3000 };
+
+    const result = await invoke({ phoneE164: "+819012345678" }, context);
+
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "TimeoutError");
+    assert.equal(attempts, 1);
+  });
+
   test("create-case の Apex フェーズタイムアウトは『受付済みの可能性・再実行しない』を返す", async () => {
     // Arrange: トークン取得後の Apex REST 呼び出し中に中断(SF 側で起票済みの可能性がある)
     const timingOut = async () => {
