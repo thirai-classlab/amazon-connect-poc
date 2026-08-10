@@ -4,31 +4,36 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(0.985 0.002 90);
-  --foreground: oklch(0.205 0.02 255);
+  --radius: 0.75rem;
+  --background: oklch(0.99 0.001 250);
+  --foreground: oklch(0.21 0.025 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.205 0.02 255);
+  --card-foreground: oklch(0.21 0.025 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.205 0.02 255);
-  --primary: oklch(0.38 0.11 255);
+  --popover-foreground: oklch(0.21 0.025 255);
+  --primary: oklch(0.35 0.1 255);
   --primary-foreground: oklch(0.985 0.002 90);
-  --secondary: oklch(0.955 0.005 250);
+  --secondary: oklch(0.958 0.005 250);
   --secondary-foreground: oklch(0.32 0.06 255);
-  --muted: oklch(0.955 0.005 250);
-  --muted-foreground: oklch(0.52 0.02 255);
+  --muted: oklch(0.958 0.005 250);
+  --muted-foreground: oklch(0.5 0.02 255);
   --accent: oklch(0.945 0.02 250);
   --accent-foreground: oklch(0.32 0.08 255);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0.002 90);
-  --border: oklch(0.91 0.005 250);
-  --input: oklch(0.91 0.005 250);
+  --border: oklch(0.912 0.006 250);
+  --input: oklch(0.912 0.006 250);
   --ring: oklch(0.55 0.1 255);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+  /* ブランドアクセント: 深いネイビー → ティール */
+  --brand-navy: oklch(0.3 0.09 255);
+  --brand-navy-deep: oklch(0.24 0.07 258);
+  --brand-teal: oklch(0.68 0.11 190);
+  --brand-teal-strong: oklch(0.55 0.1 195);
 }
 
 @theme inline {
@@ -60,7 +65,11 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --font-sans: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-navy-deep: var(--brand-navy-deep);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-teal-strong: var(--brand-teal-strong);
+  --font-sans: "Inter", "Noto Sans JP", "Hiragino Sans", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -74,5 +83,66 @@
   }
   html {
     scroll-behavior: smooth;
+  }
+}
+
+@layer utilities {
+  /* スクロール連動フェードイン(IntersectionObserver で .is-revealed を付与) */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+
+  /* デモ再生: 新着行のスライドイン + ハイライト */
+  .demo-enter {
+    animation: demo-slide-in 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .demo-flash {
+    animation: demo-flash 2.4s ease-out;
+  }
+  @keyframes demo-slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes demo-flash {
+    0% {
+      background-color: oklch(0.95 0.05 190);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
+
+  /* セクション見出し下のグラデーションアクセントバー */
+  .heading-accent {
+    background-image: linear-gradient(90deg, var(--brand-navy), var(--brand-teal));
+  }
+
+  /* ブランドグラデーション文字 */
+  .text-gradient-brand {
+    background-image: linear-gradient(105deg, var(--brand-navy) 20%, var(--brand-teal-strong) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }

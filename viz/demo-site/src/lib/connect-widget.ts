@@ -57,23 +57,33 @@ export function loadConnectWidget(): void {
   ])
 }
 
+const WIDGET_BUTTON_SELECTORS = [
+  "#amazon-connect-chat-widget button",
+  "[id^='amazon-connect'] button",
+  "[class*='acChatWidget'] button",
+] as const
+
+function findWidgetButton(): HTMLElement | null {
+  if (typeof document === "undefined") return null
+  for (const selector of WIDGET_BUTTON_SELECTORS) {
+    const button = document.querySelector<HTMLElement>(selector)
+    if (button !== null) return button
+  }
+  return null
+}
+
+/** ウィジェットの起動ボタンが描画済みか(ドメイン未許可の場合は描画されない) */
+export function isChatWidgetAvailable(): boolean {
+  return findWidgetButton() !== null
+}
+
 /**
  * 画面右下のウィジェット起動ボタンのクリックを試みる。
  * ウィジェットが未表示(ドメイン未許可など)の場合は false を返す。
  */
 export function openChatWidget(): boolean {
-  if (typeof document === "undefined") return false
-  const selectors = [
-    "#amazon-connect-chat-widget button",
-    "[id^='amazon-connect'] button",
-    "[class*='acChatWidget'] button",
-  ]
-  for (const selector of selectors) {
-    const button = document.querySelector<HTMLElement>(selector)
-    if (button !== null) {
-      button.click()
-      return true
-    }
-  }
-  return false
+  const button = findWidgetButton()
+  if (button === null) return false
+  button.click()
+  return true
 }

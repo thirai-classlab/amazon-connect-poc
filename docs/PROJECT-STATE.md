@@ -66,6 +66,11 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 ### モデル比較の記録(2026-08-10)
 - **Sonnet 4.6(`jp.anthropic.claude-sonnet-4-6`)は利用可能**(prefill 削除で作成可)だが、**比較実測の結果 v11(Sonnet 4.5)継続を採用**: 品質・レイテンシに向上なし + 受付番号をカタカナ読みで返す退行が 2 周中 1 周発生。4.6 プロンプト(2489f1ca-…:1)と **AI agent v12(4.6 版・SP 関連付け済み)は保存済み** — 将来切替時は update_assistant_ai_agent で :12 を指し「受付番号は英数字表記」をプロンプト追記の上で再検証。デフォルトは :11 復帰確認済み(回帰 5/5)
 
+### Web デモサイト(2026-08-10)
+- **https://pmc-poc-demo.vercel.app**(viz/demo-site/、React+shadcn/ui・モック = SF 連携はモック段階では不要のユーザー方針)。初見者向け 3 ステップガイド / 物件 8 棟(SF 登録画像を静的同梱 — ⚠ org には静的リソース 2 枚のみで複数物件が同一写真)/ FAQ 全文表示 / CRM 画面フレーム + デモ再生演出 / 入居者・仲介の 2 番号カード(現在は共通番号表記)
+- 仲介・物確専用番号 **+1 347-758-5073 確保済み・未配線**(専用フロー poc-voice-broker-entry は待機状態・配線は associate 1 コマンド)
+- チャット有効化には widget 許可ドメインへ pmc-poc-demo.vercel.app / pmc-chat-widget-test.vercel.app の追加が必要(ユーザー作業)
+
 ### Phase 1 以降(設計書 §7 のとおり)
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
 
