@@ -1,0 +1,79 @@
+/**
+ * Amazon Connect チャットウィジェットの読み込み。
+ * スニペットは aws/connect のホスト型ウィジェット(viz/widget-test/index.html と同一)。
+ * 公開ドメイン(*.vercel.app)はウィジェットの許可ドメインに追加されるまで 403 になる。
+ */
+
+const WIDGET_SCRIPT_ID = "e264a6f2-d956-4dd6-9184-7e2be2d2f907"
+const WIDGET_SCRIPT_SRC =
+  "https://amazon-connect-poc-350655711289.my.connect.aws/connectwidget/static/amazon-connect-chat-interface-client.js"
+const WIDGET_SNIPPET_ID =
+  "QVFJREFIaGFBVi9GbForcFl6SzlvakpJVVJmRG9OOGxuVkRRWEhGbHFPNG1XM2gvckFIU25NSytaQ3g4c2t2cXJHdUZwUzhJQUFBQWJqQnNCZ2txaGtpRzl3MEJCd2FnWHpCZEFnRUFNRmdHQ1NxR1NJYjNEUUVIQVRBZUJnbGdoa2dCWlFNRUFTNHdFUVFNSUhRdFBlYVA0ZnMxSGlISEFnRVFnQ3U2bURNQnMyVjdkZURyNWNJYnlmNkVBdnhFODZTZUZEdjMveHZ1azltQzFmdElSSlhESHM1VU9xYjE6OjZQUUxRb0lzSlhwOFBTMTJaQnY1NzBtWEg5a0RsdzZmTzlLdXloWXA5cXdpRkU2UjFhcG4welY4Zlc4ZkJkZHd0MFQrRUZQTmpZRERvS2w2cForR0pvQU9QQVIxWUttSXRHNGVyS04yMjd0T0NzZFU4aTRLR2didzRESWRoNm1QSDhCUzRGK1BpM29LbHZMb09CbGNGNC9TUVhDS0RwUT0="
+
+interface AmazonConnectQueue {
+  (...args: unknown[]): void
+  ac?: unknown[][]
+}
+
+declare global {
+  interface Window {
+    amazon_connect?: AmazonConnectQueue
+  }
+}
+
+function createQueue(): AmazonConnectQueue {
+  const queue: AmazonConnectQueue = (...args: unknown[]) => {
+    queue.ac = queue.ac ?? []
+    queue.ac.push(args)
+  }
+  return queue
+}
+
+/** ウィジェットのスクリプトを 1 回だけ読み込み、スタイル・スニペット設定を適用する */
+export function loadConnectWidget(): void {
+  if (typeof document === "undefined") return
+  if (document.getElementById(WIDGET_SCRIPT_ID) !== null) return
+
+  const script = document.createElement("script")
+  script.src = WIDGET_SCRIPT_SRC
+  script.async = true
+  script.id = WIDGET_SCRIPT_ID
+  document.head.appendChild(script)
+
+  const amazonConnect = window.amazon_connect ?? createQueue()
+  window.amazon_connect = amazonConnect
+
+  amazonConnect("styles", {
+    iconType: "CHAT",
+    openChat: { color: "#ffffff", backgroundColor: "#123456" },
+    closeChat: { color: "#ffffff", backgroundColor: "#123456" },
+  })
+  amazonConnect("snippetId", WIDGET_SNIPPET_ID)
+  amazonConnect("supportedMessagingContentTypes", [
+    "text/plain",
+    "text/markdown",
+    "application/vnd.amazonaws.connect.message.interactive",
+    "application/vnd.amazonaws.connect.message.interactive.response",
+  ])
+}
+
+/**
+ * 画面右下のウィジェット起動ボタンのクリックを試みる。
+ * ウィジェットが未表示(ドメイン未許可など)の場合は false を返す。
+ */
+export function openChatWidget(): boolean {
+  if (typeof document === "undefined") return false
+  const selectors = [
+    "#amazon-connect-chat-widget button",
+    "[id^='amazon-connect'] button",
+    "[class*='acChatWidget'] button",
+  ]
+  for (const selector of selectors) {
+    const button = document.querySelector<HTMLElement>(selector)
+    if (button !== null) {
+      button.click()
+      return true
+    }
+  }
+  return false
+}

@@ -1,0 +1,92 @@
+/** ドメイン型定義 — Phase 2 では Salesforce オブジェクトの API レスポンス型に置き換える */
+
+export type RoomStatus = "空室" | "入居中"
+
+/** 部屋(Phase 2: Room__c) */
+export interface Room {
+  roomNo: string
+  layout: string
+  status: RoomStatus
+  /** 賃料(円) */
+  rent: number
+  /** 共益費(円) */
+  commonFee: number
+  /** 入居可能日(YYYY-MM-DD)。null = 未設定 */
+  availableFrom: string | null
+}
+
+export type RuleCategory = "ゴミ出し" | "ペット" | "設備" | "手続き"
+
+/** 物件ルール(Phase 2: PropertyRule__c) */
+export interface PropertyRule {
+  category: RuleCategory
+  title: string
+  body: string
+}
+
+export type DocumentKind = "マイソク" | "室内写真" | "VR内見"
+
+/** 物件資料(Phase 2: ContentDocumentLink 等) */
+export interface PropertyDocument {
+  kind: DocumentKind
+  label: string
+}
+
+/** 物件(Phase 2: Property__c) */
+export interface Property {
+  id: string
+  name: string
+  address: string
+  station: string
+  totalRooms: number
+  vacantRooms: number
+  /** 空室賃料帯の表示用文字列 */
+  rentBand: string
+  rooms: Room[]
+  rules: PropertyRule[]
+  documents: PropertyDocument[]
+  note?: string
+}
+
+export type FaqCategory = "修繕" | "家賃" | "物確・内見"
+
+/** FAQ(Phase 2: Knowledge__kav / Amazon Q in Connect KB) */
+export interface Faq {
+  category: FaqCategory
+  question: string
+  answer: string
+  aiActions: string[]
+}
+
+export type ReservationStatus = "予約" | "実施" | "キャンセル"
+
+/** 内見予約(Phase 2: ViewingReservation__c) */
+export interface ViewingReservation {
+  id: string
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:mm */
+  time: string
+  propertyName: string
+  roomNo: string
+  status: ReservationStatus
+  /** 受付番号(AI 経由の場合のみ) */
+  refNo?: string
+}
+
+export type InquiryChannel = "電話" | "チャット" | "電話(仲介)"
+
+export type InquiryStatus = "完了" | "対応中" | "転送済み"
+
+/** 問い合わせ履歴(Phase 2: Case + ContactTraceRecord)。個人名・電話番号は保持しない */
+export interface Inquiry {
+  id: string
+  /** HH:mm(本日分のみのモック) */
+  time: string
+  channel: InquiryChannel
+  category: string
+  propertyName: string | null
+  refNo: string | null
+  status: InquiryStatus
+  note?: string
+}
