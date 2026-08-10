@@ -84,3 +84,22 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - ダッシュボード変更時は Analytics API で実行検証(deploy 成功だけでは実行時エラーを検出できない)
 - 質問形式より推奨一本化の提案(ユーザー選好・メモリ参照)
 - ドキュメントは MDV(classlab-salesforce > amazon-connect-poc)へアップロード
+
+## 6. 次セッション引き継ぎ(2026-08-10 セッション終了時点)
+
+### このセッションの最終状態
+- Phase 1/1.5 完了・電話開通(v13 = 内見枠ツール込み・Claude Sonnet 4.5)・CRM 拡張 2 本完了・内見管理化完了(枠管理 + AI が埋まり枠を案内しない、E2E PASS)・デモサイト最終版(モーダル+週表示予約枠)
+- AI agent は **v13**(viewing_slots/create_viewing 追加。v12 は 4.6 検証版で欠番)。SP は :13 関連付け済み
+- 運用知見追加: update-security-profile の Applications は Type:"MCP" 必須(boto3 必須)
+
+### 次セッションで実施するタスク(ユーザー指示済み・承認済み)
+1. **Connect agentic voice への移行**(手順 9 項 = docs/draft/voice-latency-aws-deep-dive.md。Connect Customer 有効化 $0.038/分)
+2. **電話番号の分割配線**(+1 347-758-5073 → poc-voice-broker-entry associate + AI 仲介モード特化 instruction)
+3. デモ: セクション名「このページで試せる AI コールセンターの機能」へ変更 + 仲介受付/入居者問い合わせの 2 分割
+4. **デモ ⇔ Salesforce ライブ連携**(履歴・カレンダー・物件・FAQ 実データ化・マスク維持)
+5. Widget スニペット再登録(現在失効中・ユーザーの貼り付け待ち → connect-widget.ts と widget-test.html 更新)
+6. レイテンシ即効施策(Lambda provisioned concurrency・Lex end-timeout 短縮・計測基盤)
+7. 既存内見 Case の VR 移行 / EmergencyPhone__c 全物件投入 / GitHub リポジトリ作成+push+CI 有効化
+8. 設計書 rev.6 + runbook 更新(faq-search・内見管理・agentic voice・番号 2 本)/ 回帰ハーネスへ内見シナリオ追加
+9. 再現音声の Polly 化(polly:SynthesizeSpeech 権限付与→mp3 差替)/ 判断待ち: OwnerStatement 過去分バックフィル・Cognito・MDV 旧営業資料削除
+10. Phase 2 バックログ: SMS OTP / 緊急・営業時間ルーティング / Queued callback / 通話要約→SF / CTI / カスタム語彙 / 審査状況照会
