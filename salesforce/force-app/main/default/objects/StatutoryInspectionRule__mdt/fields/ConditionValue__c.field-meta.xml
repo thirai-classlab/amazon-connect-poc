@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ConditionValue__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>判定値</label>
+    <type>Text</type>
+    <length>100</length>
+    <required>false</required>
+    <description>判定項目がこの値のとき対象(Checkbox は true / Picklist は選択値 / 複数選択は選択値のいずれかに一致)</description>
+</CustomField>

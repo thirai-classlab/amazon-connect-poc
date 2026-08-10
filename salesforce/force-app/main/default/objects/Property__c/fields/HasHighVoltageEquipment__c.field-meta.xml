@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HasHighVoltageEquipment__c</fullName>
+    <defaultValue>false</defaultValue>
+    <label>高圧受電設備(キュービクル)</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+    <description>高圧受電あり → 電気事業法 42 条(保安規程)の自家用電気工作物 定期点検の対象</description>
+</CustomField>

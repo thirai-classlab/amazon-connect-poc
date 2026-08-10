@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>WaterSupplyType__c</fullName>
+    <label>給水方式</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <description>法定点検の要否判定に使用(受水槽の容量区分で簡易専用水道/小規模貯水槽水道を判定)</description>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>直結直圧</fullName>
+                <default>false</default>
+                <label>直結直圧</label>
+            </value>
+            <value>
+                <fullName>直結増圧</fullName>
+                <default>false</default>
+                <label>直結増圧</label>
+            </value>
+            <value>
+                <fullName>受水槽(10m³超)</fullName>
+                <default>false</default>
+                <label>受水槽(10m³超)</label>
+            </value>
+            <value>
+                <fullName>受水槽(10m³以下)</fullName>
+                <default>false</default>
+                <label>受水槽(10m³以下)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GenerationKey__c</fullName>
+    <label>生成キー</label>
+    <type>Text</type>
+    <length>100</length>
+    <unique>true</unique>
+    <caseSensitive>false</caseSensitive>
+    <externalId>true</externalId>
+    <description>{PropertyId}:{RuleDevName}:{yyyyMM} 形式。法定点検タスク自動生成の重複防止キー(StatutoryInspectionService が設定)</description>
+</CustomField>

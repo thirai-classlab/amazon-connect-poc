@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>TaskType__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>タスク種別</label>
+    <type>Text</type>
+    <length>50</length>
+    <required>true</required>
+    <description>生成する MaintenanceTask__c.TaskType__c の値(restricted picklist の有効値であること)</description>
+</CustomField>

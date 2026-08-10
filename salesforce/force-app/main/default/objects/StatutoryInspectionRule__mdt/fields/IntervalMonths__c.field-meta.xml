@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IntervalMonths__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>周期(月数)</label>
+    <type>Number</type>
+    <precision>3</precision>
+    <scale>0</scale>
+    <required>true</required>
+    <description>点検周期の月数(例: 消防機器=6 / 昇降機=12 / 特定建築物=36)</description>
+</CustomField>

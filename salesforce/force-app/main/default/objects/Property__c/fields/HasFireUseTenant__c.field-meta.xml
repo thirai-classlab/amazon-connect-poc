@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HasFireUseTenant__c</fullName>
+    <defaultValue>false</defaultValue>
+    <label>特定用途テナントあり</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+    <description>1 階店舗等の特定用途を含む → 防火対象物定期点検(消防法 8 条の 2 の 2)の対象</description>
+</CustomField>

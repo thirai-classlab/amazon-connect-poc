@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>法定点検ルール</label>
+    <pluralLabel>法定点検ルール</pluralLabel>
+    <visibility>Public</visibility>
+    <description>法定点検の要否自動判定・タスク自動生成のルール定義(根拠法・周期・対象条件)。周期等はデータのためデプロイなしで運用中に調整可能</description>
+</CustomObject>

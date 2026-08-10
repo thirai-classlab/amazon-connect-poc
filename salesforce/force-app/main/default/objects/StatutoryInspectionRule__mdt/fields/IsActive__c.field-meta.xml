@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IsActive__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <defaultValue>true</defaultValue>
+    <label>有効</label>
+    <type>Checkbox</type>
+    <description>false にするとこのルールでの自動生成を停止する</description>
+</CustomField>

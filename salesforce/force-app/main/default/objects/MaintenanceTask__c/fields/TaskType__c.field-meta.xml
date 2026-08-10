@@ -43,6 +43,41 @@
                     <default>false</default>
                     <label>原状回復工事</label>
                 </value>
+                <value>
+                    <fullName>建築設備定期検査</fullName>
+                    <default>false</default>
+                    <label>建築設備定期検査</label>
+                </value>
+                <value>
+                    <fullName>防火設備定期検査</fullName>
+                    <default>false</default>
+                    <label>防火設備定期検査</label>
+                </value>
+                <value>
+                    <fullName>特定建築物定期調査</fullName>
+                    <default>false</default>
+                    <label>特定建築物定期調査</label>
+                </value>
+                <value>
+                    <fullName>防火対象物点検</fullName>
+                    <default>false</default>
+                    <label>防火対象物点検</label>
+                </value>
+                <value>
+                    <fullName>浄化槽点検</fullName>
+                    <default>false</default>
+                    <label>浄化槽点検</label>
+                </value>
+                <value>
+                    <fullName>電気設備点検</fullName>
+                    <default>false</default>
+                    <label>電気設備点検</label>
+                </value>
+                <value>
+                    <fullName>機械式駐車場点検</fullName>
+                    <default>false</default>
+                    <label>機械式駐車場点検</label>
+                </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

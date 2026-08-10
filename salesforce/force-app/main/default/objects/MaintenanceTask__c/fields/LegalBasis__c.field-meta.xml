@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LegalBasis__c</fullName>
+    <label>根拠法</label>
+    <type>Text</type>
+    <length>100</length>
+    <description>根拠法の表示用(例: 消防法17条の3の3)。自動生成時に StatutoryInspectionRule__mdt から転記</description>
+</CustomField>

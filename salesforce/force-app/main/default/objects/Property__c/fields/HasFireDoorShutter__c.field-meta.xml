@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HasFireDoorShutter__c</fullName>
+    <defaultValue>false</defaultValue>
+    <label>随時閉鎖式防火設備</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+    <description>随時閉鎖式防火戸・シャッターあり。防火設備定期検査(建築基準法 12 条 3 項)の一次判定材料(特定行政庁指定の登録時の参考)</description>
+</CustomField>

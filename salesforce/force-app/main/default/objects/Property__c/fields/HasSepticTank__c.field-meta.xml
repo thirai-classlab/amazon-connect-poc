@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>HasSepticTank__c</fullName>
+    <defaultValue>false</defaultValue>
+    <label>浄化槽</label>
+    <trackTrending>false</trackTrending>
+    <type>Checkbox</type>
+    <description>公共下水未接続で浄化槽あり → 浄化槽法の保守点検・清掃・法定検査の対象</description>
+</CustomField>

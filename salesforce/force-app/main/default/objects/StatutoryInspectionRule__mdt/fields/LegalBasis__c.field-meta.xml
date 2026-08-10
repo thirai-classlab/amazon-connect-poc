@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>LegalBasis__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>根拠法</label>
+    <type>Text</type>
+    <length>100</length>
+    <required>true</required>
+    <description>根拠法(例: 消防法17条の3の3)。生成タスクの LegalBasis__c に転記</description>
+</CustomField>

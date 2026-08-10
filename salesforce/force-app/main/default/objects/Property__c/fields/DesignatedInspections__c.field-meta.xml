@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>DesignatedInspections__c</fullName>
+    <label>特定行政庁指定検査</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>MultiselectPicklist</type>
+    <visibleLines>3</visibleLines>
+    <description>特定行政庁の指定検査(自治体差があり機械判定不可のため手動登録が正)。選択された検査のみ周期管理を自動化する</description>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>特定建築物定期調査</fullName>
+                <default>false</default>
+                <label>特定建築物定期調査</label>
+            </value>
+            <value>
+                <fullName>建築設備定期検査</fullName>
+                <default>false</default>
+                <label>建築設備定期検査</label>
+            </value>
+            <value>
+                <fullName>防火設備定期検査</fullName>
+                <default>false</default>
+                <label>防火設備定期検査</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

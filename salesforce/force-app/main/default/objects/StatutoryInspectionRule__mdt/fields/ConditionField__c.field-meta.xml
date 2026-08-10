@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ConditionField__c</fullName>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>判定項目 API 名</label>
+    <type>Text</type>
+    <length>100</length>
+    <required>false</required>
+    <description>Property__c の判定項目 API 名(例: HasElevator__c)。空欄 = 無条件(全物件対象)</description>
+</CustomField>

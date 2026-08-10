@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <label>消防用設備等 機器点検</label>
+    <protected>false</protected>
+    <values>
+        <field>TaskType__c</field>
+        <value xsi:type="xsd:string">消防設備点検</value>
+    </values>
+    <values>
+        <field>LegalBasis__c</field>
+        <value xsi:type="xsd:string">消防法17条の3の3</value>
+    </values>
+    <values>
+        <field>IntervalMonths__c</field>
+        <value xsi:type="xsd:double">6</value>
+    </values>
+    <values>
+        <field>ConditionField__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>ConditionValue__c</field>
+        <value xsi:nil="true"/>
+    </values>
+    <values>
+        <field>IsActive__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+</CustomMetadata>
