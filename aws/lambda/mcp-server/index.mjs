@@ -5,10 +5,10 @@
  *   - event   = ツール引数のマップ(tool-schema.json の inputSchema どおり)
  *   - ツール名 = context.clientContext.custom.bedrockAgentCoreToolName("target___tool" 形式)
  *
- * ツール: identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search
- * (+ sms-otp は Phase 2 スタブ)。
+ * ツール: identify / unit-availability / create-case / send-doc / rent-status / property-rule /
+ * viewing-slots / create-viewing / faq-search(+ sms-otp は Phase 2 スタブ)。
  * Salesforce へは JWT Bearer(Secrets Manager: SALESFORCE_SECRET_ARN)で認証し
- * Apex REST /services/apexrest/bot/* を呼ぶ。faq-search と create-case のセッション解決は
+ * Apex REST /services/apexrest/bot/* を呼ぶ。faq-search と書き込み系のセッション解決は
  * Q in Connect(qconnect / env: ASSISTANT_ID)を呼ぶ。応答は常に構造化 JSON
  * ({ success, data } または { success:false, error, errorType })で返し、例外を握りつぶさない。
  *

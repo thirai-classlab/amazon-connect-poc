@@ -8,14 +8,19 @@
         <valueSetDefinition>
             <sorted>false</sorted>
                 <value>
-                    <fullName>予約</fullName>
+                    <fullName>仮予約</fullName>
                     <default>true</default>
-                    <label>予約</label>
+                    <label>仮予約</label>
                 </value>
                 <value>
-                    <fullName>実施</fullName>
+                    <fullName>確定</fullName>
                     <default>false</default>
-                    <label>実施</label>
+                    <label>確定</label>
+                </value>
+                <value>
+                    <fullName>実施済</fullName>
+                    <default>false</default>
+                    <label>実施済</label>
                 </value>
                 <value>
                     <fullName>キャンセル</fullName>

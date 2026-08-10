@@ -145,6 +145,73 @@
     }
   },
   {
+    "name": "viewing-slots",
+    "description": "部屋の内見の空き枠(営業時間 10:00-18:00 JST・30 分粒度)を照会する。内見希望を受けたら予約の前に必ずこのツールで空き枠を確認し、案内する時刻は応答 days[].times にある時刻だけを案内すること(埋まっている時間帯や応答に無い時刻を口にしてはならない。空き枠の推測・生成は禁止)。unitId(unit-availability の結果の id)、または propertyId / propertyName で部屋を指定する。内見可能な部屋が複数ある場合は found=false で candidates が返るため、部屋を確認して roomNumber を付けて再照会する。date(YYYY-MM-DD)を省略すると今日から 7 日分を返す。viewable=false の場合はその部屋は現在内見できない(message を案内する)。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "unitId": {
+          "type": "string",
+          "description": "部屋(Unit)の Salesforce レコード ID(unit-availability の結果から取得)。これを指定する場合 propertyId / propertyName は不要"
+        },
+        "propertyId": {
+          "type": "string",
+          "description": "物件(Property)の Salesforce レコード ID。unitId を指定しない場合に使用"
+        },
+        "propertyName": {
+          "type": "string",
+          "description": "物件名(部分一致で検索。カナ名でも可)。unitId / propertyId を指定しない場合に使用"
+        },
+        "roomNumber": {
+          "type": "string",
+          "description": "部屋番号(例: 101)。物件に部屋が複数あり candidates が返った場合に指定して再照会する"
+        },
+        "date": {
+          "type": "string",
+          "description": "希望日。YYYY-MM-DD 形式(例: 2026-08-11)。省略時は今日から 7 日分の空き枠を返す"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "create-viewing",
+    "description": "内見の仮予約を Salesforce の内見予約レコードとして作成する。必ず先に viewing-slots で空き枠を確認し、希望枠(日時)・予約者氏名・連絡先を復唱確認して承諾を得てから呼び出すこと。成功すると予約番号(reservationNumber)が返る。顧客に伝える予約番号はツール応答の reservationNumber の値のみとし、ツール応答を受け取る前に予約番号を口にしてはならない(番号の推測・生成は禁止)。予約は「仮予約」として登録されるため、担当者の確認後に確定の連絡が入る旨を必ず案内する。希望枠が埋まっていた場合は conflict=true と代替枠(alternatives)が返るので、代替枠から提案し直す。同一会話で同じ枠を再送しても二重登録されず duplicate=true で既存の予約番号が返る。タイムアウト時は予約済みの可能性があるため、失敗と断定せず応答内の案内に従うこと。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "connectContactId": {
+          "type": "string",
+          "description": "現在の会話セッションの ID をそのまま渡す(会話と予約レコードを紐付けるためのセッション特定のヒント。サーバ側で実際のコンタクト ID に解決される)。不明なら省略可(推測・生成はしないこと)"
+        },
+        "unitId": {
+          "type": "string",
+          "description": "予約する部屋(Unit)の Salesforce レコード ID(viewing-slots / unit-availability の結果の id をそのまま使う。必須)"
+        },
+        "startAt": {
+          "type": "string",
+          "description": "内見の開始日時。ISO8601 形式(例: 2026-08-11T15:00:00+09:00)。viewing-slots が返した空き枠(30 分単位・営業時間 10:00-18:00 JST)の日時のみ指定できる"
+        },
+        "visitorName": {
+          "type": "string",
+          "description": "予約者(内見に来る方)の氏名"
+        },
+        "visitorPhone": {
+          "type": "string",
+          "description": "予約者の連絡先電話番号"
+        },
+        "channel": {
+          "type": "string",
+          "description": "受付チャネル。指定可能: voice(音声通話)/ chat(チャット)/ phone / web / manual。音声会話なら voice、チャットなら chat を指定する"
+        }
+      },
+      "required": [
+        "unitId",
+        "startAt"
+      ]
+    }
+  },
+  {
     "name": "faq-search",
     "description": "家賃(支払日・支払方法・口座振替・滞納時の扱い)、契約・更新・解約の手続き、修繕・設備の修理依頼方法、退去・原状回復、ゴミ出し・駐輪駐車・ペット・騒音などの物件ルール、内見・鍵の受け渡し方法といった一般的な質問は、推測や一般知識で答える前に必ずこのツールで FAQ を検索する。回答は検索結果(results の contentText)の内容のみに基づき行い、一般論・推測で補完してはならない。検索結果が空(found=false)の場合は勝手に答えを作らず Escalate で有人に引き継ぐこと。",
     "inputSchema": {

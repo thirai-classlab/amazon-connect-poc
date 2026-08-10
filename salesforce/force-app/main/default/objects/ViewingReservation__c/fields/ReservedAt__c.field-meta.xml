@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>ReservedAt__c</fullName>
-    <label>予約日時</label>
+    <label>開始日時</label>
     <required>true</required>
     <type>DateTime</type>
 </CustomField>

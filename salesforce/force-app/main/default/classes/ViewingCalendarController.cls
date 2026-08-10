@@ -20,6 +20,8 @@ public with sharing class ViewingCalendarController {
         @AuraEnabled
         public Datetime reservedAt;
         @AuraEnabled
+        public Datetime endAt;
+        @AuraEnabled
         public String status;
         @AuraEnabled
         public String brokerName;
@@ -48,6 +50,7 @@ public with sharing class ViewingCalendarController {
                 Unit__r.Name,
                 Unit__r.RoomNumber__c,
                 ReservedAt__c,
+                EndAt__c,
                 Status__c,
                 Broker__r.Name,
                 KeyHandover__c
@@ -84,6 +87,7 @@ public with sharing class ViewingCalendarController {
         info.unitName = reservation.Unit__r.Name;
         info.roomNumber = reservation.Unit__r.RoomNumber__c;
         info.reservedAt = reservation.ReservedAt__c;
+        info.endAt = reservation.EndAt__c;
         info.status = reservation.Status__c;
         info.brokerName = reservation.Broker__r == null ? null : reservation.Broker__r.Name;
         info.keyHandover = reservation.KeyHandover__c;

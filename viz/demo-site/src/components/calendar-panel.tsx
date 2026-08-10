@@ -5,14 +5,16 @@ import type { ReservationStatus, ViewingReservation } from "@/types"
 const WEEKDAY_LABELS = ["日", "月", "火", "水", "木", "金", "土"] as const
 
 const STATUS_CHIP_CLASS: Record<ReservationStatus, string> = {
-  予約: "border-blue-200 bg-blue-50 text-blue-800",
-  実施: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  仮予約: "border-amber-200 bg-amber-50 text-amber-900",
+  確定: "border-blue-200 bg-blue-50 text-blue-800",
+  実施済: "border-emerald-200 bg-emerald-50 text-emerald-800",
   キャンセル: "border-neutral-200 bg-neutral-100 text-neutral-500 line-through",
 }
 
 const STATUS_DOT_CLASS: Record<ReservationStatus, string> = {
-  予約: "bg-blue-500",
-  実施: "bg-emerald-500",
+  仮予約: "bg-amber-400",
+  確定: "bg-blue-500",
+  実施済: "bg-emerald-500",
   キャンセル: "bg-neutral-400",
 }
 
@@ -44,7 +46,7 @@ interface CalendarPanelProps {
 /** 内見予約カレンダーパネル(CRM ウィンドウ内・2026 年 8 月) */
 export function CalendarPanel({ reservations, highlightIds }: CalendarPanelProps) {
   const cells = buildMonthCells(CALENDAR_YEAR, CALENDAR_MONTH)
-  const statusCounts: Record<ReservationStatus, number> = { 予約: 0, 実施: 0, キャンセル: 0 }
+  const statusCounts: Record<ReservationStatus, number> = { 仮予約: 0, 確定: 0, 実施済: 0, キャンセル: 0 }
   for (const r of reservations) statusCounts[r.status] += 1
 
   return (

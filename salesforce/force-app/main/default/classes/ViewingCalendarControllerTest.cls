@@ -13,6 +13,7 @@ private class ViewingCalendarControllerTest {
         ViewingReservation__c reservation = new ViewingReservation__c(
             Unit__c = unitId,
             ReservedAt__c = reservedAt,
+            EndAt__c = reservedAt.addHours(1),
             Status__c = status
         );
         insert reservation;
@@ -25,8 +26,8 @@ private class ViewingCalendarControllerTest {
         Property__c propertyB = createPropertyWithOwner('メゾン中目黒', 'メゾンナカメグロ');
         Unit__c unitA = BotTestDataFactory.createUnit(propertyA.Id, '101', '空室');
         Unit__c unitB = BotTestDataFactory.createUnit(propertyB.Id, '201', '空室');
-        createReservation(unitA.Id, Datetime.newInstance(2026, 8, 15, 10, 0, 0), '予約');
-        createReservation(unitB.Id, Datetime.newInstance(2026, 8, 15, 10, 0, 0), '予約');
+        createReservation(unitA.Id, Datetime.newInstance(2026, 8, 15, 10, 0, 0), '仮予約');
+        createReservation(unitB.Id, Datetime.newInstance(2026, 8, 15, 10, 0, 0), '仮予約');
 
         Test.startTest();
         List<ViewingCalendarController.ReservationInfo> results = ViewingCalendarController.getReservations(
@@ -39,21 +40,23 @@ private class ViewingCalendarControllerTest {
         Assert.areEqual(1, results.size(), '対象物件の予約のみが返ること');
         Assert.areEqual(unitA.Id, results[0].unitId, 'Unit が対象物件のものであること');
         Assert.areEqual('101', results[0].roomNumber, '部屋番号が転記されること');
-        Assert.areEqual('予約', results[0].status, 'ステータスが転記されること');
+        Assert.areEqual('仮予約', results[0].status, 'ステータスが転記されること');
     }
 
     @IsTest
     static void includesMonthBoundariesCorrectly() {
         Property__c prop = createPropertyWithOwner('境界物件', 'キョウカイブッケン');
         Unit__c unit = BotTestDataFactory.createUnit(prop.Id, '101', '空室');
+        // 別 Unit(同一物件): 重複防止トリガと干渉せず範囲外レコードを置くため
+        Unit__c unitOutside = BotTestDataFactory.createUnit(prop.Id, '102', '空室');
         // 含まれる: 月初 00:00:00 / 月末 23:59:59
         ViewingReservation__c monthStart = createReservation(
-            unit.Id, Datetime.newInstance(2026, 8, 1, 0, 0, 0), '予約');
+            unit.Id, Datetime.newInstance(2026, 8, 1, 0, 0, 0), '仮予約');
         ViewingReservation__c monthEnd = createReservation(
-            unit.Id, Datetime.newInstance(2026, 8, 31, 23, 59, 59), '実施');
+            unit.Id, Datetime.newInstance(2026, 8, 31, 23, 59, 59), '実施済');
         // 含まれない: 前月末 / 翌月初
-        createReservation(unit.Id, Datetime.newInstance(2026, 7, 31, 23, 59, 59), '予約');
-        createReservation(unit.Id, Datetime.newInstance(2026, 9, 1, 0, 0, 0), '予約');
+        createReservation(unitOutside.Id, Datetime.newInstance(2026, 7, 31, 23, 59, 59), '仮予約');
+        createReservation(unitOutside.Id, Datetime.newInstance(2026, 9, 1, 0, 0, 0), '仮予約');
 
         List<ViewingCalendarController.ReservationInfo> results = ViewingCalendarController.getReservations(
             prop.Id,
@@ -70,8 +73,8 @@ private class ViewingCalendarControllerTest {
     static void handlesDecemberYearRollover() {
         Property__c prop = createPropertyWithOwner('年末物件', 'ネンマツブッケン');
         Unit__c unit = BotTestDataFactory.createUnit(prop.Id, '101', '空室');
-        createReservation(unit.Id, Datetime.newInstance(2026, 12, 31, 23, 0, 0), '予約');
-        createReservation(unit.Id, Datetime.newInstance(2027, 1, 1, 0, 0, 0), '予約');
+        createReservation(unit.Id, Datetime.newInstance(2026, 12, 31, 23, 0, 0), '仮予約');
+        createReservation(unit.Id, Datetime.newInstance(2027, 1, 1, 0, 0, 0), '仮予約');
 
         List<ViewingCalendarController.ReservationInfo> results = ViewingCalendarController.getReservations(
             prop.Id,
@@ -90,13 +93,15 @@ private class ViewingCalendarControllerTest {
         ViewingReservation__c reserved = new ViewingReservation__c(
             Unit__c = unit.Id,
             ReservedAt__c = Datetime.newInstance(2026, 8, 10, 13, 0, 0),
-            Status__c = '予約',
+            EndAt__c = Datetime.newInstance(2026, 8, 10, 14, 30, 0),
+            Status__c = '仮予約',
             Broker__c = broker.Id,
             KeyHandover__c = '現地キーボックス'
         );
         insert reserved;
-        createReservation(unit.Id, Datetime.newInstance(2026, 8, 11, 14, 0, 0), '実施');
-        createReservation(unit.Id, Datetime.newInstance(2026, 8, 12, 15, 0, 0), 'キャンセル');
+        createReservation(unit.Id, Datetime.newInstance(2026, 8, 11, 14, 0, 0), '確定');
+        createReservation(unit.Id, Datetime.newInstance(2026, 8, 12, 15, 0, 0), '実施済');
+        createReservation(unit.Id, Datetime.newInstance(2026, 8, 13, 16, 0, 0), 'キャンセル');
 
         List<ViewingCalendarController.ReservationInfo> results = ViewingCalendarController.getReservations(
             prop.Id,
@@ -104,7 +109,12 @@ private class ViewingCalendarControllerTest {
             8
         );
 
-        Assert.areEqual(3, results.size(), '予約・実施・キャンセル全ステータスが返ること');
+        Assert.areEqual(4, results.size(), '仮予約・確定・実施済・キャンセル全ステータスが返ること');
+        Assert.areEqual(
+            Datetime.newInstance(2026, 8, 10, 14, 30, 0),
+            results[0].endAt,
+            '終了日時(EndAt__c)が転記されること'
+        );
         Assert.areEqual('テスト仲介', results[0].brokerName, '仲介業者名が転記されること');
         Assert.areEqual('現地キーボックス', results[0].keyHandover, '鍵受渡方法が転記されること');
         Assert.areEqual('305', results[0].roomNumber, '部屋番号が転記されること');

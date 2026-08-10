@@ -58,14 +58,17 @@ export interface Faq {
   aiActions: string[]
 }
 
-export type ReservationStatus = "予約" | "実施" | "キャンセル"
+/** 内見予約ステータス(承認済み設計の 4 段階: 仮予約 → 確定 → 実施済 / キャンセル) */
+export type ReservationStatus = "仮予約" | "確定" | "実施済" | "キャンセル"
 
 /** 内見予約(Phase 2: ViewingReservation__c) */
 export interface ViewingReservation {
   id: string
+  /** 紐づく物件 id(Property.id)。物件詳細モーダルでの絞り込みに使用 */
+  propertyId: string
   /** YYYY-MM-DD */
   date: string
-  /** HH:mm */
+  /** HH:mm(開始時刻。枠は 1 時間 = 30 分粒度 2 枠) */
   time: string
   propertyName: string
   roomNo: string

@@ -18,6 +18,10 @@
                     <behavior>Edit</behavior>
                     <field>Broker__c</field>
                 </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>Case__c</field>
+                </layoutItems>
             </layoutColumns>
             <layoutColumns>
                 <layoutItems>
@@ -26,11 +30,46 @@
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
+                    <field>EndAt__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
                     <field>Status__c</field>
                 </layoutItems>
                 <layoutItems>
                     <behavior>Edit</behavior>
                     <field>KeyHandover__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <style>TwoColumnsTopToBottom</style>
+        </layoutSections>
+        <layoutSections>
+            <customLabel>true</customLabel>
+            <detailHeading>true</detailHeading>
+            <editHeading>true</editHeading>
+            <label>予約者・受付情報</label>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>VisitorName__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>VisitorPhone__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>AssignedStaff__c</field>
+                </layoutItems>
+            </layoutColumns>
+            <layoutColumns>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>Channel__c</field>
+                </layoutItems>
+                <layoutItems>
+                    <behavior>Edit</behavior>
+                    <field>ConnectContactId__c</field>
                 </layoutItems>
             </layoutColumns>
             <style>TwoColumnsTopToBottom</style>

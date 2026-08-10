@@ -33,6 +33,8 @@ data "aws_iam_policy_document" "mcp_server" {
 
   # faq-search(QueryAssistant)と create-case のセッション解決(GetSession / SearchSessions)。
   # assistant は CLI 構築のため ARN を変数から組み立てる(qconnect の IAM アクションは wisdom:*)
+  # SearchSessions は assistant 配下リソース(assistant/<id>/*)を要求するためワイルドカードも許可する
+  # (欠落していると AccessDeniedException → ConnectContactId__c が null になる)
   statement {
     sid = "QConnectFaqSearchAndSessionResolve"
     actions = [
@@ -42,6 +44,7 @@ data "aws_iam_policy_document" "mcp_server" {
     ]
     resources = [
       local.qconnect_assistant_arn,
+      "${local.qconnect_assistant_arn}/*",
       "${local.qconnect_session_arn_prefix}/*",
     ]
   }

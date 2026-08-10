@@ -6,7 +6,9 @@
 
 判定:
 - contains_any / contains_all / not_contains: bot 応答全文へのキーワード判定
-- case_created_and_cleanup: SOQL で Case 実在確認 → 受付番号照合 → 削除 → COUNT()=0
+- case_created_and_cleanup: SOQL で Case 実在確認 → 受付番号照合 → 削除 → COUNT()=0。
+  削除は CreatedDate がテスト実行ウィンドウ内の Case に限定する(bot が受付番号を
+  捏造して既存の実 Case と偶然一致しても、テスト開始前から存在する実データは削除しない)
 - queue_is: describe_contact の QueueInfo で転送先キュー名を確認
 
 終了コード: 全シナリオ PASS = 0 / それ以外 = 1
@@ -19,6 +21,7 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import boto3
@@ -196,14 +199,57 @@ def judge_keywords(assertion, transcript):
 # 受付番号の形式: BotCaseService.generateReceiptNumber = 'R' + yyyyMMdd + '-' + CaseNumber 由来 suffix
 RECEIPT_NUMBER_PATTERN = re.compile(r"R\d{8}-\d+")
 
+# 実データ保護: ローカル時計と Salesforce サーバ時刻のずれを吸収する安全マージン(秒)
+WINDOW_SKEW_MARGIN_SECONDS = 120
 
-def judge_case_created_and_cleanup(cfg, assertion, contact_id, transcript):
+
+def parse_salesforce_datetime(value):
+    """Salesforce の datetime 文字列(例: 2026-08-10T07:58:31.000+0000)を aware datetime にする。
+
+    解析不能・非文字列は None を返す。
+    """
+    if not isinstance(value, str):
+        return None
+    try:
+        return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%f%z")
+    except ValueError:
+        return None
+
+
+def is_created_within_window(created_date, window_start):
+    """CreatedDate がテスト実行ウィンドウ内(window_start 以降)かを判定する。
+
+    解析不能は False(=削除しない安全側)。
+    """
+    created = parse_salesforce_datetime(created_date)
+    if created is None:
+        return False
+    return created >= window_start
+
+
+def split_cases_by_window(records, window_start):
+    """Case レコードを(ウィンドウ内=削除候補, ウィンドウ外=保護)の新リスト 2 本に分割する。"""
+    in_window = [
+        r for r in records if is_created_within_window(r.get("CreatedDate"), window_start)
+    ]
+    out_of_window = [
+        r for r in records if not is_created_within_window(r.get("CreatedDate"), window_start)
+    ]
+    return in_window, out_of_window
+
+
+def judge_case_created_and_cleanup(cfg, assertion, contact_id, transcript, window_start):
     """応答中の受付番号を抽出 → ReceiptNumber__c ベースの SOQL で Case 実在確認 → 削除 → COUNT()=0。
 
     照合の主キーは受付番号(ReceiptNumber__c)。ConnectContactId__c はセッション解決失敗時
     null になり得るため判定には使わず、取りこぼし Case の teardown 用フォールバックにのみ使う。
+
+    実データ保護: 削除・判定の対象は「CreatedDate がテスト実行ウィンドウ内
+    (シナリオ開始時刻 - 時計ずれマージン以降)」の Case に限定する。bot が受付番号を
+    捏造して既存の実 Case と一致した場合、その Case は削除せず報告のみ行い FAIL とする。
     """
     expected = assertion.get("expected_cases", 1)
+    safe_window_start = window_start - timedelta(seconds=WINDOW_SKEW_MARGIN_SECONDS)
     receipts = sorted(set(RECEIPT_NUMBER_PATTERN.findall(transcript)))
     details = [f"応答中の受付番号: {receipts if receipts else 'なし'}"]
 
@@ -212,19 +258,32 @@ def judge_case_created_and_cleanup(cfg, assertion, contact_id, transcript):
         in_clause = ", ".join(f"'{rn}'" for rn in receipts)
         records = sf_query(
             cfg,
-            "SELECT Id, ReceiptNumber__c, Subject, ConnectContactId__c FROM Case "
+            "SELECT Id, ReceiptNumber__c, Subject, ConnectContactId__c, CreatedDate FROM Case "
             f"WHERE ReceiptNumber__c IN ({in_clause})",
         )
-    details.append(f"受付番号一致 Case {len(records)} 件 (期待 {expected} 件)")
-    passed = bool(receipts) and len(records) == expected
+    matched, protected = split_cases_by_window(records, safe_window_start)
+    for r in protected:
+        details.append(
+            "実データ保護: 受付番号一致だがテスト実行ウィンドウ外のため削除しません "
+            f"(Id={r['Id']}, CreatedDate={r.get('CreatedDate')})"
+        )
+    details.append(f"受付番号一致 Case(ウィンドウ内){len(matched)} 件 (期待 {expected} 件)")
+    passed = bool(receipts) and len(matched) == expected and not protected
 
-    # teardown: 受付番号一致分 + ContactId 紐付き分(取りこぼし)を必ず削除する
+    # teardown: 受付番号一致分 + ContactId 紐付き分(取りこぼし)のウィンドウ内 Case を必ず削除する
     fallback = sf_query(
         cfg,
-        f"SELECT Id, ReceiptNumber__c FROM Case WHERE ConnectContactId__c = '{contact_id}'",
+        "SELECT Id, ReceiptNumber__c, CreatedDate FROM Case "
+        f"WHERE ConnectContactId__c = '{contact_id}'",
     )
-    to_delete = {r["Id"]: r for r in records}
-    for r in fallback:
+    fallback_in_window, fallback_protected = split_cases_by_window(fallback, safe_window_start)
+    for r in fallback_protected:
+        details.append(
+            "実データ保護: ContactId 紐付きだがテスト実行ウィンドウ外のため削除しません "
+            f"(Id={r['Id']}, CreatedDate={r.get('CreatedDate')})"
+        )
+    to_delete = {r["Id"]: r for r in matched}
+    for r in fallback_in_window:
         if r["Id"] not in to_delete:
             details.append(f"取りこぼし Case(ContactId 紐付き・受付番号不一致): {r.get('ReceiptNumber__c')}")
             to_delete[r["Id"]] = r
@@ -235,12 +294,14 @@ def judge_case_created_and_cleanup(cfg, assertion, contact_id, transcript):
     if receipts:
         in_clause = ", ".join(f"'{rn}'" for rn in receipts)
         where_parts.append(f"ReceiptNumber__c IN ({in_clause})")
+    window_literal = safe_window_start.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     count_rows = sf_query(
         cfg,
-        f"SELECT COUNT(Id) total FROM Case WHERE {' OR '.join(where_parts)}",
+        f"SELECT COUNT(Id) total FROM Case WHERE ({' OR '.join(where_parts)}) "
+        f"AND CreatedDate >= {window_literal}",
     )
     remaining = count_rows[0].get("total", -1)
-    details.append(f"削除後 COUNT()={remaining}")
+    details.append(f"削除後 COUNT()={remaining}(ウィンドウ内)")
     if remaining != 0:
         passed = False
     return passed, " / ".join(details)
@@ -259,8 +320,11 @@ def judge_queue_is(cfg, assertion, contact_id, connect):
     return actual == expected, f"転送先キュー: {actual} (期待: {expected})"
 
 
-def judge_scenario(cfg, scenario, contact_id, bot_messages, connect):
-    """シナリオの全 assertion を評価し、(passed, [(desc, ok, detail), ...]) を返す。"""
+def judge_scenario(cfg, scenario, contact_id, bot_messages, connect, window_start):
+    """シナリオの全 assertion を評価し、(passed, [(desc, ok, detail), ...]) を返す。
+
+    window_start: シナリオ開始時刻(UTC aware)。Case 削除の実データ保護ウィンドウに使う。
+    """
     transcript = "\n".join(bot_messages)
     results = []
     for assertion in scenario["assertions"]:
@@ -270,7 +334,7 @@ def judge_scenario(cfg, scenario, contact_id, bot_messages, connect):
                 ok, detail = judge_keywords(assertion, transcript)
             elif kind == "case_created_and_cleanup":
                 ok, detail = judge_case_created_and_cleanup(
-                    cfg, assertion, contact_id, transcript
+                    cfg, assertion, contact_id, transcript, window_start
                 )
             elif kind == "queue_is":
                 ok, detail = judge_queue_is(cfg, assertion, contact_id, connect)
@@ -315,10 +379,13 @@ def main():
     summary = []
     for scenario in scenarios:
         print(f"\n===== {scenario['id']}: {scenario['name']} =====", flush=True)
+        window_start = datetime.now(timezone.utc)
         contact_id, bot_messages = asyncio.run(
             run_chat_scenario(cfg, scenario, connect, participant)
         )
-        passed, results = judge_scenario(cfg, scenario, contact_id, bot_messages, connect)
+        passed, results = judge_scenario(
+            cfg, scenario, contact_id, bot_messages, connect, window_start
+        )
         for kind, ok, detail in results:
             print(f"  [{'PASS' if ok else 'FAIL'}] {kind}: {detail}", flush=True)
         summary.append((scenario["id"], passed, contact_id))

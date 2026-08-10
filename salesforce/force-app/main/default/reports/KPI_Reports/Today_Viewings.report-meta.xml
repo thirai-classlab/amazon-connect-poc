@@ -7,6 +7,9 @@
         <field>ViewingReservation__c.ReservedAt__c</field>
     </columns>
     <columns>
+        <field>ViewingReservation__c.EndAt__c</field>
+    </columns>
+    <columns>
         <field>ViewingReservation__c.Unit__c</field>
     </columns>
     <columns>
@@ -15,14 +18,14 @@
     <columns>
         <field>ViewingReservation__c.KeyHandover__c</field>
     </columns>
-    <description>今後7日以内の予約ステータスの内見予約(KPI: 直近内見予約)</description>
+    <description>今後7日以内の仮予約・確定ステータスの内見予約(KPI: 直近内見予約)</description>
     <filter>
         <criteriaItems>
             <column>ViewingReservation__c.Status__c</column>
             <columnToColumn>false</columnToColumn>
             <isUnlocked>true</isUnlocked>
             <operator>equals</operator>
-            <value>予約</value>
+            <value>仮予約,確定</value>
         </criteriaItems>
     </filter>
     <format>Tabular</format>

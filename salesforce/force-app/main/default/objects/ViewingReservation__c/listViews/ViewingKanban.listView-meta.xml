@@ -6,6 +6,7 @@
     <columns>Unit__c</columns>
     <columns>Broker__c</columns>
     <columns>ReservedAt__c</columns>
+    <columns>EndAt__c</columns>
     <filterScope>Everything</filterScope>
     <label>予約進捗(カンバン用)</label>
 </ListView>

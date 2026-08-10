@@ -6,6 +6,7 @@ bot と会話して、応答内容・Salesforce 起票・キュー転送を機�
 
 > ⚠ 実弾テスト: 本物の Connect インスタンス・Salesforce org(connect-poc)を叩く。
 > create-case シナリオで作成された Case はハーネスが SOQL で特定して**必ず削除**する。
+> 削除は CreatedDate がテスト実行ウィンドウ内(シナリオ開始 − 時計ずれマージン 120 秒以降)の Case に限定し、受付番号捏造で既存の実 Case と一致した場合は削除せず FAIL 報告する。
 
 ## ファイル構成
 
@@ -57,7 +58,7 @@ cd aws/tests/chat-regression
 | `contains_any` | トランスクリプトに keywords のいずれかを含む |
 | `contains_all` | トランスクリプトに keywords をすべて含む |
 | `not_contains` | トランスクリプトに keywords をひとつも含まない(ハルシネーション検出用) |
-| `case_created_and_cleanup` | 応答中の受付番号(`R<yyyyMMdd>-<番号>`)を抽出し、SOQL `WHERE ReceiptNumber__c IN (...)` で Case が期待件数実在することを確認(受付番号ベース照合。`ConnectContactId__c` はセッション解決失敗時 null になり得るため判定に使わない)。判定後、**成否に関わらず受付番号一致分 + ContactId 紐付き分を削除し COUNT()=0 を確認**(0 にならなければ FAIL) |
+| `case_created_and_cleanup` | 応答中の受付番号(`R<yyyyMMdd>-<番号>`)を抽出し、SOQL `WHERE ReceiptNumber__c IN (...)` で Case が期待件数実在することを確認(受付番号ベース照合。`ConnectContactId__c` はセッション解決失敗時 null になり得るため判定に使わない)。判定後、**成否に関わらず受付番号一致分 + ContactId 紐付き分のうち CreatedDate がテスト実行ウィンドウ内の Case のみ削除し COUNT()=0(ウィンドウ内)を確認**(0 にならなければ FAIL)。ウィンドウ外の一致 Case は実データ保護のため削除せず FAIL 扱い |
 | `queue_is` | `describe_contact` の QueueInfo → `describe_queue` で転送先キュー名が期待値と一致 |
 
 ### シナリオ別の期待結果
@@ -73,7 +74,7 @@ cd aws/tests/chat-regression
 ## セッション・データの後始末(ハーネスが自動実行)
 
 - 各セッションは終了時に必ず `disconnect_participant` し、未切断なら `stop_contact` する
-- create-case シナリオの Case は判定成否に関わらず SOQL で特定 → 削除 → `COUNT()=0` を確認する
+- create-case シナリオの Case は判定成否に関わらず SOQL で特定 → CreatedDate ウィンドウ照合 → 削除 → `COUNT()=0` を確認する(ウィンドウ外の実データは削除しない)
 - Escalate シナリオはキュー転送後に顧客側から切断する(有人応答は不要)
 
 ## 既知の制約

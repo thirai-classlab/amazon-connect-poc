@@ -7,6 +7,9 @@
         <field>ViewingReservation__c.ReservedAt__c</field>
     </columns>
     <columns>
+        <field>ViewingReservation__c.EndAt__c</field>
+    </columns>
+    <columns>
         <field>ViewingReservation__c.Broker__c</field>
     </columns>
     <description>内見予約のステータス別件数(KPI: 内見予約状況)</description>

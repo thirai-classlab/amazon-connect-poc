@@ -6,8 +6,9 @@
  * - 各ツールのリクエストビルダーは入力を検証し { action, payload } を返す純関数
  * - ツールスキーマの正は tool-schema.json(Gateway target 登録用)。整合はテストで担保する
  * - faq-search は Apex ではなく Q in Connect(QueryAssistant)を検索する(deps.searchFaq)
- * - create-case の connectContactId は LLM 入力をヒントに qconnect セッションから解決する
- *   (deps.resolveConnectContactId。解決失敗時は null で起票し、起票自体を止めない)
+ * - 書き込み系(create-case / create-viewing)の connectContactId は LLM 入力をヒントに
+ *   qconnect セッションから解決する(deps.resolveConnectContactId。解決失敗時は null で続行し、
+ *   書き込み自体を止めない)
  * - sms-otp は Phase 2 スコープのため NotImplemented スタブ
  *
  * 設計: docs/draft/mcp-agentcore-gateway-update.md §5-2 / docs/draft/bot-architecture-2026.md §2
@@ -21,8 +22,17 @@ export class ToolInputError extends Error {}
 const TOOL_NAME_SEPARATOR = "___";
 const SMS_OTP_TOOL_NAME = "sms-otp";
 const CREATE_CASE_TOOL_NAME = "create-case";
+const CREATE_VIEWING_TOOL_NAME = "create-viewing";
+const VIEWING_SLOTS_TOOL_NAME = "viewing-slots";
 const FAQ_SEARCH_TOOL_NAME = "faq-search";
 const HTTP_BAD_REQUEST = 400;
+
+/**
+ * 書き込み系ツール(connectContactId のセッション解決 + 延長タイムアウト・再試行禁止)。
+ * タイムアウト時は Salesforce 側で書き込みが完了している可能性があるため、
+ * ツール別の「済みの可能性・再実行禁止」メッセージ(WRITE_TIMEOUT_MESSAGES)を返す。
+ */
+const WRITE_TOOL_NAMES = new Set([CREATE_CASE_TOOL_NAME, CREATE_VIEWING_TOOL_NAME]);
 
 /** clientContext.custom からセッション情報を拾うキーのパターン(例: bedrockAgentCoreSessionId) */
 const SESSION_HINT_KEY_PATTERN = /session/i;
@@ -62,6 +72,19 @@ const READ_RETRY_MARGIN_MS = 2000;
 const CREATE_CASE_TIMEOUT_MESSAGE =
   "受付処理に時間がかかっています。受付済みの可能性があるため、同じ内容でこのツールを再実行しないでください。" +
   "お客様には「受付処理に時間がかかっているため、受付状況を確認のうえ担当者からご連絡します」と案内してください。";
+
+const CREATE_VIEWING_TIMEOUT_MESSAGE =
+  "予約処理に時間がかかっています。予約済みの可能性があるため、同じ内容でこのツールを再実行しないでください。" +
+  "お客様には「予約処理に時間がかかっているため、予約状況を確認のうえ担当者からご連絡します」と案内してください。";
+
+/** 書き込み系ツールが Apex 到達後にタイムアウトした場合の応答メッセージ(ツール別) */
+const WRITE_TIMEOUT_MESSAGES = Object.freeze({
+  [CREATE_CASE_TOOL_NAME]: CREATE_CASE_TIMEOUT_MESSAGE,
+  [CREATE_VIEWING_TOOL_NAME]: CREATE_VIEWING_TIMEOUT_MESSAGE,
+});
+
+/** viewing-slots の date(YYYY-MM-DD)パターン(Apex 側 BotViewingService の date 検証と対) */
+const SLOT_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * E.164 電話番号パターン。
@@ -265,6 +288,63 @@ function buildFaqSearchRequest(input) {
   return { action: FAQ_SEARCH_TOOL_NAME, payload: { query: requireString(input, "query") } };
 }
 
+/** viewing-slots: 内見の空き枠照会(unitId、または propertyId / propertyName + 任意 roomNumber) */
+function buildViewingSlotsRequest(input) {
+  const unitId = optString(input, "unitId");
+  const propertyId = optString(input, "propertyId");
+  const propertyName = optString(input, "propertyName");
+  if (unitId === undefined && propertyId === undefined && propertyName === undefined) {
+    throw new ToolInputError("unitId、または propertyId / propertyName のいずれかを指定してください。");
+  }
+  const date = optString(input, "date");
+  if (date !== undefined && !SLOT_DATE_PATTERN.test(date)) {
+    throw new ToolInputError(`date は YYYY-MM-DD 形式(例: 2026-08-11)で指定してください: ${date}`);
+  }
+  return {
+    action: VIEWING_SLOTS_TOOL_NAME,
+    payload: pruneUndefined({
+      unitId,
+      propertyId,
+      propertyName,
+      roomNumber: optString(input, "roomNumber"),
+      date,
+    }),
+  };
+}
+
+/**
+ * create-viewing: 内見の仮予約作成(書き込み系)。
+ * unitId は予約先の特定に必須のため、create-case と違いレコード ID 形式でない値は
+ * 無視せず InputValidationError で弾く(誤った部屋への予約を作らない)。
+ */
+function buildCreateViewingRequest(input) {
+  const unitId = requireString(input, "unitId");
+  if (!SALESFORCE_ID_PATTERN.test(unitId)) {
+    throw new ToolInputError(
+      `unitId はレコード ID 形式(15/18 桁英数)で指定してください(viewing-slots / unit-availability の結果の id を使う): ${unitId}`,
+    );
+  }
+  const startAt = requireString(input, "startAt");
+  if (Number.isNaN(Date.parse(startAt))) {
+    throw new ToolInputError(
+      `startAt は ISO8601 形式(例: 2026-08-11T15:00:00+09:00)で指定してください: ${startAt}`,
+    );
+  }
+  return {
+    action: CREATE_VIEWING_TOOL_NAME,
+    payload: pruneUndefined({
+      // LLM 入力の connectContactId はセッション特定のヒント(省略可)。
+      // dispatchTool が qconnect セッション解決後の実 ContactId に差し替える
+      connectContactId: optString(input, "connectContactId"),
+      unitId,
+      startAt,
+      visitorName: optString(input, "visitorName"),
+      visitorPhone: optString(input, "visitorPhone"),
+      channel: optString(input, "channel"),
+    }),
+  };
+}
+
 const REQUEST_BUILDERS = Object.freeze({
   identify: buildIdentifyRequest,
   "unit-availability": buildUnitAvailabilityRequest,
@@ -272,6 +352,8 @@ const REQUEST_BUILDERS = Object.freeze({
   "send-doc": buildSendDocRequest,
   "rent-status": buildRentStatusRequest,
   "property-rule": buildPropertyRuleRequest,
+  [VIEWING_SLOTS_TOOL_NAME]: buildViewingSlotsRequest,
+  [CREATE_VIEWING_TOOL_NAME]: buildCreateViewingRequest,
   [FAQ_SEARCH_TOOL_NAME]: buildFaqSearchRequest,
   [SMS_OTP_TOOL_NAME]: buildSmsOtpRequest,
 });
@@ -371,22 +453,22 @@ async function callReadWithRetry(toolName, callOnce, getRemainingTimeMs) {
 }
 
 /**
- * create-case の connectContactId をセッション解決する(失敗しても throw しない)。
- * clientContext 由来のセッションヒントを先頭、LLM 入力のヒントを末尾に渡す。
+ * 書き込み系ツール(create-case / create-viewing)の connectContactId をセッション解決する
+ * (失敗しても throw しない)。clientContext 由来のセッションヒントを先頭、LLM 入力のヒントを末尾に渡す。
  *
  * @returns {Promise<string|null>} 解決した実 Connect ContactId(失敗時 null)
  */
-async function resolveContactIdSafely({ resolveConnectContactId, sessionHints }, llmHint) {
+async function resolveContactIdSafely(toolName, { resolveConnectContactId, sessionHints }, llmHint) {
   const hints = [...(sessionHints ?? []), ...(llmHint === undefined ? [] : [llmHint])];
   if (typeof resolveConnectContactId !== "function") {
-    console.error("create-case: resolveConnectContactId 未注入のため connectContactId=null で起票します");
+    console.error(`${toolName}: resolveConnectContactId 未注入のため connectContactId=null で続行します`);
     return null;
   }
   try {
     return await resolveConnectContactId({ hints });
   } catch (error) {
-    // 解決失敗で起票を止めない(ConnectContactId__c は null で起票する)
-    console.error("create-case: セッション解決で例外(null で起票します):", error);
+    // 解決失敗で書き込みを止めない(ConnectContactId__c は null で登録する)
+    console.error(`${toolName}: セッション解決で例外(null で続行します):`, error);
     return null;
   }
 }
@@ -446,18 +528,18 @@ export async function dispatchTool(toolName, input, deps) {
     return { success: true, data };
   }
 
-  const isCreateCase = toolName === CREATE_CASE_TOOL_NAME;
-  if (isCreateCase) {
+  const isWriteTool = WRITE_TOOL_NAMES.has(toolName);
+  if (isWriteTool) {
     const { connectContactId: llmHint, ...payloadRest } = request.payload;
-    const resolved = await resolveContactIdSafely(deps, llmHint);
+    const resolved = await resolveContactIdSafely(toolName, deps, llmHint);
     request = {
       ...request,
       payload: pruneUndefined({ ...payloadRest, connectContactId: resolved ?? undefined }),
     };
   }
   try {
-    // 読み取り系は 9 秒 + タイムアウト時 1 回だけ再試行(書き込み系 create-case は 15 秒・再試行禁止)
-    const { status, envelope } = isCreateCase
+    // 読み取り系は 9 秒 + タイムアウト時 1 回だけ再試行(書き込み系 create-case / create-viewing は 15 秒・再試行禁止)
+    const { status, envelope } = isWriteTool
       ? await callBotApi(request.action, request.payload, {
           fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS,
         })
@@ -468,16 +550,16 @@ export async function dispatchTool(toolName, input, deps) {
         );
     return toToolResponse(status, envelope);
   } catch (error) {
-    // create-case が Apex 到達後に中断した場合のみ「受付済みの可能性」を返す。
-    // トークン取得フェーズ(起票前で安全)や照会系ツールのタイムアウトは
+    // 書き込み系が Apex 到達後に中断した場合のみ「済みの可能性」を返す。
+    // トークン取得フェーズ(書き込み前で安全)や照会系ツールのタイムアウトは
     // index.mjs の汎用タイムアウト処理(再試行案内)に任せる。
-    const isAmbiguousCreateCaseTimeout =
-      isCreateCase &&
+    const isAmbiguousWriteTimeout =
+      isWriteTool &&
       error?.name === "TimeoutError" &&
       error.salesforcePhase === SALESFORCE_APEX_CALL_PHASE;
-    if (isAmbiguousCreateCaseTimeout) {
-      console.error("create-case timed out after reaching Salesforce (outcome unknown):", error);
-      return { success: false, error: CREATE_CASE_TIMEOUT_MESSAGE, errorType: "TimeoutError" };
+    if (isAmbiguousWriteTimeout) {
+      console.error(`${toolName} timed out after reaching Salesforce (outcome unknown):`, error);
+      return { success: false, error: WRITE_TIMEOUT_MESSAGES[toolName], errorType: "TimeoutError" };
     }
     throw error;
   }

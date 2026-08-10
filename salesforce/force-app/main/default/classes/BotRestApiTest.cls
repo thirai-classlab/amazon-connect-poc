@@ -127,6 +127,46 @@ private class BotRestApiTest {
     }
 
     @IsTest
+    static void doPostViewingSlotsReturnsDays() {
+        Unit__c unit = [SELECT Id FROM Unit__c LIMIT 1];
+        Date target = Date.today().addDays(10);
+        String dateParam = Datetime.newInstanceGmt(target, Time.newInstance(0, 0, 0, 0)).formatGmt('yyyy-MM-dd');
+
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'viewing-slots',
+            '{ "unitId": "' + unit.Id + '", "date": "' + dateParam + '" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(true, data.get('found'), '部屋が特定されること');
+        System.assertEquals(1, ((List<Object>) data.get('days')).size(), '指定日 1 日分の空き枠が返ること');
+    }
+
+    @IsTest
+    static void doPostCreateViewingReturnsReservationNumber() {
+        Unit__c unit = [SELECT Id FROM Unit__c LIMIT 1];
+        Date target = Date.today().addDays(10);
+        String startAt = Datetime.newInstanceGmt(target, Time.newInstance(15, 0, 0, 0))
+            .addHours(-9)
+            .formatGmt('yyyy-MM-dd\'T\'HH:mm:ss\'Z\'');
+
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'create-viewing',
+            '{ "unitId": "' + unit.Id + '", "startAt": "' + startAt + '", "visitorName": "REST テスト", "channel": "chat" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(true, data.get('created'), '仮予約が作成されること');
+        System.assert(String.valueOf(data.get('reservationNumber')).startsWith('VR-'), '予約番号: ' + data.get('reservationNumber'));
+    }
+
+    @IsTest
     static void doPostUnknownActionReturnsError() {
         Test.startTest();
         Map<String, Object> envelope = invokePost('unknown-action', '{}');

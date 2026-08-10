@@ -25,7 +25,8 @@ const MOCK_RESERVATIONS = [
         unitName: '101号室',
         roomNumber: '101',
         reservedAt: isoAt(10, 10),
-        status: '予約',
+        endAt: isoAt(10, 11),
+        status: '仮予約',
         brokerName: '仲介A',
         keyHandover: '現地キーボックス'
     },
@@ -35,8 +36,9 @@ const MOCK_RESERVATIONS = [
         unitId: 'a05xx0000000002AAA',
         unitName: '202号室',
         roomNumber: '202',
-        reservedAt: isoAt(11, 14),
-        status: '実施',
+        reservedAt: isoAt(11, 13),
+        endAt: isoAt(11, 14),
+        status: '確定',
         brokerName: null,
         keyHandover: null
     },
@@ -47,6 +49,19 @@ const MOCK_RESERVATIONS = [
         unitName: '303号室',
         roomNumber: '303',
         reservedAt: isoAt(12, 15),
+        endAt: isoAt(12, 16),
+        status: '実施済',
+        brokerName: null,
+        keyHandover: null
+    },
+    {
+        id: 'a0Axx0000000004AAA',
+        name: 'VR-0004',
+        unitId: 'a05xx0000000004AAA',
+        unitName: '404号室',
+        roomNumber: '404',
+        reservedAt: isoAt(13, 16),
+        endAt: null,
         status: 'キャンセル',
         brokerName: null,
         keyHandover: null
@@ -94,17 +109,21 @@ describe('c-viewing-calendar', () => {
         expect(label.textContent).toBe(`${YEAR}年${MONTH}月`);
     });
 
-    it('予約チップがステータス別クラスで描画され、クリックでレコードへ遷移する', async () => {
+    it('予約チップが 4 ステータス別クラス + 開始-終了ラベルで描画され、クリックでレコードへ遷移する', async () => {
         const element = await createCalendar();
         const navigateHandler = jest.fn();
         element.addEventListener('navigate', navigateHandler);
 
         const chips = element.shadowRoot.querySelectorAll('button.chip');
-        expect(chips.length).toBe(3);
-        expect(element.shadowRoot.querySelectorAll('button.chip.status-reserved').length).toBe(1);
+        expect(chips.length).toBe(4);
+        expect(element.shadowRoot.querySelectorAll('button.chip.status-provisional').length).toBe(1);
+        expect(element.shadowRoot.querySelectorAll('button.chip.status-confirmed').length).toBe(1);
         expect(element.shadowRoot.querySelectorAll('button.chip.status-done').length).toBe(1);
         expect(element.shadowRoot.querySelectorAll('button.chip.status-cancelled').length).toBe(1);
+        expect(chips[0].textContent).toContain('10:00-11:00');
         expect(chips[0].textContent).toContain('101');
+        // endAt null は開始 +1 時間で表示される(16:00 開始 → 16:00-17:00)
+        expect(chips[3].textContent).toContain('16:00-17:00');
 
         chips[0].click();
         expect(navigateHandler).toHaveBeenCalledTimes(1);

@@ -8,10 +8,12 @@ const DAYS_PER_WEEK = 7;
 const VIEW_MONTH = 'month';
 const VIEW_WEEK = 'week';
 const STATUS_CLASS_MAP = {
-    予約: 'status-reserved',
-    実施: 'status-done',
+    仮予約: 'status-provisional',
+    確定: 'status-confirmed',
+    実施済: 'status-done',
     キャンセル: 'status-cancelled'
 };
+const DEFAULT_DURATION_MS = 60 * 60 * 1000;
 
 function startOfDay(date) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -166,11 +168,14 @@ export default class ViewingCalendar extends NavigationMixin(LightningElement) {
         const map = {};
         records.forEach((record) => {
             const reservedAt = new Date(record.reservedAt);
+            const endAt = record.endAt
+                ? new Date(record.endAt)
+                : new Date(reservedAt.getTime() + DEFAULT_DURATION_MS);
             const dateKey = toDateKey(reservedAt);
             const statusClass = STATUS_CLASS_MAP[record.status] || 'status-other';
             const chip = {
                 id: record.id,
-                label: `${toTimeLabel(reservedAt)} ${record.roomNumber || record.unitName}`,
+                label: `${toTimeLabel(reservedAt)}-${toTimeLabel(endAt)} ${record.roomNumber || record.unitName}`,
                 chipClass: `chip ${statusClass}`,
                 title: `${record.name} / ${record.unitName} / ${record.status}${record.brokerName ? ' / ' + record.brokerName : ''}`
             };

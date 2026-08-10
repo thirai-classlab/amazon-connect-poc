@@ -89,7 +89,7 @@ resource "aws_bedrockagentcore_gateway" "mcp" {
 resource "aws_bedrockagentcore_gateway_target" "mcp_server" {
   gateway_identifier = aws_bedrockagentcore_gateway.mcp.gateway_id
   name               = "mcp-server"
-  description        = "Lambda target exposing Salesforce/Q-in-Connect-backed tools: identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search / sms-otp"
+  description        = "Lambda target exposing Salesforce/Q-in-Connect-backed tools: identify / unit-availability / create-case / send-doc / rent-status / property-rule / viewing-slots / create-viewing / faq-search / sms-otp"
 
   # Lambda target の outbound auth は Gateway 実行ロール(SigV4 不要の IAM ロール認証)
   credential_provider_configuration {

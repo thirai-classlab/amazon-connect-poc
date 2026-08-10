@@ -98,10 +98,10 @@ describe("extractToolName", () => {
 });
 
 describe("tool-schema.json とディスパッチ表の整合", () => {
-  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(8 ツール)", () => {
+  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(10 ツール)", () => {
     const schemaNames = toolSchema.map((def) => def.name).sort();
     const dispatchNames = [...TOOL_NAMES].sort();
-    assert.equal(schemaNames.length, 8);
+    assert.equal(schemaNames.length, 10);
     assert.deepEqual(schemaNames, dispatchNames);
   });
 
@@ -134,6 +134,10 @@ describe("tool-schema.json とディスパッチ表の整合", () => {
     assert.deepEqual(requiredByName["rent-status"], ["contactId"]);
     // property-rule は propertyId / contactId のどちらか(相関必須は Lambda ビルダーで検証)
     assert.deepEqual(requiredByName["property-rule"], []);
+    // viewing-slots は unitId / propertyId / propertyName のいずれか(相関必須は Lambda ビルダーで検証)
+    assert.deepEqual(requiredByName["viewing-slots"], []);
+    // create-viewing の connectContactId はセッション解決するため必須から外す(create-case と同方式)
+    assert.deepEqual(requiredByName["create-viewing"], ["startAt", "unitId"]);
   });
 });
 
@@ -243,6 +247,54 @@ describe("tool-schema.json: create-case 受付番号ハルシネーション対�
       description.includes("duplicate"),
       "二重起票時は既存 Case が duplicate=true で返る挙動を明記する",
     );
+  });
+});
+
+describe("tool-schema.json: viewing-slots(内見空き枠照会)", () => {
+  test("description は空き枠・30 分粒度・営業時間・応答値のみ案内を明記する", () => {
+    const description = findToolDef("viewing-slots").description;
+    assert.match(description, /空き枠/);
+    assert.match(description, /30 分/);
+    assert.match(description, /10:00/);
+    assert.ok(
+      description.includes("times にある時刻だけを案内"),
+      "空き枠はツール応答の times の値のみ案内(埋まっている時間の発話禁止)を明記する",
+    );
+  });
+
+  test("date の description は YYYY-MM-DD 形式を明記する", () => {
+    const def = findToolDef("viewing-slots");
+    assert.match(def.inputSchema.properties.date.description, /YYYY-MM-DD/);
+  });
+});
+
+describe("tool-schema.json: create-viewing(内見仮予約・予約番号ハルシネーション対策)", () => {
+  test("description は仮予約・reservationNumber のみ・conflict/duplicate 挙動を明記する", () => {
+    const description = findToolDef("create-viewing").description;
+    assert.match(description, /仮予約/);
+    assert.ok(
+      description.includes("reservationNumber の値のみ"),
+      "顧客に伝える予約番号はツール応答の reservationNumber のみと明記する",
+    );
+    assert.ok(
+      description.includes("受け取る前に予約番号を口にしてはならない"),
+      "ツール応答の受領前に番号を発話・生成しない旨を明記する",
+    );
+    assert.ok(description.includes("conflict"), "衝突時は conflict=true + 代替枠の挙動を明記する");
+    assert.ok(description.includes("duplicate"), "再送時は duplicate=true の挙動を明記する");
+  });
+
+  test("connectContactId の description は『そのまま渡す・省略可』を明記する(create-case と同方式)", () => {
+    const description = findToolDef("create-viewing").inputSchema.properties.connectContactId.description;
+    assert.match(description, /そのまま渡す/);
+    assert.match(description, /省略可/);
+  });
+
+  test("channel の description は viewing 用チャネル(voice / chat / phone / web / manual)を列挙する", () => {
+    const description = findToolDef("create-viewing").inputSchema.properties.channel.description;
+    for (const value of ["voice", "chat", "phone", "web", "manual"]) {
+      assert.ok(description.includes(value), `channel description に "${value}" を列挙`);
+    }
   });
 });
 
@@ -789,6 +841,7 @@ describe("dispatchTool: 読み取り系タイムアウト再試行(コールド 
     ["identify", { phoneE164: "+819012345678" }],
     ["unit-availability", { propertyName: "サンプルコート" }],
     ["send-doc", { unitId: "a01XX0000001BBB" }],
+    ["viewing-slots", { unitId: "a01XX0000001BBB" }],
   ];
 
   function newTimeoutError() {
@@ -1093,6 +1146,247 @@ describe("extractSessionHints", () => {
     };
 
     assert.deepEqual(extractSessionHints(context), ["arn:sess"]);
+  });
+});
+
+describe("dispatchTool: viewing-slots", () => {
+  test("unitId + date を読み取りタイムアウトで Apex に渡す", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "viewing-slots",
+      { unitId: "a01XX0000001BBB", date: "2026-08-11" },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0], {
+      action: "viewing-slots",
+      payload: { unitId: "a01XX0000001BBB", date: "2026-08-11" },
+      options: { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS },
+    });
+  });
+
+  test("propertyName + roomNumber(数値は文字列化)でも呼び出せる", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool(
+      "viewing-slots",
+      { propertyName: "サンライズ渋谷", roomNumber: 101 },
+      { callBotApi: fn },
+    );
+    assert.deepEqual(calls[0].payload, { propertyName: "サンライズ渋谷", roomNumber: "101" });
+  });
+
+  test("unitId / propertyId / propertyName いずれも無い場合は InputValidationError(Apex は呼ばない)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool("viewing-slots", { date: "2026-08-11" }, { callBotApi: fn });
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /unitId/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("date が YYYY-MM-DD 形式でない場合は InputValidationError", async () => {
+    for (const date of ["あした", "2026/08/11", "2026-8-11"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const result = await dispatchTool(
+        "viewing-slots",
+        { unitId: "a01XX0000001BBB", date },
+        { callBotApi: fn },
+      );
+      assert.equal(result.errorType, "InputValidationError", `date=${date}`);
+      assert.match(result.error, /date/);
+      assert.equal(calls.length, 0, `date=${date}`);
+    }
+  });
+
+  test("date 省略時は date をペイロードに含めない(Apex 側で向こう 7 日)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    await dispatchTool("viewing-slots", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
+    assert.equal("date" in calls[0].payload, false);
+  });
+
+  test("読み取り系のため resolver は呼ばない", async () => {
+    const { fn } = createCallBotApiMock();
+    const calls = [];
+    const resolver = async (args) => {
+      calls.push(args);
+      return "resolved";
+    };
+    await dispatchTool("viewing-slots", { unitId: "a01XX0000001BBB" }, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver,
+    });
+    assert.equal(calls.length, 0);
+  });
+});
+
+describe("dispatchTool: create-viewing", () => {
+  const FULL_INPUT = {
+    connectContactId: "contact-abc",
+    unitId: "a01XX0000001BBB",
+    startAt: "2026-08-11T15:00:00+09:00",
+    visitorName: "内見花子",
+    visitorPhone: "080-1234-5678",
+    channel: "voice",
+  };
+
+  function createResolverMock(resolved = "resolved-contact-id") {
+    const calls = [];
+    const fn = async (args) => {
+      calls.push(args);
+      return resolved;
+    };
+    return { fn, calls };
+  }
+
+  test("connectContactId をセッション解決値に差し替え、書き込みタイムアウトで Apex に渡す", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const resolver = createResolverMock("resolved-contact-id");
+
+    await dispatchTool("create-viewing", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+    });
+
+    assert.deepEqual(calls[0], {
+      action: "create-viewing",
+      payload: { ...FULL_INPUT, connectContactId: "resolved-contact-id" },
+      options: { fetchTimeoutMs: CREATE_CASE_FETCH_TIMEOUT_MS },
+    });
+  });
+
+  test("解決時は clientContext 由来のセッションヒントを先頭に、LLM 入力をヒント末尾に渡す", async () => {
+    const { fn } = createCallBotApiMock();
+    const resolver = createResolverMock();
+
+    await dispatchTool("create-viewing", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+      sessionHints: ["ctx-session-1"],
+    });
+
+    assert.deepEqual(resolver.calls, [{ hints: ["ctx-session-1", "contact-abc"] }]);
+  });
+
+  test("解決失敗(null)時は connectContactId を省いて予約する(予約自体は成功させる)", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const resolver = createResolverMock(null);
+
+    const result = await dispatchTool("create-viewing", FULL_INPUT, {
+      callBotApi: fn,
+      resolveConnectContactId: resolver.fn,
+    });
+
+    assert.equal(result.success, true);
+    assert.equal("connectContactId" in calls[0].payload, false);
+  });
+
+  test("unitId がレコード ID 形式でない場合は InputValidationError(必須項目のため無視せず弾く)", async () => {
+    for (const unitId of ["101", "a01XX000", "a01XX0000001BBB-2"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const result = await dispatchTool(
+        "create-viewing",
+        { ...FULL_INPUT, unitId },
+        { callBotApi: fn },
+      );
+      assert.equal(result.errorType, "InputValidationError", `unitId=${unitId}`);
+      assert.match(result.error, /unitId/);
+      assert.equal(calls.length, 0, `unitId=${unitId}`);
+    }
+  });
+
+  test("startAt が ISO8601 として解釈できない場合は InputValidationError", async () => {
+    const { fn, calls } = createCallBotApiMock();
+    const result = await dispatchTool(
+      "create-viewing",
+      { ...FULL_INPUT, startAt: "あした 15 時" },
+      { callBotApi: fn },
+    );
+    assert.equal(result.errorType, "InputValidationError");
+    assert.match(result.error, /startAt/);
+    assert.equal(calls.length, 0);
+  });
+
+  test("unitId / startAt 欠落は InputValidationError(resolver も Apex も呼ばない)", async () => {
+    for (const missingKey of ["unitId", "startAt"]) {
+      const { fn, calls } = createCallBotApiMock();
+      const resolver = createResolverMock();
+      const input = { ...FULL_INPUT };
+      delete input[missingKey];
+      const result = await dispatchTool("create-viewing", input, {
+        callBotApi: fn,
+        resolveConnectContactId: resolver.fn,
+      });
+      assert.equal(result.errorType, "InputValidationError", `missing=${missingKey}`);
+      assert.equal(calls.length, 0);
+      assert.equal(resolver.calls.length, 0);
+    }
+  });
+
+  test("予約成功(実 Apex 形状: reservationNumber / conflict / alternatives)の data を透過する", async () => {
+    const apexData = {
+      created: true,
+      duplicate: false,
+      conflict: false,
+      reservationId: "a0AXX0000001AAA",
+      reservationNumber: "VR-0061",
+      date: "2026-08-11",
+      startTime: "15:00",
+      endTime: "15:30",
+      status: "仮予約",
+      alternatives: [],
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool("create-viewing", FULL_INPUT, { callBotApi: fn });
+    assert.deepEqual(result, { success: true, data: apexData });
+  });
+
+  test("Apex 呼び出しフェーズのタイムアウトは『予約済みの可能性・再実行しない』の構造化エラーで返す", async () => {
+    const failing = async () => {
+      const error = new Error("The operation was aborted due to timeout");
+      error.name = "TimeoutError";
+      error.salesforcePhase = "apexCall";
+      throw error;
+    };
+
+    const result = await dispatchTool("create-viewing", FULL_INPUT, { callBotApi: failing });
+
+    assert.equal(result.success, false);
+    assert.equal(result.errorType, "TimeoutError");
+    assert.match(result.error, /予約済みの可能性/);
+    assert.match(result.error, /再実行しないでください/);
+  });
+
+  test("トークン取得フェーズのタイムアウト(予約前)は伝播させ汎用タイムアウト処理に任せる", async () => {
+    const failing = async () => {
+      const error = new Error("The operation was aborted due to timeout");
+      error.name = "TimeoutError";
+      throw error;
+    };
+
+    await assert.rejects(
+      dispatchTool("create-viewing", FULL_INPUT, { callBotApi: failing }),
+      (error) => error.name === "TimeoutError",
+    );
+  });
+
+  test("create-viewing は残り時間が十分でもタイムアウトを再試行しない(書き込み系・二重予約防止)", async () => {
+    const calls = [];
+    const fn = async (...args) => {
+      calls.push(args);
+      const error = new Error("The operation was aborted due to timeout");
+      error.name = "TimeoutError";
+      throw error;
+    };
+
+    await assert.rejects(
+      dispatchTool("create-viewing", FULL_INPUT, {
+        callBotApi: fn,
+        getRemainingTimeMs: () => 20000,
+      }),
+      (error) => error.name === "TimeoutError",
+    );
+    assert.equal(calls.length, 1);
   });
 });
 

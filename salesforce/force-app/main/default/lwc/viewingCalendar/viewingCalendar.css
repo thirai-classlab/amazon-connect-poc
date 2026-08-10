@@ -69,7 +69,12 @@
     color: #ffffff;
 }
 
-.status-reserved {
+.status-provisional {
+    background: #fcc003;
+    color: #181818;
+}
+
+.status-confirmed {
     background: #0176d3;
 }
 
