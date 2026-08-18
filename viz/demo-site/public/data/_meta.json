@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-08-17T08:57:11.693Z",
+  "org": "connect-poc",
+  "method": "masked-snapshot (case C)",
+  "counts": {
+    "properties": 8,
+    "units": 60,
+    "faqs": 3,
+    "reservations": 63,
+    "inquiries": 12
+  }
+}

@@ -20,6 +20,12 @@
 /** Q in Connect セッションデータのキー(AI プロンプト側 {{$.Custom.callerPhoneNumber}} と対) */
 export const SESSION_DATA_KEY = "callerPhoneNumber";
 
+/** チャネルモードのキー(AI プロンプト側 {{$.Custom.channelMode}} と対。任意) */
+export const CHANNEL_MODE_KEY = "channelMode";
+
+/** channelMode の許可パターン('broker' 等の短い英字のみ。不正値は登録スキップ) */
+export const CHANNEL_MODE_PATTERN = /^[A-Za-z]{1,16}$/;
+
 /** E.164 電話番号パターン(mcp-server/tools.mjs・Apex BotIdentifyService と同一) */
 export const E164_PATTERN = /^\+[1-9][0-9]{6,14}$/;
 
@@ -56,38 +62,68 @@ export function parseSessionArn(arn) {
 
 /**
  * Connect フローイベントから UpdateSessionData 入力を組み立てる(純関数)。
- * 発信者番号は Parameters.callerPhoneNumber を優先し、
- * 無ければ ContactData.CustomerEndpoint.Address にフォールバックする。
+ *
+ * callerPhoneNumber と channelMode は独立に評価し、有効なものだけを data 配列へ追加する:
+ * - callerPhoneNumber: Parameters.callerPhoneNumber を優先し、無ければ
+ *   ContactData.CustomerEndpoint.Address にフォールバック。E.164 のときのみ登録。
+ * - channelMode(任意キー): 'broker' 等の短い英字のときのみ登録。発信者番号の有無に
+ *   依存しない(チャット仲介や匿名/非通知 broker 通話でも channelMode を残すための修正)。
+ *
+ * 両方とも無効(登録対象ゼロ)、または wisdomSessionArn が不正なときだけ全体をスキップする。
  *
  * @param {object} event Connect の Invoke AWS Lambda function イベント
- * @returns {{ skip: false, input: object, phoneE164: string } | { skip: true, reason: string }}
+ * @returns {{ skip: false, input: object, phoneE164: string | null, channelMode: string | null } | { skip: true, reason: string }}
  */
 export function buildSessionDataRequest(event) {
   const details = event?.Details ?? {};
   const parameters = details.Parameters ?? {};
   const rawPhone =
     parameters.callerPhoneNumber ?? details.ContactData?.CustomerEndpoint?.Address ?? "";
-  const phoneE164 = String(rawPhone).trim();
+  const rawPhoneE164 = String(rawPhone).trim();
   const sessionArn = String(parameters.wisdomSessionArn ?? "").trim();
 
   const session = parseSessionArn(sessionArn);
   if (session === null) {
     return { skip: true, reason: `wisdomSessionArn が不正です: ${sessionArn}` };
   }
-  if (!E164_PATTERN.test(phoneE164)) {
+
+  const data = [];
+
+  // callerPhoneNumber: 有効な E.164 のときだけ登録(anonymous / 非通知 / チャット未設定は登録しない)
+  const phoneE164 = E164_PATTERN.test(rawPhoneE164) ? rawPhoneE164 : null;
+  if (phoneE164 !== null) {
+    data.push({ key: SESSION_DATA_KEY, value: { stringValue: phoneE164 } });
+  }
+
+  // channelMode: 有効な短い英字のときだけ登録(発信者番号の有無に依存しない)
+  const rawChannelMode = String(parameters.channelMode ?? "").trim();
+  const channelMode = CHANNEL_MODE_PATTERN.test(rawChannelMode) ? rawChannelMode : null;
+  if (rawChannelMode !== "" && channelMode === null) {
+    console.warn(
+      `qic-session-data: channelMode が短い英字ではないため登録をスキップします: ${rawChannelMode}`,
+    );
+  }
+  if (channelMode !== null) {
+    data.push({ key: CHANNEL_MODE_KEY, value: { stringValue: channelMode } });
+  }
+
+  // callerPhoneNumber も channelMode も無効なら登録対象が無いので全体スキップ
+  if (data.length === 0) {
     return {
       skip: true,
-      reason: `発信者番号が E.164 形式ではないため登録をスキップします: ${phoneE164}`,
+      reason: `登録対象がありません(発信者番号が E.164 形式でなく channelMode も無効): callerPhoneNumber=${rawPhoneE164}, channelMode=${rawChannelMode}`,
     };
   }
+
   return {
     skip: false,
     phoneE164,
+    channelMode,
     input: {
       assistantId: session.assistantId,
       sessionId: session.sessionId,
       namespace: "Custom",
-      data: [{ key: SESSION_DATA_KEY, value: { stringValue: phoneE164 } }],
+      data,
     },
   };
 }
@@ -107,10 +143,19 @@ export function createHandler({ sendCommand = defaultSendCommand } = {}) {
     }
     try {
       await sendCommand("UpdateSessionData", request.input);
+      const registeredKeys = request.input.data.map((entry) => entry.key).join(", ");
       console.log(
-        `qic-session-data: UpdateSessionData OK (sessionId=${request.input.sessionId}, ${SESSION_DATA_KEY}=${request.phoneE164})`,
+        `qic-session-data: UpdateSessionData OK (sessionId=${request.input.sessionId}, keys=[${registeredKeys}])`,
       );
-      return { success: "true", [SESSION_DATA_KEY]: request.phoneE164 };
+      // STRING_MAP 互換のフラットな応答。登録したキーだけを返す(未登録は含めない)
+      const response = { success: "true" };
+      if (request.phoneE164 !== null) {
+        response[SESSION_DATA_KEY] = request.phoneE164;
+      }
+      if (request.channelMode !== null) {
+        response[CHANNEL_MODE_KEY] = request.channelMode;
+      }
+      return response;
     } catch (error) {
       // フローを止めない(エラーでも Lex へ進み、AI は番号なしの応対にフォールバック)
       console.error("qic-session-data: UpdateSessionData failed:", error);

@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { ReservationWeekView } from "@/components/reservation-week-view"
-import { TENANT_PHONE_DISPLAY, TENANT_PHONE_TEL } from "@/components/phone-cta"
+import { BROKER_PHONE_DISPLAY, BROKER_PHONE_TEL } from "@/components/phone-cta"
 import { propertyImages } from "@/data/property-images"
 import { reservationsForProperty } from "@/data/reservations"
 import { roomImage } from "@/data/room-images"
@@ -20,6 +20,7 @@ import { openChatWidget } from "@/lib/connect-widget"
 import { formatShortDate, formatYen } from "@/lib/format"
 import { vacantRooms } from "@/lib/property"
 import { useChatReadiness } from "@/lib/use-chat-ready"
+import { useReservations } from "@/lib/use-domain-data"
 import { cn } from "@/lib/utils"
 import type { DocumentKind, Property } from "@/types"
 
@@ -248,7 +249,8 @@ export function PropertyDetailDialog({ property: activeProperty, onClose }: Prop
 /** 内見予約状況セクション: 週表示 + AI 予約 CTA */
 function ReservationSection({ property, onClose }: { property: Property; onClose: () => void }) {
   const chatReadiness = useChatReadiness()
-  const propertyReservations = reservationsForProperty(property.id)
+  const reservations = useReservations()
+  const propertyReservations = reservationsForProperty(reservations, property.id)
 
   const handleChat = () => {
     openChatWidget()
@@ -272,9 +274,9 @@ function ReservationSection({ property, onClose }: { property: Property; onClose
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button asChild size="sm" className="gap-1.5 rounded-full bg-brand-navy font-bold hover:bg-brand-navy/90">
-            <a href={TENANT_PHONE_TEL}>
+            <a href={BROKER_PHONE_TEL}>
               <Phone className="size-3.5" aria-hidden="true" />
-              電話で予約 {TENANT_PHONE_DISPLAY}
+              電話で予約 {BROKER_PHONE_DISPLAY}
             </a>
           </Button>
           {chatReadiness === "ready" && (

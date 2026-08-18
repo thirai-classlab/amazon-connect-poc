@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 
 import {
   SESSION_DATA_KEY,
+  CHANNEL_MODE_KEY,
   parseSessionArn,
   buildSessionDataRequest,
   createHandler,
@@ -86,6 +87,99 @@ describe("buildSessionDataRequest", () => {
   });
 });
 
+describe("buildSessionDataRequest: channelMode(任意キー)", () => {
+  const baseParameters = { callerPhoneNumber: "+818012345678", wisdomSessionArn: SESSION_ARN };
+
+  test("channelMode が有効な短い英字なら callerPhoneNumber と同じ data 配列に登録する", () => {
+    const request = buildSessionDataRequest(
+      connectEvent({ parameters: { ...baseParameters, channelMode: "broker" } }),
+    );
+    assert.equal(request.skip, false);
+    assert.deepEqual(request.input.data, [
+      { key: SESSION_DATA_KEY, value: { stringValue: "+818012345678" } },
+      { key: CHANNEL_MODE_KEY, value: { stringValue: "broker" } },
+    ]);
+  });
+
+  test("channelMode 欠落時は従来どおり callerPhoneNumber のみ登録する", () => {
+    const request = buildSessionDataRequest(connectEvent({ parameters: baseParameters }));
+    assert.equal(request.skip, false);
+    assert.deepEqual(request.input.data, [
+      { key: SESSION_DATA_KEY, value: { stringValue: "+818012345678" } },
+    ]);
+  });
+
+  test("channelMode が空値なら channelMode の登録をスキップする", () => {
+    for (const empty of ["", "   "]) {
+      const request = buildSessionDataRequest(
+        connectEvent({ parameters: { ...baseParameters, channelMode: empty } }),
+      );
+      assert.equal(request.skip, false);
+      assert.deepEqual(
+        request.input.data.map((d) => d.key),
+        [SESSION_DATA_KEY],
+        `channelMode=${JSON.stringify(empty)} は登録しない`,
+      );
+    }
+  });
+
+  test("channelMode が短い英字以外(記号・数字・和文・過長)なら channelMode の登録をスキップする", () => {
+    const invalidValues = ["broker-1", "broker mode", "123", "ブローカー", "a".repeat(17)];
+    for (const invalid of invalidValues) {
+      const request = buildSessionDataRequest(
+        connectEvent({ parameters: { ...baseParameters, channelMode: invalid } }),
+      );
+      assert.equal(request.skip, false, `channelMode=${JSON.stringify(invalid)} でも電話番号登録は継続`);
+      assert.deepEqual(
+        request.input.data.map((d) => d.key),
+        [SESSION_DATA_KEY],
+        `channelMode=${JSON.stringify(invalid)} は登録しない`,
+      );
+    }
+  });
+
+  test("channelMode が有効なら callerPhoneNumber が無くても channelMode だけを登録する(チャット仲介)", () => {
+    // チャットは発信者番号が存在せず HostedWidget-channelMode 属性で channelMode='broker' だけが来る。
+    // 発信者番号の有無に依存せず channelMode を登録できること(監査 B1 の是正)。
+    const request = buildSessionDataRequest(
+      connectEvent({ parameters: { wisdomSessionArn: SESSION_ARN, channelMode: "broker" } }),
+    );
+    assert.equal(request.skip, false);
+    assert.deepEqual(request.input.data, [
+      { key: CHANNEL_MODE_KEY, value: { stringValue: "broker" } },
+    ]);
+  });
+
+  test("channelMode が有効なら callerPhoneNumber が anonymous(非通知 broker)でも channelMode だけを登録する", () => {
+    // 匿名/非通知発信の broker 通話(監査 B3)。callerPhoneNumber は登録せず channelMode は残す。
+    const request = buildSessionDataRequest(
+      connectEvent({ parameters: { callerPhoneNumber: "anonymous", wisdomSessionArn: SESSION_ARN, channelMode: "broker" } }),
+    );
+    assert.equal(request.skip, false);
+    assert.deepEqual(
+      request.input.data.map((d) => d.key),
+      [CHANNEL_MODE_KEY],
+      "anonymous の callerPhoneNumber は登録せず channelMode のみ登録する",
+    );
+  });
+
+  test("callerPhoneNumber も channelMode も無効なら全体をスキップする", () => {
+    const request = buildSessionDataRequest(
+      connectEvent({ parameters: { callerPhoneNumber: "anonymous", wisdomSessionArn: SESSION_ARN, channelMode: "broker-1" } }),
+    );
+    assert.equal(request.skip, true);
+    assert.equal(typeof request.reason, "string");
+  });
+
+  test("登録対象があっても wisdomSessionArn が不正なら全体をスキップする", () => {
+    const request = buildSessionDataRequest(
+      connectEvent({ parameters: { wisdomSessionArn: "broken", channelMode: "broker" } }),
+    );
+    assert.equal(request.skip, true);
+    assert.match(request.reason, /wisdomSessionArn/);
+  });
+});
+
 describe("handler", () => {
   test("UpdateSessionData を送出し STRING_MAP 互換(フラットな文字列値)で success=true を返す", async () => {
     const calls = [];
@@ -119,6 +213,34 @@ describe("handler", () => {
     assert.equal(calls.length, 0);
     assert.equal(result.success, "false");
     assert.equal(typeof result.reason, "string");
+  });
+
+  test("channelMode 登録時は STRING_MAP 互換の応答に channelMode を含める", async () => {
+    const calls = [];
+    const handler = createHandler({
+      sendCommand: async (commandName, input) => {
+        calls.push({ commandName, input });
+        return {};
+      },
+    });
+    const result = await handler(
+      connectEvent({
+        parameters: { callerPhoneNumber: "+818012345678", wisdomSessionArn: SESSION_ARN, channelMode: "broker" },
+      }),
+    );
+    assert.equal(calls.length, 1);
+    assert.deepEqual(
+      calls[0].input.data.map((d) => d.key),
+      [SESSION_DATA_KEY, CHANNEL_MODE_KEY],
+    );
+    assert.deepEqual(result, {
+      success: "true",
+      callerPhoneNumber: "+818012345678",
+      channelMode: "broker",
+    });
+    for (const value of Object.values(result)) {
+      assert.equal(typeof value, "string", "Connect の STRING_MAP 応答は値も文字列であること");
+    }
   });
 
   test("UpdateSessionData の失敗は throw せず success=false で返す(音声フローを止めない)", async () => {

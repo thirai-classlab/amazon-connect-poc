@@ -2,11 +2,12 @@ import { useState } from "react"
 import { PropertyCard } from "@/components/property-card"
 import { PropertyDetailDialog } from "@/components/property-detail-dialog"
 import { SectionHeading } from "@/components/section-heading"
-import { properties } from "@/data/properties"
+import { useProperties } from "@/lib/use-domain-data"
 import type { Property } from "@/types"
 
 /** 物件・空室一覧セクション(空室・賃料はスクロールだけで見える。詳細はモーダル) */
 export function PropertySection() {
+  const properties = useProperties()
   const [selectedProperty, setSelectedProperty] = useState<Property | null>(null)
 
   return (

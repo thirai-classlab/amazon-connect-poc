@@ -1,0 +1,122 @@
+[
+  {
+    "id": "500fj000027g5pSAAQ",
+    "time": "12:18",
+    "channel": "チャット",
+    "category": "修繕",
+    "propertyName": null,
+    "refNo": "R20260817-00001262",
+    "status": "対応中",
+    "note": "応急処置を案内のうえ Case 起票"
+  },
+  {
+    "id": "500fj000024M9hGAAS",
+    "time": "13:43",
+    "channel": "電話(仲介)",
+    "category": "物確・内見",
+    "propertyName": "サンライズ渋谷",
+    "refNo": "R20260810-00001246",
+    "status": "完了",
+    "note": "空室状況・賃料・入居可能日を即答"
+  },
+  {
+    "id": "500fj000024LKV3AAO",
+    "time": "12:03",
+    "channel": "電話",
+    "category": "修繕",
+    "propertyName": null,
+    "refNo": "R20260810-00001241",
+    "status": "対応中",
+    "note": "応急処置を案内のうえ Case 起票"
+  },
+  {
+    "id": "500fj000024K3JPAA0",
+    "time": "11:58",
+    "channel": "電話(仲介)",
+    "category": "物確・内見",
+    "propertyName": "サンライズ渋谷",
+    "refNo": "R20260810-00001240",
+    "status": "完了",
+    "note": "空室状況・賃料・入居可能日を即答"
+  },
+  {
+    "id": "500fj000023zzqRAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000374",
+    "status": "対応中",
+    "note": "内容を受付し対応中"
+  },
+  {
+    "id": "500fj000023zzqQAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000373",
+    "status": "対応中",
+    "note": "内容を受付し対応中"
+  },
+  {
+    "id": "500fj000023zzqPAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000372",
+    "status": "転送済み",
+    "note": "内容を受付し対応中"
+  },
+  {
+    "id": "500fj000023zzqOAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000371",
+    "status": "完了",
+    "note": "受付・回答を完了"
+  },
+  {
+    "id": "500fj000023zzqNAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000370",
+    "status": "完了",
+    "note": "受付・回答を完了"
+  },
+  {
+    "id": "500fj000023zzqMAAQ",
+    "time": "16:51",
+    "channel": "チャット",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000369",
+    "status": "完了",
+    "note": "受付・回答を完了"
+  },
+  {
+    "id": "500fj000023zzqLAAQ",
+    "time": "16:51",
+    "channel": "電話",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000368",
+    "status": "完了",
+    "note": "受付・回答を完了"
+  },
+  {
+    "id": "500fj000023zzqKAAQ",
+    "time": "16:51",
+    "channel": "電話",
+    "category": "その他",
+    "propertyName": null,
+    "refNo": "R-00000367",
+    "status": "完了",
+    "note": "受付・回答を完了"
+  }
+]

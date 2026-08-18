@@ -3,7 +3,7 @@ import { useActiveSection } from "@/lib/use-active-section"
 import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
-  { id: "scenarios", label: "試せること" },
+  { id: "scenarios", label: "試せる機能" },
   { id: "properties", label: "物件・空室" },
   { id: "faq", label: "FAQ" },
   { id: "crm", label: "CRM 画面" },

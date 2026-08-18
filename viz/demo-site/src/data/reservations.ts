@@ -278,9 +278,15 @@ export const reservations: ViewingReservation[] = [
   },
 ]
 
-/** 指定物件の予約のみ(日付昇順・同日は時刻昇順)を返す */
-export function reservationsForProperty(propertyId: string): ViewingReservation[] {
-  return reservations
+/**
+ * 指定物件の予約のみ(日付昇順・同日は時刻昇順)を返す純関数。
+ * 引数の配列を filter するため、モック配列でも hook 経由の live 配列でも使える。
+ */
+export function reservationsForProperty(
+  source: readonly ViewingReservation[],
+  propertyId: string,
+): ViewingReservation[] {
+  return source
     .filter((r) => r.propertyId === propertyId)
     .toSorted((a, b) => (a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date)))
 }

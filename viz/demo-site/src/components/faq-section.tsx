@@ -1,10 +1,11 @@
 import { Bot, Check, MessageCircleQuestion } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { SectionHeading } from "@/components/section-heading"
-import { faqs } from "@/data/faqs"
+import { useFaqs } from "@/lib/use-domain-data"
 
 /** AI が答えられる FAQ セクション(全文を最初から表示するカード 3 枚) */
 export function FaqSection() {
+  const faqs = useFaqs()
   return (
     <section id="faq" className="scroll-mt-16 border-y bg-muted/40">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">

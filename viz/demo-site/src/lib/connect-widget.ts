@@ -88,6 +88,35 @@ export function loadConnectWidget(): void {
   ])
 }
 
+/** チャネルモード(broker: 仲介受付。入居者は既定=モードなしで表現する) */
+export type ChannelMode = "broker"
+
+/** チャット開始時に渡すコンタクト属性のキー(AI 側 {{$.Custom.channelMode}} と対) */
+const CHANNEL_MODE_ATTRIBUTE_KEY = "channelMode"
+
+/**
+ * 次に開始するチャットの channelMode コンタクト属性をセット/クリアする。
+ *
+ * ホスト型ウィジェットの直接スニペット方式 `amazon_connect('contactAttributes', {...})`
+ * で属性を渡す(トークン発行バックエンドを持たない静的サイトでの唯一の方式)。
+ * 出典: https://docs.aws.amazon.com/connect/latest/adminguide/pass-contact-attributes-chat.html
+ *
+ * 重要(要実機検証・スニペット再登録後): この方式ではキーに `HostedWidget-` が前置される。
+ * よって Connect フロー側は `$.Attributes.HostedWidget-channelMode` で参照する
+ * (poc-selfservice-entry.json の InvokeLambdaFunction ブロックはこの前置キーを渡す)。
+ *
+ * 属性はチャット開始(StartChatContact)時点で適用されるため、必ず openChatWidget() の前に呼ぶ。
+ * mode=null は空文字で明示クリアする(直前に立てた broker 値を打ち消し、入居者扱いに戻す)。
+ * 空文字も文字列なので StartChatContact は失敗しない。channelMode が空/未設定なら
+ * qic-session-data Lambda が当該キーの登録をスキップし、入居者(既定)応対になる。
+ */
+export function setChannelMode(mode: ChannelMode | null): void {
+  if (typeof window === "undefined") return
+  const amazonConnect = window.amazon_connect
+  if (typeof amazonConnect !== "function") return
+  amazonConnect("contactAttributes", { [CHANNEL_MODE_ATTRIBUTE_KEY]: mode ?? "" })
+}
+
 const WIDGET_BUTTON_SELECTORS = [
   "#amazon-connect-chat-widget button",
   "[id^='amazon-connect'] button",

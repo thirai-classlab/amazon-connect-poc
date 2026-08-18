@@ -17,7 +17,7 @@
   },
   {
     "name": "unit-availability",
-    "description": "物件名(部分一致・カナ名可)と任意の部屋番号で空室状況(物確)を照会する。仲介業者からの物確・内見可否の問い合わせで使用する。物件が一意に特定できた場合は部屋ごとの募集状況(空室か・家賃・共益費・敷金礼金・入居可能日・内見可能日・AD・フリーレント・鍵管理・現況など)を返す。複数物件が一致した場合は found=false で candidates に候補一覧が返るので、候補を提示して絞り込んでから再度呼び出すこと。",
+    "description": "物件名(部分一致・カナ名可)と任意の部屋番号で空室状況(物確)を照会する。仲介業者からの物確・内見可否の問い合わせで使用する。物件が一意に特定できた場合は部屋ごとの募集状況(空室か・家賃・共益費・敷金礼金・入居可能日・内見可能日・AD・フリーレント・鍵管理・現況など)を返す。複数物件が一致した場合は found=false で candidates に候補一覧が返るので、候補を提示して絞り込んでから再度呼び出すこと。物件名に一致する物件が無い場合(音声の聞き取り違い等)も found=false で candidates に読み(nameKana)付きの実在物件の近い上位候補が返る。存在しない物件のデータを断定せず、candidates の中から発音の近い物件を『もしかして○○(物件名)ですか?』と確認し、承諾されたら確定した物件名で再度このツールを呼び出すこと。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -82,7 +82,7 @@
   },
   {
     "name": "send-doc",
-    "description": "部屋の送付可能な資料(募集図面マイソク・物件画像・VR 内見)の URL 一覧を照会する。unitId、または propertyName と roomNumber の両方、のどちらかで部屋を指定すること(unit-availability の結果に unitId が含まれる)。本ツールはデータ照会のみで、URL の送付(チャット添付・SMS リンク)は Connect 側の機能で行う。資料が未登録の場合は documents が空になる。",
+    "description": "部屋の送付可能な資料(募集図面マイソク・物件画像・VR 内見)を照会する。unitId、または propertyName と roomNumber の両方、のどちらかで部屋を指定すること(unit-availability の結果に unitId が含まれる)。部屋を特定できた場合は資料 URL を materialUrl(資料表示ページ)として返す。音声など宛先メールがある場合は recipientEmail を渡すと SES でメール送信し、送信結果を emailSent(true/false)で返す。チャットでは recipientEmail を渡さず、materialUrl をそのまま相手に提示する。部屋を特定できない(候補提示)場合は materialUrl は付かない。個別資料の内訳は documents に入り、未登録なら空になる。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -97,6 +97,10 @@
         "roomNumber": {
           "type": "string",
           "description": "部屋番号(例: 101)。unitId を指定しない場合は propertyName とセットで必須"
+        },
+        "recipientEmail": {
+          "type": "string",
+          "description": "資料をメール送付する宛先。音声では identify 済み顧客の email、または相手に確認したメールを渡す。チャットでは渡さず materialUrl を提示する"
         }
       },
       "required": []
@@ -176,7 +180,7 @@
   },
   {
     "name": "create-viewing",
-    "description": "内見の仮予約を Salesforce の内見予約レコードとして作成する。必ず先に viewing-slots で空き枠を確認し、希望枠(日時)・予約者氏名・連絡先を復唱確認して承諾を得てから呼び出すこと。成功すると予約番号(reservationNumber)が返る。顧客に伝える予約番号はツール応答の reservationNumber の値のみとし、ツール応答を受け取る前に予約番号を口にしてはならない(番号の推測・生成は禁止)。予約は「仮予約」として登録されるため、担当者の確認後に確定の連絡が入る旨を必ず案内する。希望枠が埋まっていた場合は conflict=true と代替枠(alternatives)が返るので、代替枠から提案し直す。同一会話で同じ枠を再送しても二重登録されず duplicate=true で既存の予約番号が返る。タイムアウト時は予約済みの可能性があるため、失敗と断定せず応答内の案内に従うこと。",
+    "description": "内見の仮予約を Salesforce の内見予約レコードとして作成する。必ず先に viewing-slots で空き枠を確認し、希望枠(日時)・予約者氏名・連絡先を復唱確認して承諾を得てから呼び出すこと。成功すると予約番号(reservationNumber)が返る。顧客に伝える予約番号はツール応答の reservationNumber の値のみとし、ツール応答を受け取る前に予約番号を口にしてはならない(番号の推測・生成は禁止)。予約は「仮予約」として登録されるため、担当者の確認後に確定の連絡が入る旨を必ず案内する。希望枠が埋まっていた場合は conflict=true と前後の空き枠(before=直前・after=直後。それぞれ {date, time} または該当なしで null)+ 代替枠(alternatives)が返るので、まず before(直前)・after(直後)の空き時間を案内し、そこから提案し直す。同一会話で同じ枠を再送しても二重登録されず duplicate=true で既存の予約番号が返る。タイムアウト時は予約済みの可能性があるため、失敗と断定せず応答内の案内に従うこと。",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -240,6 +244,27 @@
       },
       "required": [
         "phoneE164"
+      ]
+    }
+  },
+  {
+    "name": "link-email",
+    "description": "発信者の電話番号とメールアドレスを Salesforce の Contact に紐づけて登録する(次回以降 identify が電話番号からメールを引けるようになる)。音声で資料の送付先メールをヒアリングした際に使う。phoneE164(発信者番号。音声では {{$.Custom.callerPhoneNumber}})と email(相手に確認したメール)の両方が必須。既に電話番号にメールが登録済みの場合は identify の結果で分かるので、本ツールで登録する前に『登録済みのメール宛でよいか』を確認すること。",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "phoneE164": {
+          "type": "string",
+          "description": "発信者の電話番号。E.164 形式(例: +819012345678)。音声では {{$.Custom.callerPhoneNumber}} を渡す"
+        },
+        "email": {
+          "type": "string",
+          "description": "紐づけて登録するメールアドレス(相手に確認したもの)"
+        }
+      },
+      "required": [
+        "phoneE164",
+        "email"
       ]
     }
   }

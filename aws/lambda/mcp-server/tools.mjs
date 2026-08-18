@@ -15,12 +15,14 @@
  */
 
 import { SALESFORCE_APEX_CALL_PHASE } from "./salesforce-client.mjs";
+import { defaultSendEmail } from "./ses-client.mjs";
 
 /** 入力引数の検証エラー(構造化エラー応答 InputValidationError に対応) */
 export class ToolInputError extends Error {}
 
 const TOOL_NAME_SEPARATOR = "___";
 const SMS_OTP_TOOL_NAME = "sms-otp";
+const SEND_DOC_TOOL_NAME = "send-doc";
 const CREATE_CASE_TOOL_NAME = "create-case";
 const CREATE_VIEWING_TOOL_NAME = "create-viewing";
 const VIEWING_SLOTS_TOOL_NAME = "viewing-slots";
@@ -98,6 +100,126 @@ export const E164_PATTERN = /^\+[1-9][0-9]{6,14}$/;
  * (整合は tool-schema.json の description テストで担保)。
  */
 export const BILLING_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/**
+ * 資料表示ページ(Vercel)の既定ベース URL。VERCEL_BASE_URL 環境変数で上書きできる。
+ * send-doc 応答に materialUrl(= `${base}/u/${unitId}`)として合成し、
+ * チャネル側(チャット=リンク提示 / 音声=SES メール送信)が相手に届ける。
+ */
+const DEFAULT_VERCEL_BASE_URL = "https://pmc-poc-demo.vercel.app";
+
+/** 環境変数 VERCEL_BASE_URL を読み、末尾スラッシュを除去して正規化する(未設定時は既定値) */
+function resolveVercelBaseUrl() {
+  const raw = process.env.VERCEL_BASE_URL;
+  const base = typeof raw === "string" && raw.trim() !== "" ? raw.trim() : DEFAULT_VERCEL_BASE_URL;
+  return base.replace(/\/+$/, "");
+}
+
+/**
+ * send-doc の成功応答に materialUrl(資料表示ページの URL)を不変合成する。
+ * Apex が部屋を特定できた(data.unit.id あり)場合のみ付与し、
+ * 未特定・候補提示・did-you-mean(unit.id 無し)の応答には付けない。
+ *
+ * @param {object} response toToolResponse の戻り({ success, data } など)
+ * @returns {object} materialUrl を加えた新しい応答(条件を満たさなければ元のまま返す)
+ */
+function withMaterialUrl(response) {
+  const data = response?.data;
+  const unitId = data?.unit?.id;
+  if (response?.success !== true || data === null || typeof data !== "object" || !unitId) {
+    return response;
+  }
+  return {
+    ...response,
+    data: { ...data, materialUrl: `${resolveVercelBaseUrl()}/u/${unitId}` },
+  };
+}
+
+/** 資料リンク案内メールの件名 */
+const SEND_DOC_EMAIL_SUBJECT = "【デモ管理会社】ご依頼の資料のご案内";
+
+/** 資料リンク案内メール本文の導入句(materialUrl を末尾に連結する) */
+const SEND_DOC_EMAIL_INTRO = "ご依頼の資料はこちらでご確認いただけます: ";
+
+/**
+ * 簡易メールアドレス検証(RFC 完全準拠ではなく、明らかな不正を弾く最小パターン)。
+ * 不正でも資料照会自体は失敗させない(送信をスキップするためだけに使う)。
+ */
+export const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** env を読み、trim 後に空でなければ返す(未設定・空文字は undefined) */
+function resolveNonEmptyEnv(name) {
+  const raw = process.env[name];
+  return typeof raw === "string" && raw.trim() !== "" ? raw.trim() : undefined;
+}
+
+/**
+ * 資料リンク(materialUrl)を宛先へ SES メール送信し、結果フィールドを返す(グレースフル)。
+ * SES_SENDER 未設定なら送信せず not-configured、送信例外は send-failed を返す
+ * (いずれも throw せず、send-doc の照会応答は成功のまま保つ)。
+ *
+ * @param {string} recipientEmail 送信先メール(呼び出し側で簡易検証済み)
+ * @param {string} materialUrl 資料表示ページ URL
+ * @param {(input: object) => Promise<unknown>} sendEmail SendEmail 実装(テストで注入)
+ * @returns {Promise<{ emailSent: boolean, emailReason?: string }>}
+ */
+async function sendMaterialEmail(recipientEmail, materialUrl, sendEmail) {
+  const sender = resolveNonEmptyEnv("SES_SENDER");
+  if (sender === undefined) {
+    return { emailSent: false, emailReason: "not-configured" };
+  }
+  // サンドボックス検証期間(ドメイン DKIM 検証・本番アクセス未完)は、宛先を検証済みアドレスに固定する。
+  // 本来の宛先(顧客が指定/確認したメール)は本文に注記して、検証者がどの依頼への送信かを判別できるようにする。
+  const overrideTo = resolveNonEmptyEnv("SES_SANDBOX_OVERRIDE_TO");
+  const actualTo = overrideTo ?? recipientEmail;
+  const overrideNote =
+    overrideTo === undefined ? "" : `【サンドボックス検証: 本来の宛先 ${recipientEmail}】\n`;
+  try {
+    const textBody = `${overrideNote}${SEND_DOC_EMAIL_INTRO}${materialUrl}`;
+    const htmlBody = `${overrideTo === undefined ? "" : `<p>【サンドボックス検証: 本来の宛先 ${recipientEmail}】</p>`}<p>${SEND_DOC_EMAIL_INTRO}<a href="${materialUrl}">${materialUrl}</a></p>`;
+    await sendEmail(
+      pruneUndefined({
+        FromEmailAddress: sender,
+        Destination: { ToAddresses: [actualTo] },
+        Content: {
+          Simple: {
+            Subject: { Data: SEND_DOC_EMAIL_SUBJECT, Charset: "UTF-8" },
+            Body: {
+              Text: { Data: textBody, Charset: "UTF-8" },
+              Html: { Data: htmlBody, Charset: "UTF-8" },
+            },
+          },
+        },
+        ConfigurationSetName: resolveNonEmptyEnv("SES_CONFIGURATION_SET"),
+      }),
+    );
+    return { emailSent: true };
+  } catch (error) {
+    console.error("send-doc: 資料リンクのメール送信に失敗しました(照会応答は成功のまま返します):", error);
+    return { emailSent: false, emailReason: "send-failed" };
+  }
+}
+
+/**
+ * send-doc 応答に materialUrl を合成し、宛先メール(有効な recipientEmail)かつ materialUrl があるときのみ
+ * SES メールを実送信して結果(emailSent / emailReason)を不変合成する。
+ * チャット(recipientEmail 無し)・部屋未特定(materialUrl 無し)では email 関連フィールドを付けない。
+ *
+ * @param {object} response toToolResponse の戻り
+ * @param {string|undefined} recipientEmail request.payload の検証済み recipientEmail(無ければ undefined)
+ * @param {{ sendEmail?: (input: object) => Promise<unknown> }} deps
+ * @returns {Promise<object>}
+ */
+async function decorateSendDoc(response, recipientEmail, deps) {
+  const withUrl = withMaterialUrl(response);
+  const materialUrl = withUrl?.data?.materialUrl;
+  if (recipientEmail === undefined || !materialUrl) {
+    return withUrl;
+  }
+  const sendEmail = deps.sendEmail ?? defaultSendEmail;
+  const emailResult = await sendMaterialEmail(recipientEmail, materialUrl, sendEmail);
+  return { ...withUrl, data: { ...withUrl.data, ...emailResult } };
+}
 
 // ---------------------------------------------------------------------------
 // 引数取得ユーティリティ(Apex 側 BotParams と対になる境界検証)
@@ -236,7 +358,16 @@ function buildSendDocRequest(input) {
   if (unitId === undefined && (propertyName === undefined || roomNumber === undefined)) {
     throw new ToolInputError("unitId、または propertyName と roomNumber の両方を指定してください。");
   }
-  return { action: "send-doc", payload: pruneUndefined({ unitId, propertyName, roomNumber }) };
+  // recipientEmail は任意(音声で identify 済み顧客の email、または相手に確認したメールが渡る)。
+  // 簡易メール検証に一致するときだけ payload に載せ、SES メール実送信のトリガとする。
+  // 不正な値は資料照会自体を落とさないため無視する(バリデーションで無音失敗させない方針)。
+  const recipientEmail = optString(input, "recipientEmail");
+  const validRecipientEmail =
+    recipientEmail !== undefined && EMAIL_PATTERN.test(recipientEmail) ? recipientEmail : undefined;
+  return {
+    action: "send-doc",
+    payload: pruneUndefined({ unitId, propertyName, roomNumber, recipientEmail: validRecipientEmail }),
+  };
 }
 
 /**
@@ -345,6 +476,24 @@ function buildCreateViewingRequest(input) {
   };
 }
 
+/**
+ * link-email(電話番号 ↔ メールの紐づけ登録)。音声で資料送付先メールをヒアリングした際に、
+ * 発信者番号とメールを Contact に upsert する。phoneE164 / email 必須。
+ */
+function buildLinkEmailRequest(input) {
+  const phoneE164 = optString(input, "phoneE164");
+  if (phoneE164 === undefined || !E164_PATTERN.test(phoneE164)) {
+    throw new ToolInputError(
+      "phoneE164 は必須で、E.164 形式(例: +819012345678)で指定してください。",
+    );
+  }
+  const email = optString(input, "email");
+  if (email === undefined || !EMAIL_PATTERN.test(email)) {
+    throw new ToolInputError("email は必須で、有効なメールアドレスを指定してください。");
+  }
+  return { action: "link-email", payload: { phoneE164, email } };
+}
+
 const REQUEST_BUILDERS = Object.freeze({
   identify: buildIdentifyRequest,
   "unit-availability": buildUnitAvailabilityRequest,
@@ -356,6 +505,7 @@ const REQUEST_BUILDERS = Object.freeze({
   [CREATE_VIEWING_TOOL_NAME]: buildCreateViewingRequest,
   [FAQ_SEARCH_TOOL_NAME]: buildFaqSearchRequest,
   [SMS_OTP_TOOL_NAME]: buildSmsOtpRequest,
+  "link-email": buildLinkEmailRequest,
 });
 
 /** ディスパッチ可能な全ツール名(tool-schema.json と一致することをテストで担保) */
@@ -486,7 +636,9 @@ async function resolveContactIdSafely(toolName, { resolveConnectContactId, sessi
  *   resolveConnectContactId?: (params: { hints: string[] }) => Promise<string|null>,
  *   sessionHints?: string[],
  *   getRemainingTimeMs?: () => number,
- * }} deps getRemainingTimeMs: Lambda 実行の残り時間 ms(読み取り再試行の予算ガード。未注入なら再試行しない)
+ *   sendEmail?: (input: object) => Promise<unknown>,
+ * }} deps getRemainingTimeMs: Lambda 実行の残り時間 ms(読み取り再試行の予算ガード。未注入なら再試行しない)。
+ *   sendEmail: send-doc の資料リンク SES メール送信(未注入なら ses-client の既定実装。テストで注入)
  * @returns {Promise<object>} Gateway がパース可能な JSON 応答
  */
 export async function dispatchTool(toolName, input, deps) {
@@ -548,7 +700,12 @@ export async function dispatchTool(toolName, input, deps) {
           () => callBotApi(request.action, request.payload, { fetchTimeoutMs: READ_FETCH_TIMEOUT_MS }),
           deps.getRemainingTimeMs,
         );
-    return toToolResponse(status, envelope);
+    const response = toToolResponse(status, envelope);
+    // send-doc は Apex が部屋を特定できた場合のみ materialUrl を合成し、
+    // 宛先メール(有効な recipientEmail)なら資料リンクを SES メール実送信する(結果は emailSent で返す)
+    return toolName === SEND_DOC_TOOL_NAME
+      ? decorateSendDoc(response, request.payload.recipientEmail, deps)
+      : response;
   } catch (error) {
     // 書き込み系が Apex 到達後に中断した場合のみ「済みの可能性」を返す。
     // トークン取得フェーズ(書き込み前で安全)や照会系ツールのタイムアウトは

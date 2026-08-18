@@ -96,6 +96,7 @@ resource "aws_cloudwatch_log_group" "qic_session_data" {
 
 resource "aws_lambda_function" "mcp_server" {
   function_name = "${var.project_name}-mcp-server"
+  # メモリ増 = CPU 比例増(RSA-JWT 署名/TLS/JSON が CPU 律速のため通話レイテンシに直結)。256→1536MB
   description   = "MCP tool implementations for Connect AI agents (AgentCore Gateway Lambda target): identify / unit-availability / create-case / send-doc / rent-status / property-rule / faq-search / sms-otp"
   role          = aws_iam_role.mcp_server.arn
   runtime       = var.lambda_runtime
@@ -103,7 +104,7 @@ resource "aws_lambda_function" "mcp_server" {
   architectures = ["arm64"]
   # 25 秒: Connect の MCP ツール 30 秒制限より先に自前のエラー応答を返す(承認済み起案 rev.4 承認事項 4)
   timeout     = 25
-  memory_size = 256
+  memory_size = 1536
 
   filename         = data.archive_file.mcp_server.output_path
   source_code_hash = data.archive_file.mcp_server.output_base64sha256
@@ -113,6 +114,15 @@ resource "aws_lambda_function" "mcp_server" {
       SALESFORCE_SECRET_ARN = aws_secretsmanager_secret.salesforce_jwt.arn
       # faq-search(QueryAssistant)と create-case のセッション解決に使う Q in Connect assistant
       ASSISTANT_ID = var.qconnect_assistant_id
+      # send-doc が資料 URL(materialUrl = <base>/u/<unitId>)を合成する Vercel 資料表示ページのベース URL
+      VERCEL_BASE_URL = "https://pmc-poc-demo.vercel.app"
+      # send-doc の資料リンク SES メール送信(宛先メールがある場合)の送信元アドレス。空文字は未設定 =
+      # メールを送らず emailSent:false / not-configured を返す(グレースフル)。任意で SES_CONFIGURATION_SET を指定する。
+      # 送信元は検証済みドメイン poc-classlab.jp(DKIM 検証済み・カスタム MAIL FROM = mail.poc-classlab.jp)
+      SES_SENDER            = "no-reply@poc-classlab.jp"
+      SES_CONFIGURATION_SET = ""
+      # SES 本番アクセス承認済み。宛先固定は解除(空)= 顧客が指定/確認した実メールアドレスへ送信する。
+      SES_SANDBOX_OVERRIDE_TO = ""
     }
   }
 

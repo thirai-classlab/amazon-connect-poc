@@ -48,6 +48,22 @@ data "aws_iam_policy_document" "mcp_server" {
       "${local.qconnect_session_arn_prefix}/*",
     ]
   }
+
+  # send-doc の資料リンク SES メール実送信(宛先メールがある場合)。@aws-sdk/client-sesv2 の
+  # SendEmail が使う ses:SendEmail / ses:SendRawEmail を最小権限で許可する。
+  # SES_SENDER が空(未設定)の間は Lambda 側で送信しない(グレースフル no-op)ため
+  # この権限は実際には使われない。検証済み SES identity を発行して env に投入すると有効化される。
+  # Resource は当該アカウント/リージョンの SES identity(ドメイン / メールアドレス)と
+  # configuration-set に限定している。発行後は、その identity/<name>(および使用する
+  # configuration-set/<name>)の ARN まで絞るとさらに最小権限になる。
+  statement {
+    sid     = "SendDocSesEmail"
+    actions = ["ses:SendEmail", "ses:SendRawEmail"]
+    resources = [
+      "arn:aws:ses:${var.aws_region}:${local.account_id}:identity/*",
+      "arn:aws:ses:${var.aws_region}:${local.account_id}:configuration-set/*",
+    ]
+  }
 }
 
 data "aws_iam_policy_document" "faq_sync" {

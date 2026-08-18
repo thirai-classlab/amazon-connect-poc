@@ -341,6 +341,12 @@ public with sharing class BotViewingService {
     private static Map<String, Object> buildConflictResult(
         Unit__c unit, Date targetDay, Integer requestedMinutes, List<ViewingReservation__c> existing
     ) {
+        Datetime nowGmt = Datetime.now();
+        List<Integer> sameDay = freeMinuteOffsets(unit, targetDay, existing, nowGmt);
+        Integer beforeOffset = nearestBeforeOffset(sameDay, requestedMinutes);
+        Integer afterOffset = nearestAfterOffset(sameDay, requestedMinutes);
+        Map<String, Object> before = toSlotData(targetDay, beforeOffset);
+        Map<String, Object> after = toSlotData(targetDay, afterOffset);
         return new Map<String, Object>{
             'created' => false,
             'duplicate' => false,
@@ -348,30 +354,78 @@ public with sharing class BotViewingService {
             'unit' => toUnitData(unit),
             'date' => formatDate(targetDay),
             'startTime' => toTimeLabel(requestedMinutes),
-            'alternatives' => buildAlternatives(unit, targetDay, requestedMinutes, existing),
-            'message' => 'ご希望の時間帯にはすでに別の内見予約が入っています。代替枠から選び直してください。'
+            'before' => before,
+            'after' => after,
+            'alternatives' => buildAlternatives(
+                unit, targetDay, requestedMinutes, existing, sameDay, beforeOffset, afterOffset, nowGmt
+            ),
+            'message' => buildConflictMessage(requestedMinutes, before, after)
         };
     }
 
-    /** 同日の空き枠から希望時刻に近い順に最大 3 件(不足分は翌日以降から補完)*/
+    /** 希望時刻より前で最も近い同日空き枠(offset)。無ければ null */
+    private static Integer nearestBeforeOffset(List<Integer> sameDay, Integer requestedMinutes) {
+        Integer best = null;
+        for (Integer m : sameDay) {
+            if (m < requestedMinutes && (best == null || m > best)) {
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    /** 希望時刻より後で最も近い同日空き枠(offset)。無ければ null */
+    private static Integer nearestAfterOffset(List<Integer> sameDay, Integer requestedMinutes) {
+        Integer best = null;
+        for (Integer m : sameDay) {
+            if (m > requestedMinutes && (best == null || m < best)) {
+                best = m;
+            }
+        }
+        return best;
+    }
+
+    private static Map<String, Object> toSlotData(Date day, Integer offset) {
+        if (offset == null) {
+            return null;
+        }
+        return new Map<String, Object>{ 'date' => formatDate(day), 'time' => toTimeLabel(offset) };
+    }
+
+    /**
+     * 代替枠(最大 3 件)。並び順は before → after → それ以外の近い順。
+     * before/after は同日の直前・直後の空き枠(存在すれば必ず先頭 2 件に含める)。
+     * 同日にそれ以外の空きが足りなければ翌日以降から近い順で補完する。
+     */
     private static List<Object> buildAlternatives(
-        Unit__c unit, Date targetDay, Integer requestedMinutes, List<ViewingReservation__c> existing
+        Unit__c unit, Date targetDay, Integer requestedMinutes, List<ViewingReservation__c> existing,
+        List<Integer> sameDay, Integer beforeOffset, Integer afterOffset, Datetime nowGmt
     ) {
-        Datetime nowGmt = Datetime.now();
         List<Object> alternatives = new List<Object>();
-        List<Integer> sameDay = freeMinuteOffsets(unit, targetDay, existing, nowGmt);
-        while (alternatives.size() < ALTERNATIVE_LIMIT && !sameDay.isEmpty()) {
+        Set<Integer> usedOffsets = new Set<Integer>();
+        if (beforeOffset != null) {
+            alternatives.add(toSlotData(targetDay, beforeOffset));
+            usedOffsets.add(beforeOffset);
+        }
+        if (afterOffset != null) {
+            alternatives.add(toSlotData(targetDay, afterOffset));
+            usedOffsets.add(afterOffset);
+        }
+        List<Integer> remaining = new List<Integer>();
+        for (Integer m : sameDay) {
+            if (!usedOffsets.contains(m)) {
+                remaining.add(m);
+            }
+        }
+        while (alternatives.size() < ALTERNATIVE_LIMIT && !remaining.isEmpty()) {
             Integer nearestIndex = 0;
-            for (Integer i = 1; i < sameDay.size(); i++) {
-                if (Math.abs(sameDay[i] - requestedMinutes) < Math.abs(sameDay[nearestIndex] - requestedMinutes)) {
+            for (Integer i = 1; i < remaining.size(); i++) {
+                if (Math.abs(remaining[i] - requestedMinutes) < Math.abs(remaining[nearestIndex] - requestedMinutes)) {
                     nearestIndex = i;
                 }
             }
-            alternatives.add(new Map<String, Object>{
-                'date' => formatDate(targetDay),
-                'time' => toTimeLabel(sameDay[nearestIndex])
-            });
-            sameDay.remove(nearestIndex);
+            alternatives.add(toSlotData(targetDay, remaining[nearestIndex]));
+            remaining.remove(nearestIndex);
         }
         for (Integer offset = 1; offset < DEFAULT_RANGE_DAYS && alternatives.size() < ALTERNATIVE_LIMIT; offset++) {
             Date day = targetDay.addDays(offset);
@@ -383,6 +437,22 @@ public with sharing class BotViewingService {
             }
         }
         return alternatives;
+    }
+
+    /** conflict 応答の message を before/after の有無で分岐して組み立てる(音声/チャットで読み上げる想定)*/
+    private static String buildConflictMessage(Integer requestedMinutes, Map<String, Object> before, Map<String, Object> after) {
+        String startTime = toTimeLabel(requestedMinutes);
+        String head = 'ご希望の ' + startTime + ' はすでに予約が入っています。';
+        if (before == null && after == null) {
+            return head + '同日に空きがないため、翌日以降の近い枠をご案内します。';
+        }
+        if (before != null && after != null) {
+            return head + '前後の空き時間(直前 ' + before.get('time') + '・直後 ' + after.get('time') + ')をご案内します。';
+        }
+        if (before != null) {
+            return head + '直前の空き時間 ' + before.get('time') + ' をご案内します。';
+        }
+        return head + '直後の空き時間 ' + after.get('time') + ' をご案内します。';
     }
 
     private static String resolveChannel(String channel) {

@@ -1,8 +1,11 @@
 /**
- * 「試せること 9」シナリオカードのデータ。
+ * 「このページで試せる AI コールセンターの機能」シナリオカードのデータ。
  * セリフ例・AI 応答例・CRM 記録例は、物件モック(properties.ts)/
  * FAQ(faqs.ts)/ 問い合わせ履歴(inquiries.ts)の実データに準拠する。
  */
+
+/** 受付窓口の区分(broker: 仲介受付 / tenant: 入居者問い合わせ) */
+export type ScenarioAudience = "broker" | "tenant"
 
 /** CRM 記録プレビュー(問い合わせ履歴 1 行分のイメージ) */
 export interface ScenarioCrmRecord {
@@ -20,6 +23,8 @@ export interface Scenario {
   id: string
   name: string
   tagline: string
+  /** どちらの受付窓口(電話番号)で試すシナリオか */
+  audience: ScenarioAudience
   /** こう話しかける */
   sayExample: string
   /** AI はこう答える */
@@ -37,6 +42,7 @@ export const scenarios: Scenario[] = [
     num: 1,
     id: "vacancy",
     name: "空室確認(物確)",
+    audience: "broker",
     tagline: "物件名を言うだけで空室・賃料・入居可能日を即答",
     sayExample: "サンライズ渋谷の空室はありますか?",
     aiReply:
@@ -55,6 +61,7 @@ export const scenarios: Scenario[] = [
     num: 2,
     id: "property-rule",
     name: "物件ルール",
+    audience: "tenant",
     tagline: "ゴミ出し・ペット・設備など物件ごとのルールに回答",
     sayExample: "サンライズ渋谷のゴミ出しルールを教えて",
     aiReply:
@@ -72,6 +79,7 @@ export const scenarios: Scenario[] = [
     num: 3,
     id: "faq",
     name: "FAQ(よくある質問)",
+    audience: "tenant",
     tagline: "支払日・手続きなど社内 FAQ を根拠に回答",
     sayExample: "家賃の支払日はいつですか?",
     aiReply:
@@ -89,6 +97,7 @@ export const scenarios: Scenario[] = [
     num: 4,
     id: "repair",
     name: "修繕受付",
+    audience: "tenant",
     tagline: "応急処置を案内し、そのまま受付番号を発行",
     sayExample: "蛇口から水漏れしています",
     aiReply:
@@ -107,6 +116,7 @@ export const scenarios: Scenario[] = [
     num: 5,
     id: "viewing",
     name: "内見予約",
+    audience: "broker",
     tagline: "空室を確認し、その場で予約とカレンダー登録",
     sayExample: "グランメゾン中目黒 501 号室を内見したいです",
     aiReply:
@@ -125,6 +135,7 @@ export const scenarios: Scenario[] = [
     num: 6,
     id: "documents",
     name: "資料案内",
+    audience: "broker",
     tagline: "マイソク・室内写真・VR 内見の資料を案内",
     sayExample: "サンライズ渋谷のマイソクをもらえますか?",
     aiReply:
@@ -142,6 +153,7 @@ export const scenarios: Scenario[] = [
     num: 7,
     id: "escalation",
     name: "担当者転送",
+    audience: "tenant",
     tagline: "緊急・複雑な用件は内容を引き継いで担当者へ",
     sayExample: "緊急です。担当の方に代わってください",
     aiReply:
@@ -160,6 +172,7 @@ export const scenarios: Scenario[] = [
     num: 8,
     id: "rent-status",
     name: "家賃照会",
+    audience: "tenant",
     tagline: "本人特定済みなら個別の支払状況まで回答",
     sayExample: "今月の家賃、引き落とされていますか?",
     aiReply:
@@ -179,6 +192,7 @@ export const scenarios: Scenario[] = [
     num: 9,
     id: "caller-id",
     name: "電話の自動本人特定",
+    audience: "tenant",
     tagline: "登録済みの番号からの着信を自動で本人特定",
     sayExample: "(登録済みの電話番号から発信するだけ)",
     aiReply:

@@ -1,0 +1,1723 @@
+[
+  {
+    "id": "p-verde-musashikosugi",
+    "name": "ヴェルデ武蔵小杉",
+    "address": "神奈川県川崎市中原区小杉町2-3-5",
+    "station": "東急東横線 武蔵小杉駅(徒歩7分)",
+    "totalRooms": 8,
+    "vacantRooms": 2,
+    "rentBand": "7.2〜12.3万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqekLAAR",
+        "roomNo": "101",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 72000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekMAAR",
+        "roomNo": "102",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 73000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekNAAR",
+        "roomNo": "201",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 88000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekOAAR",
+        "roomNo": "202",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 121000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekPAAR",
+        "roomNo": "301",
+        "layout": "1LDK",
+        "status": "空室",
+        "rent": 123000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekQAAR",
+        "roomNo": "302",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 140000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekRAAR",
+        "roomNo": "401",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 168000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekSAAR",
+        "roomNo": "402",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 74000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "設備",
+        "title": "オートロック・インターホン案内",
+        "body": "エントランスはオートロック(カラーモニター付インターホン連動)。解錠は各住戸インターホンから操作。キー紛失・締め出し時は緊急駆けつけへ(本人確認必須)。"
+      },
+      {
+        "category": "設備",
+        "title": "駐車場・駐輪場・バイク置場利用ルール",
+        "body": "敷地内平置き駐車場(空きあり・月額制)。利用希望は管理会社へ申込み、契約区画以外への駐車は禁止。駐輪場・バイク置場は登録ステッカー制で、未登録車両は撤去対象。来客用駐車スペースはなし。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝8時までに敷地内集積所へ。24時間ゴミ出しは不可。分別は川崎市ルールに従い、粗大ゴミは川崎市粗大ごみ受付センターへ事前申込。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(8室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 8 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-grandmaison-nakameguro",
+    "name": "グランメゾン中目黒",
+    "address": "東京都目黒区上目黒3-3-3",
+    "station": "東急東横線 中目黒駅(徒歩5分)",
+    "totalRooms": 7,
+    "vacantRooms": 3,
+    "rentBand": "16.8〜26万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqKVNAA3",
+        "roomNo": "201",
+        "layout": "1LDK",
+        "status": "空室",
+        "rent": 168000,
+        "commonFee": 12000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqKVOAA3",
+        "roomNo": "202",
+        "layout": "1LDK",
+        "status": "空室",
+        "rent": 170000,
+        "commonFee": 12000,
+        "availableFrom": "2026-08-18",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqKVPAA3",
+        "roomNo": "301",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 210000,
+        "commonFee": 15000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqKVQAA3",
+        "roomNo": "302",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 208000,
+        "commonFee": 15000,
+        "availableFrom": "2026-09-07",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekZAAR",
+        "roomNo": "401",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 248000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekaAAB",
+        "roomNo": "402",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 172000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekbAAB",
+        "roomNo": "501",
+        "layout": "2LDK",
+        "status": "空室",
+        "rent": 260000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "設備",
+        "title": "機械式駐車場利用ルール",
+        "body": "機械式(2段昇降式)駐車場。現在満車のため空き待ち登録制。車両制限: 全高1,550mm・全幅1,800mm・重量1,900kg以下。装置作動中はゲート内立入禁止。契約・解約は管理会社へ1ヶ月前までに申請。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "24時間ゴミ出し可(1階専用ゴミ室)。粗大ゴミは目黒区受付センターへ事前申込。"
+      },
+      {
+        "category": "設備",
+        "title": "オートロック・スマートキー案内",
+        "body": "エントランスはスマートキー式オートロック。締め出し時は緊急駆けつけへ(本人確認必須)。暗証番号の電話案内は不可。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(7室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 7 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-courtyard-ebisu",
+    "name": "コートヤード恵比寿",
+    "address": "東京都渋谷区恵比寿南1-9-4",
+    "station": "JR山手線 恵比寿駅(徒歩5分)",
+    "totalRooms": 8,
+    "vacantRooms": 2,
+    "rentBand": "9.8〜9.9万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqekDAAR",
+        "roomNo": "101",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 98000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekEAAR",
+        "roomNo": "102",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 158000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekFAAR",
+        "roomNo": "201",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 162000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekGAAR",
+        "roomNo": "202",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 235000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekHAAR",
+        "roomNo": "301",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 99000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekIAAR",
+        "roomNo": "302",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 165000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekJAAR",
+        "roomNo": "401",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 190000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekKAAR",
+        "roomNo": "402",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 240000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "設備",
+        "title": "機械式駐車場利用ルール",
+        "body": "機械式(多段式)駐車場。現在満車のため空き待ち登録制。車両制限: 全高1,550mm・全幅1,850mm・重量2,000kg以下。入出庫は操作盤にキーを差して呼び出し、装置作動中はゲート内立入禁止。契約変更・解約は管理会社へ1ヶ月前までに申請。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "24時間ゴミ出し可(1階専用ゴミ室)。分別は渋谷区ルールに従う。粗大ゴミは渋谷区粗大ゴミ受付センター([電話番号省略])へ事前申込のうえ処理券を貼付。"
+      },
+      {
+        "category": "設備",
+        "title": "オートロック・宅配ボックス案内",
+        "body": "エントランスはオートロック(非接触キー)。宅配ボックスは暗証番号式で3日以内に取り出し。キー紛失・締め出し時は緊急駆けつけへ(本人確認必須)。暗証番号の電話案内は不可。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(8室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 8 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-sunrise-shibuya",
+    "name": "サンライズ渋谷",
+    "address": "東京都渋谷区桜丘町1-1",
+    "station": "JR山手線 渋谷駅(徒歩8分)",
+    "totalRooms": 6,
+    "vacantRooms": 1,
+    "rentBand": "9.5万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqHVtAAN",
+        "roomNo": "101",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 95000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-15",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqHVuAAN",
+        "roomNo": "203",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 145000,
+        "commonFee": 10000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqHVvAAN",
+        "roomNo": "305",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 98000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekcAAB",
+        "roomNo": "306",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 97000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekdAAB",
+        "roomNo": "401",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 148000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekeAAB",
+        "roomNo": "502",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 225000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "設備",
+        "title": "給湯器マニュアル",
+        "body": "リンナイ RUF-A2005SAW。エラーコード11は点火不良: ガス栓確認→リセット。"
+      },
+      {
+        "category": "設備",
+        "title": "駐車場について",
+        "body": "敷地内駐車場なし。近隣の提携月極駐車場を紹介可能(空き状況は管理会社へ問い合わせ)。敷地内・前面道路への駐停車は禁止。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝8時までに1階ゴミ置場へ。粗大ゴミは渋谷区粗大ゴミ受付センター([電話番号省略])へ事前申込。"
+      },
+      {
+        "category": "ペット",
+        "title": "ペット飼育",
+        "body": "小型犬・猫1匹まで可(敷金1ヶ月積増)。事前申請必須。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(6室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 6 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-stella-asakusa",
+    "name": "ステラコート浅草",
+    "address": "東京都台東区浅草2-10-6",
+    "station": "東京メトロ銀座線 浅草駅(徒歩6分)",
+    "totalRooms": 6,
+    "vacantRooms": 2,
+    "rentBand": "6.9〜7万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqekTAAR",
+        "roomNo": "101",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 69000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekUAAR",
+        "roomNo": "201",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 84000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekVAAR",
+        "roomNo": "202",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 112000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekWAAR",
+        "roomNo": "301",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 128000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekXAAR",
+        "roomNo": "302",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 70000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-08",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekYAAR",
+        "roomNo": "401",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 155000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝8時までに建物脇集積所へ。24時間ゴミ出しは不可。住居ゴミと1階店舗の事業系ゴミは集積場所が別のため混載禁止。粗大ゴミは台東区粗大ごみ受付センターへ事前申込。"
+      },
+      {
+        "category": "手続き",
+        "title": "共用部利用ルール",
+        "body": "共用廊下・階段・店舗前通路への私物(自転車・傘立て・植木鉢等)の放置禁止。店舗利用客の駐輪と区別するため、居住者の自転車は指定駐輪場に登録ステッカーを貼付して駐輪すること。"
+      },
+      {
+        "category": "手続き",
+        "title": "騒音に関するルール",
+        "body": "22時以降は洗濯機・掃除機の使用や大きな音での音楽再生を控えること。1階店舗の営業音(搬入・空調等)に関する苦情は店舗へ直接ではなく管理会社窓口へ連絡。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(6室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 6 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-parkside-yoyogi",
+    "name": "パークサイド代々木",
+    "address": "東京都渋谷区代々木3-15-8",
+    "station": "JR山手線 代々木駅(徒歩6分)",
+    "totalRooms": 10,
+    "vacantRooms": 2,
+    "rentBand": "8.2〜21.8万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqaQTAAZ",
+        "roomNo": "101",
+        "layout": "1K",
+        "status": "空室",
+        "rent": 82000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-31",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQUAAZ",
+        "roomNo": "102",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 116000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQVAAZ",
+        "roomNo": "201",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 150000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQWAAZ",
+        "roomNo": "202",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 184000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQXAAZ",
+        "roomNo": "301",
+        "layout": "2LDK",
+        "status": "空室",
+        "rent": 218000,
+        "commonFee": 8000,
+        "availableFrom": "2026-08-31",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQYAAZ",
+        "roomNo": "302",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 82000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQZAAZ",
+        "roomNo": "401",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 116000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQaAAJ",
+        "roomNo": "402",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 150000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQbAAJ",
+        "roomNo": "501",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 184000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQcAAJ",
+        "roomNo": "502",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 218000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "ペット",
+        "title": "ペット飼育について",
+        "body": "ペット飼育は全面不可(小動物・一時預かりを含む)。違反時は契約解除事由となる場合あり。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝8時までに1階ゴミ集積所へ。24時間ゴミ出しは不可。分別は渋谷区ルールに従い、粗大ゴミは渋谷区粗大ゴミ受付センター([電話番号省略])へ事前申込。"
+      },
+      {
+        "category": "設備",
+        "title": "駐車場・駐輪場について",
+        "body": "敷地内に駐車場・駐輪場・バイク置場はなし。自転車を含む車両の共用部・敷地内への駐輪は禁止。近隣のコインパーキング・月極駐車場を利用のこと(紹介希望は管理会社へ)。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(10室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 10 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-maison-de-soleil",
+    "name": "メゾン・ド・ソレイユ",
+    "address": "大阪府大阪市北区梅田2-2",
+    "station": "東急田園都市線 三軒茶屋駅(徒歩12分)",
+    "totalRooms": 5,
+    "vacantRooms": 1,
+    "rentBand": "7.8万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqHVwAAN",
+        "roomNo": "102",
+        "layout": "2DK",
+        "status": "空室",
+        "rent": 78000,
+        "commonFee": 5000,
+        "availableFrom": "2026-08-22",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekgAAB",
+        "roomNo": "103",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 85000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqHVxAAN",
+        "roomNo": "201",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 80000,
+        "commonFee": 5000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqekfAAB",
+        "roomNo": "202",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 79000,
+        "commonFee": 8000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqHVyAAN",
+        "roomNo": "202",
+        "layout": "2DK",
+        "status": "入居中",
+        "rent": 80000,
+        "commonFee": 5000,
+        "availableFrom": "2026-09-22",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "手続き",
+        "title": "解約手続き案内",
+        "body": "解約は退去日の30日前までに申請。立会日は平日10-17時で調整。"
+      },
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝9時までに建物横集積所へ。"
+      },
+      {
+        "category": "ペット",
+        "title": "ペット飼育について",
+        "body": "ペット飼育は全面不可(小動物・一時預かりを含む)。違反時は契約解除事由となる場合あり。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(5室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 5 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  },
+  {
+    "id": "p-riviere-yokohama-tammachi",
+    "name": "リヴェール横浜反町",
+    "address": "神奈川県横浜市神奈川区反町2-8-1",
+    "station": "東急東横線 反町駅(徒歩4分)",
+    "totalRooms": 10,
+    "vacantRooms": 2,
+    "rentBand": "6.2万円",
+    "rooms": [
+      {
+        "unitId": "a05fj00000KqaQdAAJ",
+        "roomNo": "101",
+        "layout": "2DK",
+        "status": "空室",
+        "rent": 62000,
+        "commonFee": 6000,
+        "availableFrom": "2026-08-31",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQeAAJ",
+        "roomNo": "103",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 89000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQfAAJ",
+        "roomNo": "201",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 116000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQgAAJ",
+        "roomNo": "203",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 143000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQhAAJ",
+        "roomNo": "301",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 170000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQiAAJ",
+        "roomNo": "303",
+        "layout": "2DK",
+        "status": "空室",
+        "rent": 62000,
+        "commonFee": 6000,
+        "availableFrom": "2026-08-31",
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQjAAJ",
+        "roomNo": "401",
+        "layout": "1DK",
+        "status": "入居中",
+        "rent": 89000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQkAAJ",
+        "roomNo": "403",
+        "layout": "2LDK",
+        "status": "入居中",
+        "rent": 116000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQlAAJ",
+        "roomNo": "501",
+        "layout": "1K",
+        "status": "入居中",
+        "rent": 143000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      },
+      {
+        "unitId": "a05fj00000KqaQmAAJ",
+        "roomNo": "503",
+        "layout": "1LDK",
+        "status": "入居中",
+        "rent": 170000,
+        "commonFee": 6000,
+        "availableFrom": null,
+        "documents": [
+          {
+            "kind": "マイソク",
+            "label": "募集図面(マイソク)"
+          },
+          {
+            "kind": "室内写真",
+            "label": "室内写真"
+          },
+          {
+            "kind": "VR内見",
+            "label": "VR内見(360°)"
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "category": "ゴミ出し",
+        "title": "ゴミ出しルール",
+        "body": "収集日の朝8時までに建物前集積所へ。24時間ゴミ出しは不可。分別は横浜市ルール(燃やすごみ・プラスチック資源・缶びんペット等)に従う。粗大ゴミは横浜市粗大ごみ受付センターへ事前申込。"
+      },
+      {
+        "category": "設備",
+        "title": "オートロック案内",
+        "body": "エントランスはオートロック(テンキー+キー式)。暗証番号の電話案内は不可。締め出し時は緊急駆けつけへ(本人確認必須)。"
+      },
+      {
+        "category": "手続き",
+        "title": "引越し・搬入時の注意",
+        "body": "エレベーターなしのため大型家具の搬入は階段養生が必須。引越し日は3営業日前までに管理会社へ連絡し、養生の実施を引越し業者へ依頼すること。敷地内駐車場はないため作業車両は道路使用許可の範囲で駐停車。"
+      }
+    ],
+    "documents": [
+      {
+        "kind": "マイソク",
+        "label": "マイソク PDF(10室)"
+      },
+      {
+        "kind": "室内写真",
+        "label": "室内写真 10 枚"
+      },
+      {
+        "kind": "VR内見",
+        "label": "VR 内見(360°)"
+      }
+    ]
+  }
+]

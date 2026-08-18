@@ -1,7 +1,7 @@
 /**
  * BotViewingService のテスト
  * /bot/viewing-slots(計算型空き枠: 営業時間 10:00-18:00 JST・30 分粒度 − 仮予約/確定)
- * /bot/create-viewing(空き検証 → 仮予約作成・衝突時は代替枠・同一会話は duplicate)
+ * /bot/create-viewing(空き検証 → 仮予約作成・衝突時は前後枠 + 代替枠・同一会話は duplicate)
  * タイムゾーン非依存にするため、日時はすべて GMT 起点(JST = GMT+9)で構築する。
  */
 @IsTest
@@ -251,7 +251,112 @@ private class BotViewingServiceTest {
             Boolean isSameDay = altMap.get('date') == formatDate(target);
             Assert.isFalse(isSameDay && isBlockedTime, '埋まっている枠を代替候補にしない: ' + altMap);
         }
+        // 並び順: 先頭は直前(14:30)→直後(16:00)
+        Assert.areEqual('14:30', ((Map<String, Object>) alternatives[0]).get('time'), '代替の先頭は直前枠');
+        Assert.areEqual('16:00', ((Map<String, Object>) alternatives[1]).get('time'), '代替の 2 件目は直後枠');
         Assert.areEqual(1, [SELECT COUNT() FROM ViewingReservation__c], 'レコードは増えない');
+    }
+
+    @IsTest
+    static void createViewingConflictReturnsBeforeAndAfter() {
+        Unit__c unit = getUnit();
+        Date target = futureDay();
+        insert new ViewingReservation__c(
+            Unit__c = unit.Id,
+            ReservedAt__c = jstDatetime(target, 15, 0),
+            EndAt__c = jstDatetime(target, 15, 30),
+            Status__c = STATUS_CONFIRMED
+        );
+
+        Map<String, Object> data = BotViewingService.createViewing(new Map<String, Object>{
+            'unitId' => unit.Id,
+            'startAt' => isoUtc(jstDatetime(target, 15, 0))
+        });
+
+        Assert.areEqual(true, data.get('conflict'), 'conflict=true');
+        Map<String, Object> before = (Map<String, Object>) data.get('before');
+        Map<String, Object> after = (Map<String, Object>) data.get('after');
+        Assert.isNotNull(before, '直前枠が返る');
+        Assert.isNotNull(after, '直後枠が返る');
+        Assert.areEqual('14:30', before.get('time'), '直前は希望の 30 分前');
+        Assert.areEqual('15:30', after.get('time'), '直後は希望の 30 分後');
+        Assert.areEqual(formatDate(target), before.get('date'), '直前は同日');
+        Assert.areEqual(formatDate(target), after.get('date'), '直後は同日');
+        List<Object> alternatives = (List<Object>) data.get('alternatives');
+        Assert.areEqual('14:30', ((Map<String, Object>) alternatives[0]).get('time'), '代替の先頭は直前');
+        Assert.areEqual('15:30', ((Map<String, Object>) alternatives[1]).get('time'), '代替の 2 件目は直後');
+    }
+
+    @IsTest
+    static void createViewingConflictBeforeNullWhenNoEarlierSlot() {
+        Unit__c unit = getUnit();
+        Date target = futureDay();
+        insert new ViewingReservation__c(
+            Unit__c = unit.Id,
+            ReservedAt__c = jstDatetime(target, 10, 0),
+            EndAt__c = jstDatetime(target, 10, 30),
+            Status__c = STATUS_CONFIRMED
+        );
+
+        Map<String, Object> data = BotViewingService.createViewing(new Map<String, Object>{
+            'unitId' => unit.Id,
+            'startAt' => isoUtc(jstDatetime(target, 10, 0))
+        });
+
+        Assert.areEqual(true, data.get('conflict'), 'conflict=true');
+        Assert.isNull(data.get('before'), '営業開始 10:00 の前は空きなし → before=null');
+        Map<String, Object> after = (Map<String, Object>) data.get('after');
+        Assert.isNotNull(after, '直後枠は返る');
+        Assert.areEqual('10:30', after.get('time'), '直後は 10:30');
+    }
+
+    @IsTest
+    static void createViewingConflictAfterNullWhenNoLaterSlot() {
+        Unit__c unit = getUnit();
+        Date target = futureDay();
+        insert new ViewingReservation__c(
+            Unit__c = unit.Id,
+            ReservedAt__c = jstDatetime(target, 17, 30),
+            EndAt__c = jstDatetime(target, 18, 0),
+            Status__c = STATUS_CONFIRMED
+        );
+
+        Map<String, Object> data = BotViewingService.createViewing(new Map<String, Object>{
+            'unitId' => unit.Id,
+            'startAt' => isoUtc(jstDatetime(target, 17, 30))
+        });
+
+        Assert.areEqual(true, data.get('conflict'), 'conflict=true');
+        Assert.isNull(data.get('after'), '最終枠 17:30 の後は空きなし → after=null');
+        Map<String, Object> before = (Map<String, Object>) data.get('before');
+        Assert.isNotNull(before, '直前枠は返る');
+        Assert.areEqual('17:00', before.get('time'), '直前は 17:00');
+    }
+
+    @IsTest
+    static void createViewingConflictSkipsFilledAdjacentSlots() {
+        Unit__c unit = getUnit();
+        Date target = futureDay();
+        // 14:30-16:00 を予約 → 14:30 / 15:00 / 15:30 が埋まる
+        insert new ViewingReservation__c(
+            Unit__c = unit.Id,
+            ReservedAt__c = jstDatetime(target, 14, 30),
+            EndAt__c = jstDatetime(target, 16, 0),
+            Status__c = STATUS_CONFIRMED
+        );
+
+        Map<String, Object> data = BotViewingService.createViewing(new Map<String, Object>{
+            'unitId' => unit.Id,
+            'startAt' => isoUtc(jstDatetime(target, 15, 0))
+        });
+
+        Assert.areEqual(true, data.get('conflict'), 'conflict=true');
+        Map<String, Object> before = (Map<String, Object>) data.get('before');
+        Map<String, Object> after = (Map<String, Object>) data.get('after');
+        Assert.isNotNull(before, '更に前の空きが返る');
+        Assert.isNotNull(after, '更に後の空きが返る');
+        Assert.areEqual('14:00', before.get('time'), '隣接 14:30 が埋まっていれば更に前の 14:00');
+        Assert.areEqual('16:00', after.get('time'), '隣接 15:30 が埋まっていれば更に後の 16:00');
     }
 
     @IsTest

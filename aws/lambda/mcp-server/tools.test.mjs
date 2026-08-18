@@ -98,10 +98,10 @@ describe("extractToolName", () => {
 });
 
 describe("tool-schema.json とディスパッチ表の整合", () => {
-  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(10 ツール)", () => {
+  test("スキーマのツール名とディスパッチ表のツール名が完全一致する(11 ツール)", () => {
     const schemaNames = toolSchema.map((def) => def.name).sort();
     const dispatchNames = [...TOOL_NAMES].sort();
-    assert.equal(schemaNames.length, 10);
+    assert.equal(schemaNames.length, 11);
     assert.deepEqual(schemaNames, dispatchNames);
   });
 
@@ -1056,6 +1056,316 @@ describe("dispatchTool: send-doc", () => {
     const result = await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
     assert.deepEqual(result, { success: true, data: apexData });
   });
+
+  test("unit.id がある場合は materialUrl(既定の Vercel 資料表示ページ)を合成して付与する", async () => {
+    const apexData = {
+      found: true,
+      unit: { id: "a01XX0000001BBB", roomNumber: "101", propertyName: "サンプルコート" },
+      candidates: [],
+      documents: [{ type: "maisoku", label: "募集図面(マイソク)", url: "https://example.com/maisoku.pdf" }],
+      message: null,
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const previous = process.env.VERCEL_BASE_URL;
+    delete process.env.VERCEL_BASE_URL;
+    try {
+      const result = await dispatchTool("send-doc", { unitId: "a01XX0000001BBB" }, { callBotApi: fn });
+      assert.equal(result.success, true);
+      assert.equal(result.data.materialUrl, "https://pmc-poc-demo.vercel.app/u/a01XX0000001BBB");
+      // 元データは保持される(不変合成)
+      assert.equal(result.data.found, true);
+      assert.deepEqual(result.data.documents, apexData.documents);
+    } finally {
+      if (previous === undefined) {
+        delete process.env.VERCEL_BASE_URL;
+      } else {
+        process.env.VERCEL_BASE_URL = previous;
+      }
+    }
+  });
+
+  test("VERCEL_BASE_URL 環境変数の上書きが materialUrl に反映される(末尾スラッシュは正規化)", async () => {
+    const apexData = {
+      found: true,
+      unit: { id: "a01XX0000001CCC", roomNumber: "202", propertyName: "サンプルコート" },
+      candidates: [],
+      documents: [],
+      message: null,
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const previous = process.env.VERCEL_BASE_URL;
+    process.env.VERCEL_BASE_URL = "https://custom.example.com/";
+    try {
+      const result = await dispatchTool("send-doc", { unitId: "a01XX0000001CCC" }, { callBotApi: fn });
+      assert.equal(result.data.materialUrl, "https://custom.example.com/u/a01XX0000001CCC");
+    } finally {
+      if (previous === undefined) {
+        delete process.env.VERCEL_BASE_URL;
+      } else {
+        process.env.VERCEL_BASE_URL = previous;
+      }
+    }
+  });
+
+  test("unit.id が無い(候補提示・未特定)場合は materialUrl を付けない", async () => {
+    const apexData = {
+      found: false,
+      unit: null,
+      candidates: [
+        { id: "a01XX0000001DDD", roomNumber: "101", propertyName: "サンプルコート" },
+        { id: "a01XX0000001EEE", roomNumber: "102", propertyName: "サンプルコート" },
+      ],
+      documents: [],
+      message: "部屋を特定できませんでした。候補から選んでください。",
+    };
+    const { fn } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const result = await dispatchTool("send-doc", { propertyName: "サンプルコート", roomNumber: "10" }, { callBotApi: fn });
+    assert.equal(result.success, true);
+    assert.equal(result.data.materialUrl, undefined);
+    assert.equal("materialUrl" in result.data, false);
+    // 元データは透過する
+    assert.deepEqual(result.data, apexData);
+  });
+});
+
+describe("dispatchTool: send-doc SES メール実送信(音声チャネル)", () => {
+  const SEND_DOC_APEX_RESULT = {
+    status: 200,
+    envelope: {
+      success: true,
+      data: {
+        found: true,
+        unit: { id: "a01XX0000001BBB", roomNumber: "101", propertyName: "サンプルコート" },
+        candidates: [],
+        documents: [
+          { type: "maisoku", label: "募集図面(マイソク)", url: "https://example.com/maisoku.pdf" },
+        ],
+        message: null,
+      },
+      error: null,
+    },
+  };
+  const EXPECTED_MATERIAL_URL = "https://pmc-poc-demo.vercel.app/u/a01XX0000001BBB";
+  const EXPECTED_SUBJECT = "【デモ管理会社】ご依頼の資料のご案内";
+  const RECIPIENT_EMAIL = "okyakusama@example.com";
+  const SENDER_EMAIL = "no-reply@demo.example.com";
+
+  function createSendEmailMock() {
+    const calls = [];
+    const fn = async (input) => {
+      calls.push(input);
+      return { MessageId: "ses-1" };
+    };
+    return { fn, calls };
+  }
+
+  /** SES 関連の env を退避し、上書きしてから run を実行、finally で必ず復元する(グローバル汚染しない) */
+  async function withEnv(overrides, run) {
+    const keys = ["SES_SENDER", "SES_CONFIGURATION_SET", "SES_SANDBOX_OVERRIDE_TO", "VERCEL_BASE_URL"];
+    const previous = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+    for (const key of keys) {
+      if (overrides[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = overrides[key];
+      }
+    }
+    try {
+      return await run();
+    } finally {
+      for (const key of keys) {
+        if (previous[key] === undefined) {
+          delete process.env[key];
+        } else {
+          process.env[key] = previous[key];
+        }
+      }
+    }
+  }
+
+  test("recipientEmail あり + SES_SENDER 未設定 → emailSent:false / not-configured(materialUrl は付与)", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({}, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.success, true);
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+      assert.equal(result.data.emailSent, false);
+      assert.equal(result.data.emailReason, "not-configured");
+      assert.equal(ses.calls.length, 0);
+    });
+  });
+
+  test("recipientEmail あり + SES_SENDER 設定済み → SendEmail を期待パラメータで 1 回呼び emailSent:true", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL, SES_CONFIGURATION_SET: "poc-ses-config" }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.data.emailSent, true);
+      assert.equal("emailReason" in result.data, false);
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+      assert.equal(ses.calls.length, 1);
+      const sent = ses.calls[0];
+      assert.equal(sent.FromEmailAddress, SENDER_EMAIL);
+      assert.deepEqual(sent.Destination.ToAddresses, [RECIPIENT_EMAIL]);
+      assert.equal(sent.ConfigurationSetName, "poc-ses-config");
+      assert.equal(sent.Content.Simple.Subject.Data, EXPECTED_SUBJECT);
+      // テキスト・HTML の両方に materialUrl を含む
+      assert.ok(sent.Content.Simple.Body.Text.Data.includes(EXPECTED_MATERIAL_URL));
+      assert.ok(sent.Content.Simple.Body.Html.Data.includes(EXPECTED_MATERIAL_URL));
+    });
+  });
+
+  test("SES_SANDBOX_OVERRIDE_TO 設定時は実宛先をそれに固定し、本文に本来の宛先を注記する", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    const OVERRIDE_TO = "sandbox-verified@example.com";
+    await withEnv(
+      { SES_SENDER: SENDER_EMAIL, SES_SANDBOX_OVERRIDE_TO: OVERRIDE_TO },
+      async () => {
+        const result = await dispatchTool(
+          "send-doc",
+          { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+          { callBotApi, sendEmail: ses.fn },
+        );
+        assert.equal(result.data.emailSent, true);
+        assert.equal(ses.calls.length, 1);
+        const sent = ses.calls[0];
+        // 実宛先はサンドボックス検証済みアドレスに固定される
+        assert.deepEqual(sent.Destination.ToAddresses, [OVERRIDE_TO]);
+        // 本来の宛先はテキスト・HTML 両方に注記される(検証者が判別できるように)
+        assert.ok(sent.Content.Simple.Body.Text.Data.includes(RECIPIENT_EMAIL));
+        assert.ok(sent.Content.Simple.Body.Html.Data.includes(RECIPIENT_EMAIL));
+        // materialUrl は変わらず本文に含まれる
+        assert.ok(sent.Content.Simple.Body.Text.Data.includes(EXPECTED_MATERIAL_URL));
+      },
+    );
+  });
+
+  test("SES_CONFIGURATION_SET 未設定なら ConfigurationSetName を付けずに送信する", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.data.emailSent, true);
+      assert.equal(ses.calls.length, 1);
+      assert.equal("ConfigurationSetName" in ses.calls[0], false);
+    });
+  });
+
+  test("不正な recipientEmail → 送信試行なし・資料照会は正常(materialUrl あり・email フィールド無し・Apex にも載せない)", async () => {
+    const { fn: callBotApi, calls } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: "not-an-email" },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.success, true);
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+      assert.equal("emailSent" in result.data, false);
+      assert.equal(ses.calls.length, 0);
+      assert.equal("recipientEmail" in calls[0].payload, false);
+    });
+  });
+
+  test("チャット(recipientEmail 無し)→ email フィールド無し・materialUrl あり", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB" },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+      assert.equal("emailSent" in result.data, false);
+      assert.equal(ses.calls.length, 0);
+    });
+  });
+
+  test("部屋未特定(materialUrl 無し)で recipientEmail があっても送らない", async () => {
+    const apexData = {
+      found: false,
+      unit: null,
+      candidates: [{ id: "a01XX0000001DDD", roomNumber: "101", propertyName: "サンプルコート" }],
+      documents: [],
+      message: "部屋を特定できませんでした。候補から選んでください。",
+    };
+    const { fn: callBotApi } = createCallBotApiMock({
+      status: 200,
+      envelope: { success: true, data: apexData, error: null },
+    });
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { propertyName: "サンプルコート", roomNumber: "10", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal("materialUrl" in result.data, false);
+      assert.equal("emailSent" in result.data, false);
+      assert.equal(ses.calls.length, 0);
+    });
+  });
+
+  test("SendEmail が throw → emailSent:false / send-failed(照会応答は成功のまま)", async () => {
+    const { fn: callBotApi } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const failing = async () => {
+      throw new Error("MessageRejected");
+    };
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: failing },
+      );
+      assert.equal(result.success, true);
+      assert.equal(result.data.emailSent, false);
+      assert.equal(result.data.emailReason, "send-failed");
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+    });
+  });
+});
+
+describe("tool-schema.json: send-doc SES 拡張", () => {
+  test("recipientEmail プロパティがあり、チャットでは渡さない旨を明記する(phoneE164 は無い)", () => {
+    const def = findToolDef("send-doc");
+    const email = def.inputSchema.properties.recipientEmail;
+    assert.ok(email, "send-doc に recipientEmail プロパティがある");
+    assert.equal(email.type, "string");
+    assert.match(email.description, /チャット/);
+    assert.equal("phoneE164" in def.inputSchema.properties, false);
+  });
+
+  test("description は宛先メール=SES 送信(emailSent)/ チャット=materialUrl 提示を反映する(SMS 記述なし)", () => {
+    const description = findToolDef("send-doc").description;
+    assert.match(description, /emailSent/);
+    assert.match(description, /materialUrl/);
+    assert.equal(/SMS/.test(description), false);
+  });
 });
 
 describe("dispatchTool: faq-search", () => {
@@ -1467,5 +1777,26 @@ describe("dispatchTool: エラーマッピング", () => {
       dispatchTool("identify", { phoneE164: "+819012345678" }, { callBotApi: failing }),
       /network unreachable/,
     );
+  });
+});
+
+describe("dispatchTool: link-email", () => {
+  test("phoneE164 + email を link-email として Apex に渡す", async () => {
+    const { fn: callBotApi, calls } = createCallBotApiMock({
+      status: 200,
+      envelope: {
+        success: true,
+        data: { linked: true, contactId: "003XX0000001AAA", created: false, email: "okyaku@example.com" },
+        error: null,
+      },
+    });
+    const result = await dispatchTool(
+      "link-email",
+      { phoneE164: "+819011112222", email: "okyaku@example.com" },
+      { callBotApi },
+    );
+    assert.equal(result.success, true);
+    assert.equal(calls[0].action, "link-email");
+    assert.deepEqual(calls[0].payload, { phoneE164: "+819011112222", email: "okyaku@example.com" });
   });
 });

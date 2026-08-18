@@ -1,6 +1,6 @@
 # PROJECT-STATE — 現在地と残タスク(セッション開始時に必読)
 
-最終更新: 2026-08-10(仲介用米国番号の取得(未配線)+ 仲介専用入口フロー poc-voice-broker-entry 新設を追記)
+最終更新: 2026-08-17(**資料送付リンク + 電話↔メール紐づけ 完成**: send_doc が `materialUrl=<Vercel>/u/<unitId>` を返し、チャット=リンク直提示 / 音声=**SES メール送付(本番稼働)**。送信元 `no-reply@poc-classlab.jp`(DKIM 検証済・本番アクセス承認済)。新 MCP ツール **link-email**(電話↔メールを Contact に upsert)で、音声時は identify 済みメールを確認 or ヒアリング→link-email 保存→送付。メール/受付番号は音声で `<spell>` 読み上げ。AI agent **:24**(prompt :13・14 ツール)ゲート 7/7+音声タグ0 PASS。デモ全 60 部屋に資料 3 種(マイソク/室内写真/VR)をダミー補完→Vercel 再デプロイ。SES サンドボックス中の宛先固定は `SES_SANDBOX_OVERRIDE_TO` env で制御(本番承認後に空へ)。runbook: SMS(不採用)+ SES 2 本 MDV 済。以前: agentic voice 完全化 + ノイズ対策 + did-you-mean + channelMode Lambda 修正 + 受電ブランド挨拶 + 全体監査)
 
 ## 1. プロジェクト概要
 
@@ -12,7 +12,7 @@ Amazon Connect + Salesforce による賃貸管理会社の CRM + AI 問い合わ
 | パス | 内容 | 状態 |
 |---|---|---|
 | `docs/draft/overview-design.md` | CRM + ボット概要設計(ユースケース・データモデル・SMS 送付) | 承認済み rev.3 |
-| `docs/draft/bot-architecture-2026.md` | **AWS ボットアーキテクチャ**: AI agents(MCP = AgentCore Gateway 経由)+ agentic voice(東京)、ルーティング決定 6 Step、AI 委任マトリクス、全機能採用マップ、CRM 追加 7 項目、Phase 0-3 計画 | **承認済み rev.4(2026-08-09)** |
+| `docs/draft/bot-architecture-2026.md` | **AWS ボットアーキテクチャ**: AI agents(MCP = AgentCore Gateway 経由)+ agentic voice(東京)、ルーティング決定 6 Step、AI 委任マトリクス、全機能採用マップ、CRM 追加 7 項目、Phase 0-3 計画 | **承認済み rev.6(2026-08-10)**(agentic voice 移行・米国番号 2 本・内見ツール 2 種・AI agent v18 broker mode + 社名 identity・channelMode・チャット分離・ノイズ対策。★ 拡張分は 2026-08-10 ユーザー承認取得済み) |
 | `docs/architecture/business-coverage-tree.md` | 業務棚卸しツリー(経営→アルバイト × 川上→川下、54 業務のカバレッジ) | 確定 |
 | `docs/architecture/itandi-bb-mapping.md` | ITANDI BB API との項目・enum マッピング(将来の同期仕様) | 確定 |
 
@@ -37,7 +37,7 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 1. ~~**CRM 追加 7 項目**~~ **完了(2026-08-08)**: Faq__c(+タブ・permission set)/ PhoneE164__c + 正規化 Flow 2 本(検証済)/ Case.ConnectContactId__c(externalId)/ Property__c.EmergencyPhone__c(既存 EmergencyContact__c は自由記述のため別項目)/ キュー 4 本 + 割当ルール ConnectBotRouting(旧 Standard ルールは無効化。クレーム/鍵/その他 RT は意図的に対象外)/ Case.CallbackRequestedAt__c + リストビュー / 仲介携帯 1 件投入。**残り: Faq__c→S3 同期スクリプト(Terraform タスクとセットで実装)、新規項目のページレイアウト配置**
 2. ~~**Apex REST /bot/***~~ **完了(2026-08-08)**: BotRestApi(`/bot/*` ディスパッチャ)+ BotIdentifyService / BotUnitService / BotCaseService。TDD(39 テスト先行 → 全 52 テスト PASS・Org カバレッジ 94%)。受付番号 `R+JST日付+CaseNumber`、RecordType 3 段階解決、割当ルール発火、金銭・契約・暗証番号 API は構造的非搭載。既存 Contact/Account の PhoneE164 バックフィル済み(Contact 38 / Account 14 件)
 3. **Terraform 基盤**(`aws/terraform/`): Connect インスタンス(東京・Customer プラン)/ Lambda(MCP サーバ)/ IAM / Secrets Manager(SF JWT)+ Faq__c→S3 同期
-4. **番号方針(2026-08-09 確定)**: **PoC は米国番号のみで実施**(KYC 不要・即時・$0.06/日、東京インスタンスから取得可を公式確認済み。手順: runbook §2.5)。**050 × 2 の KYC 申請は本番移行の判断時まで保留**(必要書類: 法人 3 点、リードタイム 2〜6 週・最大 60 日 — 本番 Go 判断の 1.5 ヶ月前までに申請開始すること。手順: runbook §2)
+4. **番号方針(2026-08-09 確定・2026-08-10 米国 2 本運用へ拡張)**: **PoC は米国番号で実施**(KYC 不要・即時・$0.06/日、東京インスタンスから取得可を公式確認済み。取得記録: runbook §2-5)。**050 × 2 の KYC 申請は本番移行の判断時まで保留**(必要書類: 法人 3 点、リードタイム 2〜6 週・最大 60 日 — 本番 Go 判断の 1.5 ヶ月前までに申請開始すること。手順: runbook §3-4)
 5. Cognito(チャット Customer authentication 用。アプリクライアントは**シークレットなし**必須)
 
 ### AWS 側の状態(2026-08-09 apply 完了・稼働中)
@@ -60,16 +60,21 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - **📞 音声実弾第 1 号の障害対応 = AI agent v10(2026-08-10)**: 実通話(contact 5510d7cf・11:36 JST)で「サンライズ渋谷の空室状況」照会が『自動的に 101 宛』に聞こえた事象を調査。**ASR・unit-availability(Gateway メトリクスで 11:37 に 1 回のみ・create-case 0 回)・応答生成はすべて正常**(応答内容は SOQL 実データと完全一致・Case 起票なし)。真因 = **TTS 読み上げ開始 3 秒後の相槌「うんうん」がバージインで読み上げを中断** → AI が相槌を確認完了と解釈し唯一の空室 101 号室に話題を固定。対策として **v10** を公開(unit_availability instruction に①冒頭 1 文で要点言い切り②直後の相槌のみ発話では話題を進めず要点を言い直す③顧客が言っていない部屋番号への決め打ち禁止を追記。スクリプト: scratchpad/apply_and_publish_agent_v10.py)。SP :10 関連付け + Connect.SelfService デフォルト差替済み・チャット回帰 5/5 PASS(空室照会は要約先出し形式に改善を確認)。**音声の実弾再確認は実機架電待ち**。調査で得た知見: セッション/get_assistant の `aiAgentConfiguration.ORCHESTRATION` に見える `539eb230:1`(SYSTEM ConnectAssistant)は汎用表示で、実際の self-service 実行エージェントは `orchestratorConfigurationList`(orchestratorUseCase=Connect.SelfService)が正
 - **💰 Phase 1.5 完了(2026-08-10)= rent-status / property-rule + 発信者番号配線 + AI agent v11**: ① Apex REST に **/bot/rent-status**(contactId 必須 → 有効契約 → RentInvoice__c 照会。未指定・不明は 400 = 特定済み顧客専用。金銭変更 API は非搭載のまま)と **/bot/property-rule**(propertyId または contactId → PropertyRule__c rules[]。複数契約物件は candidates)を TDD 追加(BotRentStatusService / BotPropertyRuleService + permission set classAccesses。Apex 全 **81 テスト PASS**・Org カバレッジ 95%)② Lambda mcp-server にツール 2 種追加(tool-schema.json = **8 ツール**、rent-status は Lambda 境界でも contactId 必須検証)+ Gateway target 更新(terraform apply → 再 plan No changes)。node 全 **166 テスト PASS** ③ SP poc-ai-agent の Applications に mcp-server___rent-status / ___property-rule 追加(計 8)④ **発信者番号配線(音声)**: 公式仕様([ai-agent-session](https://docs.aws.amazon.com/connect/latest/adminguide/ai-agent-session.html))どおり、新 Lambda **qic-session-data**(TF 管理・wisdom:UpdateSessionData 最小権限)を poc-voice-entry の CreateWisdomSession 直後に InvokeLambdaFunction で挿入し、$.CustomerEndpoint.Address を QiC セッションデータ(namespace=Custom / key=**callerPhoneNumber**)へ登録。失敗・非 E.164(anonymous 等)はスキップして Lex へ継続。AI プロンプト poc-self-service-orchestration-claude **v2** が {{$.Custom.callerPhoneNumber}} を参照(値あり=音声: 冒頭で identify 必須 / 空=チャット: 従来どおり抑止)⑤ **AI agent v11** 公開(rent_status = 特定済みのみ・滞納でも事実は回答・支払相談は Escalate(accounting)/ property_rule = 物件特定後に使用・faq_search と使い分け / identify = 音声は callerPhoneNumber で冒頭実行)+ SP :11 関連付け + Connect.SelfService デフォルト差替済み(スクリプト: scratchpad/apply_and_publish_agent_v11.py)。実弾検証: rent-status(鈴木花子 → INV 実データ)/ contactId なし・不明の 400 拒否(Lambda / Apex 両層)/ property-rule(サンライズ渋谷 実ルール 3 件・contactId 経由解決)/ qic-session-data(実セッションで UpdateSessionData 成功)。**音声の実機架電確認は未実施(ユーザー確認待ち。例: 「ゴミ出しのルールを教えて」→ 契約物件の実ルール回答)**。⚠ お使いの番号が CRM 未登録の場合 identify は「未登録」動作(名乗りを求める)になる
 - **📞 仲介用番号を取得済み・未配線(2026-08-10・配線はユーザー指示待ち)**: 米国 DID 2 本目 **+1 347-758-5073**(PhoneNumberId: `a779e989-7a7b-4585-b11f-25058153b22e`、説明「仲介・物確専用(PoC・未配線)。050 移行時に release」、$0.06/日 ≒ +$1.8/月)を claim。**フロー関連付けは未実施**(作業途中のスコープ変更で「取得のみ」に縮小。一時関連付けした分は disassociate 済み)。番号は入居者用と同じく Terraform 管理外 = API 運用(import すると destroy 時 release リスク)。**仲介専用入口フロー `poc-voice-broker-entry`(`a045c6d5-899c-4826-aa0d-7c1053950d74`)はスコープ変更前に Terraform apply まで完了していたため残置**(flows.tf + export `aws/connect/poc-voice-broker-entry.json`・plan No changes。差分 = 挨拶「物件確認専用ダイヤルです」/ コンタクト属性 channelMode=broker / Escalate カテゴリ不明時の既定キューを仲介対応に。Lex・AI エージェントは共用・無変更)。配線再開時は `connect associate-phone-number-contact-flow`(phone-number-id a779e989-… → contact-flow-id a045c6d5-…)の 1 コマンドのみ。既存 +1 402-810-7536 → poc-voice-entry の関連付けは無傷確認済み。チャット回帰 5/5 ALL PASS(2026-08-10・回帰ハーネス `.venv` を README どおり構築済み)
+- **🎙️ agentic voice 移行完了(2026-08-10)= 音声 2 フローを AIKO/connect:agentic 化**: Connect Customer をコンソールで有効化(API 不可・コンソールのみ)。**フロー JSON パラメータ確定**(公式 docs 未掲載・describe-contact-flow export で確定): `UpdateContactTextToSpeechVoice` の `TextToSpeechVoice='AIKO'`(大文字。他 REN/YUMIKO)+ `TextToSpeechEngine='connect:agentic'`、`UpdateContactData` の `LanguageCode='ja-JP'` は必須維持。**入居者フロー `poc-voice-entry`(d02170e2-…)= 純 API/Terraform で agentic 化**(`aws/connect/poc-voice-entry.json` を直接編集 → `terraform apply` 成功 → live 実体確認済み。**agentic voice は API/Terraform で完全管理可能・UI 不要を実証**)。仲介フロー `poc-voice-broker-entry`(a045c6d5-…)はコンソール設定→公開→repo JSON を live 版で置換(plan No changes)。番号配線: **+1 402-810-7536 → poc-voice-entry / +1 347-758-5073 → poc-voice-broker-entry**(associate-phone-number-contact-flow 済み・list-flow-associations 確認済み)。メモリ `agentic-voice-flow-params` に記録
+- **🤖 AI エージェント/プロンプト版上げ(2026-08-10・現行デフォルト = AI agent :17 / prompt :6)**: ① **v16(prompt v5)= チャットの音声タグ混入を根治**(原因: プロンプトの「毎応答冒頭に `<speed ratio='0.9'/>` を付ける proactive 命令」がチャットでも実行されタグ混入 = v14/v15 で 12 件。対策: proactive な `<speed>` 命令を撤去し、タグは受付番号読み上げの `<spell>` のみ voice 限定に集約。**v14/v15 はタグ混入でロールバック・欠番**)② **v17(prompt v6)= broker mode 改善**: 物確(unit_availability)は要点先出し(空室有無・号室・賃料・入居可能日のみ)+「詳細もお伝えできます」/ 物確→内見枠→予約→マイソク送付のシームレス動線 / **send_doc を broker で許可**(資料 URL 照会で contactId 不要・入居者専用ではない。v5 の禁止は誤りだった)/ rent_status は入居者専用のまま禁止 / create_viewing 前に仲介会社名・担当者名を確認・conflict 時は before/after 案内。全 6 回帰シナリオ PASS + 音声タグ grep 0 件。SP `poc-ai-agent`(b7530f02-…)は各版で :N ARN へ再関連付け(EntityType=AI_AGENT)。**運用制約**: update_ai_agent の MCP ツールは inputSchema/outputSchema/annotations/title/description を除去して送る(サーバ導出・送ると拒否)/ RETURN_TO_CONTROL は全維持 / カスタム変数 `{{$.Custom.*}}` は本文で各 1 回のみ
+- **🔀 channelMode 配線(2026-08-10)**: qic-session-data Lambda を TDD 拡張し、フローの LambdaInvocationAttributes `channelMode='broker'` を wisdom UpdateSessionData(namespace=Custom / key=channelMode)へ登録。broker フローに `channelMode='broker'` 配線済み。node テスト **193 PASS**
+- **🏠 内見前後枠 + CRM データ整備(2026-08-10)**: BotViewingService.createViewing が conflict 時に before(直前)/after(直後)の空き枠 + alternatives を返す(org デプロイ済み・**41 テスト PASS・カバレッジ 90%**)。MCP `tool-schema.json` の create-viewing 説明も before/after へ更新し Gateway 反映済み(terraform apply 済み・plan No changes)。CRM データ: 内見 Case→ViewingReservation__c 移行 2 件(冪等)/ Property__c 全 8 物件に EmergencyPhone__c(E.164・0120 系)投入。Apex 全 PASS
+- **⏱ レイテンシ判定(2026-08-10)**: provisioned concurrency / 専用計測基盤 / Lex end-timeout 単独チューニングは**不要と確定**(真因は Salesforce REST 認証)。効くのは **Lambda 認証の INIT フェーズ移動 + EventBridge keep-warm のみ** → agentic voice 配線後の実測後に着手(タスク化)
 - **IAM 状態(PoC 撤収時に削除)**: terraform_user インラインポリシー `amazonconnect` + `connect-poc-terraform-extra`(2048 字上限に到達済み・圧縮済み)+ IAM グループ `connect-poc-qconnect-kb`(qconnect/KB 用の別枠)+ bedrock-agentcore 権限。ローカル aws CLI が古く新 API は scratchpad venv の boto3 で実行する運用
-- **Runbook**: `docs/runbook/aws-phase0-setup.md`(§6-6 に MCP 統合登録手順追記済み。**全面改訂を予定** — 目的/場所/実行/完了確認の 4 点セット化)
+- **Runbook**: `docs/runbook/aws-phase0-setup.md`(**全面改訂済み(2026-08-10)** — 目的/場所/実行/完了確認の 4 点セット化 + §2 実施済み構築 / §3 残作業 を分離。MCP 統合登録は §2-7・回帰ハーネスは §4-4・AI 版上げ標準手順は §4-1)。⚠ **現行 runbook は AI agent を v13 と記載・agentic voice を §3-1 残作業として記載**しており、本セッションの実態(v17 デフォルト・agentic voice 移行完了)と乖離 → runbook の v13→v17 / agentic voice §3-1→§2 反映は次タスク(§6 参照)
 
 ### モデル比較の記録(2026-08-10)
 - **Sonnet 4.6(`jp.anthropic.claude-sonnet-4-6`)は利用可能**(prefill 削除で作成可)だが、**比較実測の結果 v11(Sonnet 4.5)継続を採用**: 品質・レイテンシに向上なし + 受付番号をカタカナ読みで返す退行が 2 周中 1 周発生。4.6 プロンプト(2489f1ca-…:1)と **AI agent v12(4.6 版・SP 関連付け済み)は保存済み** — 将来切替時は update_assistant_ai_agent で :12 を指し「受付番号は英数字表記」をプロンプト追記の上で再検証。デフォルトは :11 復帰確認済み(回帰 5/5)
 
-### Web デモサイト(2026-08-10)
-- **https://pmc-poc-demo.vercel.app**(viz/demo-site/、React+shadcn/ui・モック = SF 連携はモック段階では不要のユーザー方針)。初見者向け 3 ステップガイド / 物件 8 棟(SF 登録画像を静的同梱 — ⚠ org には静的リソース 2 枚のみで複数物件が同一写真)/ FAQ 全文表示 / CRM 画面フレーム + デモ再生演出 / 入居者・仲介の 2 番号カード(現在は共通番号表記)
-- 仲介・物確専用番号 **+1 347-758-5073 確保済み・未配線**(専用フロー poc-voice-broker-entry は待機状態・配線は associate 1 コマンド)
-- チャット有効化には widget 許可ドメインへ pmc-poc-demo.vercel.app / pmc-chat-widget-test.vercel.app の追加が必要(ユーザー作業)
+### Web デモサイト(2026-08-10 最終改修・viz/demo-site/、React+shadcn/ui・モック)
+- **セクション名「このページで試せる AI コールセンターの機能」**へ変更し、**仲介受付(+1 347)・入居者問い合わせ(+1 402)の 2 窓口分割**(9 機能をシナリオカード化・クリックで 3 段プレビューのモーダル)。番号別 QR / 再現音声を **Polly(AI=Kazuha・顧客=Takumi)mp3 化**。物件 8 棟(SF 登録画像を静的同梱 — ⚠ org には静的リソース 2 枚のみで複数物件が同一写真)/ FAQ 全文表示 / CRM 画面フレーム + デモ再生演出
+- **状態: ビルド済み・未デプロイ**(Vercel deploy はユーザー承認事項。既存公開 URL: https://pmc-poc-demo.vercel.app)。IAM グループ `connect-poc-qconnect-kb` に `polly:SynthesizeSpeech` 最小ポリシー追加済み
+- 仲介・物確専用番号 **+1 347-758-5073 は poc-voice-broker-entry へ配線済み**(2026-08-10)。チャット有効化には widget 許可ドメインへ pmc-poc-demo.vercel.app / pmc-chat-widget-test.vercel.app の追加が必要(ユーザー作業)
 
 ### Phase 1 以降(設計書 §7 のとおり)
 チャットボット(AI agents + MCP)→ 電話(agentic voice)→ Outbound Campaigns 等
@@ -85,21 +90,26 @@ MDV(閲覧用): [概要設計](https://mdv.sandboxes.jp/docs/amazon-connect-poc-
 - 質問形式より推奨一本化の提案(ユーザー選好・メモリ参照)
 - ドキュメントは MDV(classlab-salesforce > amazon-connect-poc)へアップロード
 
-## 6. 次セッション引き継ぎ(2026-08-10 セッション終了時点)
+## 6. 次セッション引き継ぎ(2026-08-17 セッション終了時点)
 
-### このセッションの最終状態
-- Phase 1/1.5 完了・電話開通(v13 = 内見枠ツール込み・Claude Sonnet 4.5)・CRM 拡張 2 本完了・内見管理化完了(枠管理 + AI が埋まり枠を案内しない、E2E PASS)・デモサイト最終版(モーダル+週表示予約枠)
-- AI agent は **v13**(viewing_slots/create_viewing 追加。v12 は 4.6 検証版で欠番)。SP は :13 関連付け済み
-- 運用知見追加: update-security-profile の Applications は Type:"MCP" 必須(boto3 必須)
+### このセッションの最終状態(完了項目)
+- **🎙️ agentic voice 完全化**: TTS(両フロー AIKO/connect:agentic/ja-JP)+ **ASR(Lex ロケール ja_JP = `speechRecognitionSettings.speechModelPreference='Advanced'`)** の両方が揃った。**Lex alias `live`(D0ZBE2JO8B)= 現在 v6**(Advanced ASR + `speechDetectionSensitivity=HighNoiseTolerance`)。当初 TTS だけ変えて ASR 切替を忘れた half-done を Advanced 化で解消。en_US は Standard のまま(日本語運用では不使用・実害なし)
+- **🤖 AI agent `:24`(prompt `:13`・14 ツール)= 現行デフォルト**(SP poc-ai-agent `:24` 関連付け済み)。版遍歴: v16=音声タグ根治 / v17=broker mode / v18=社名 identity + ルーティング / v19=did-you-mean + 二重挨拶抑止 / v21=プロンプト 43% 軽量化 + フィラー一貫化 / v22(:11)=資料送付リンク(音声=SMS)【廃止】 / v23(:12)=音声資料送付を SMS→SES メール置換 / **v24(:13)= 電話↔メール紐づけ(新 MCP ツール link_email = 14 個目)+ 音声資料送付フロー確定**(identify 済みメール有→`<spell>`で読み上げ「◯◯に送ってよいか」確認 / 無→ヒアリング→`<spell>`復唱→link_email で電話↔メール登録→send_doc recipientEmail 送付 / 送付手段は必ず「メール」と言い SMS・ショートメッセージとは言わない)。**send_doc ツール説明は :24 で Gateway から再導出されメール版に更新(:23 のスナップショットが SMS 説明のままで「ショートメッセージ」誤答の一因だった → 是正済み)**。(v14/v15/v20 は欠番)。全て回帰 PASS + 音声タグ grep 0 件でゲート済み。**v24 は 7/7 PASS(send-doc materialUrl 提示シナリオ含む)**。link_email は Apex `BotLinkEmailService`(電話 PhoneE164__c=MobilePhone 導出で照合・既存は Email 更新/未登録は見込み客 Contact 作成・プレーン DML)+ Gateway target + SP に mcp-server___link-email 追加(11 ツール)。**運用制約(更新時)**: MCP ツールに新ツールを足すときは ①tool-schema.json ②Gateway apply ③SP update_security_profile(Applications に mcp-server___<name>)④agent config に {toolName, toolType, toolId=gateway_<gwid>__mcp-server___<name>, instruction, userInteractionConfiguration} を追加 ⑤SP associate(バージョン付き ARN)⑥default 差替 の順
+- **🔊 ノイズ対策**: `speechDetectionSensitivity=HighNoiseTolerance`(実機で「周りの音を拾いすぎる」改善を確認)。※ **filler audio(背景ホールド音)は Nova Sonic S2S 専用で agentic voice では使用不可**と確定 → 代替は AI の音声フィラープロンプト(遅いツール前に「少々お待ちください」を1回)
+- **📞 受電ブランド挨拶**「お問い合わせありがとうございます。デモ管理会社です。…」を全 3 フローに反映
+- **🔀 チャット channelMode 修正**(監査 B1・HIGH): qic-session-data Lambda が発信者番号なしで channelMode を破棄していた不具合を修正(番号非依存で登録)→ **仲介チャットが実際に broker mode で発火**。node 196 PASS
+- **🏠 内見前後枠**(BotViewingService before/after)+ **物件名 did-you-mean**(not-found 時に読み付き上位 N 件候補 → AI が「もしかして○○ですか?」。ASR 誤認識「サンライズ渋谷→三内部渋谷」を app 層で吸収・スケール対応・カスタム語彙より軽い)。Apex 全テスト PASS
+- **🌐 デモサイト**: 2 分割 + Polly 音声 + セクション別チャット(channelMode)+ **SF ライブ連携実装済み**(案C=マスク済みスナップショット・PII スキャン 0 件・物件8/部屋60/FAQ3/内見63/問合せ12・フォールバック付き)。**未デプロイ**(Vercel は承認待ち・8月固定カレンダーで OK 済み)
+- **📋 全体監査実施**: agentic voice の half-done を教訓に全レイヤー監査(B1 channelMode を検出・修正済み)。ドキュメント陳腐化 5 件は次回 doc ウェーブで
+- **重要な運用知見(memory 参照)**: ① **旧 aws CLI 2.27 は `describe-bot-locale` の ASR/ノイズ設定を隠す→設定確認は必ず venv boto3** ② agentic voice は `connect:agentic`(TTS)+ `Advanced`(ASR)で API/Terraform 完全管理可 ③ update-ai-agent の MCP ツールは inputSchema 等除去 / カスタム変数各1回 / SP は Type:"MCP" 必須(boto3)
 
-### 次セッションで実施するタスク(ユーザー指示済み・承認済み)
-1. **Connect agentic voice への移行**(手順 9 項 = docs/draft/voice-latency-aws-deep-dive.md。Connect Customer 有効化 $0.038/分)
-2. **電話番号の分割配線**(+1 347-758-5073 → poc-voice-broker-entry associate + AI 仲介モード特化 instruction)
-3. デモ: セクション名「このページで試せる AI コールセンターの機能」へ変更 + 仲介受付/入居者問い合わせの 2 分割
-4. **デモ ⇔ Salesforce ライブ連携**(履歴・カレンダー・物件・FAQ 実データ化・マスク維持)
-5. Widget スニペット再登録(現在失効中・ユーザーの貼り付け待ち → connect-widget.ts と widget-test.html 更新)
-6. レイテンシ即効施策(Lambda provisioned concurrency・Lex end-timeout 短縮・計測基盤)
-7. 既存内見 Case の VR 移行 / EmergencyPhone__c 全物件投入 / GitHub リポジトリ作成+push+CI 有効化
-8. 設計書 rev.6 + runbook 更新(faq-search・内見管理・agentic voice・番号 2 本)/ 回帰ハーネスへ内見シナリオ追加
-9. 再現音声の Polly 化(polly:SynthesizeSpeech 権限付与→mp3 差替)/ 判断待ち: OwnerStatement 過去分バックフィル・Cognito・MDV 旧営業資料削除
-10. Phase 2 バックログ: SMS OTP / 緊急・営業時間ルーティング / Queued callback / 通話要約→SF / CTI / カスタム語彙 / 審査状況照会
+### 次セッションで実施するタスク(優先順)
+1. **【ユーザー作業】実機架電による音声確認**(v6 agentic + :21)— ①応答速度(43%軽量化の効果)②ツール前フィラーで無音減ったか ③二重挨拶解消 ④物件名 did-you-mean ⑤**エコー残存の有無**(自声回り込み・ハンドセット/スピーカーフォン両方)。Test & Simulate の observe は英語のみで自動判定不可 → 実機必須
+2. **【実機確認後】#14 エコー修正**: エコーが v6 で再現するときのみ、両音声フローの `ConnectParticipantWithLexBot` の `LexSessionAttributes` に `x-amz-lex:allow-interrupt:FallbackIntent:*=false`(挨拶ターン限定)→ terraform apply。※調査ではエコー/ノイズは旧 v4 由来・v6 はクリーンだったため要実機再確認
+3. **【実機確認後】#10 Lambda 認証 INIT + keep-warm**: プロンプト 43% 削減で既に体感改善の可能性 → 実測してから判断(真因は SF REST 認証・provisioned concurrency/計測基盤/Lex end-timeout は不要と確定)
+4. **【ユーザー承認】デモ Vercel デプロイ**: SF ライブ連携込みでビルド済み。デプロイ前に生成 `viz/demo-site/public/data/*.json` を目視可。widget 許可ドメインは pmc-poc-demo.vercel.app 追加済み(200 確認)。再データ化は `cd viz/demo-site && npm run snapshot`(PII 検査自動)
+5. **runbook 更新**: AI agent を :21 / agentic voice(TTS+ASR)を実施済みへ / channelMode・did-you-mean・ノイズ対策を追記(現行 runbook は実態と乖離)
+6. **GitHub リポジトリ作成 + push + CI**(最終盤・**本セッション分は未コミット多数**: 音声/チャットフロー JSON・tool-schema・qic-session-data・BotUnitService/BotViewingService・回帰ハーネス・デモサイト(scripts/snapshot + public/data + repository/hooks)・docs・amazon-connect-ops skill。要 `gh repo create` + Secrets `SFDX_AUTH_URL`)
+7. **【ユーザー判断】SMS 送信 = Phase 2 未実装**(事実確認済み: sms-otp スタブ・send-doc は URL 返すのみ・End User Messaging 未構築・フローに SMS アクションなし)。実装には AWS End User Messaging SMS + **日本の送信元登録(リードタイム)** + 送信 Lambda + 連携。本番移行判断とセットが効率的
+8. **判断待ち**: OwnerStatement 過去分バックフィル + スケジュール登録 / Cognito(任意)/ MDV 旧資料削除 / Widget スニペット再登録(現行スニペットは有効・許可ドメイン済みのため実は要否要確認)/ en_US を Advanced ASR 化(英語通話対応時のみ)
+9. **Phase 2 バックログ**: SMS OTP/送付 / 緊急・営業時間ルーティング / Queued callback / 通話要約→SF / CTI / カスタム語彙(物件名・did-you-mean で代替中)/ 審査状況照会(Application__c)

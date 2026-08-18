@@ -204,6 +204,17 @@ StartConversation(HTTP/2 双方向)は**自前クライアント向け** API で
 
 **Connect Customer を有効化し、音声経路を agentic voice へ移行する**(チャット経路・QiC AI agent v11・MCP 8 ツール・Escalate ルーティングは現状のまま)。
 
+> **【2026-08-10 実機確定・重要】agentic voice のフロー JSON パラメータは API/Terraform で管理可能**
+> Set Voice ブロックの agentic voice 化は「未公開の新フィールド」ではなく、**既存の `UpdateContactTextToSpeechVoice` の値違い**だった(コンソールで設定 → `describe-contact-flow` で export して確定):
+> ```json
+> { "Type": "UpdateContactTextToSpeechVoice",
+>   "Parameters": { "TextToSpeechVoice": "AIKO", "TextToSpeechEngine": "connect:agentic" } }
+> ```
+> - ボイス名は **大文字**(`AIKO` / `REN` / `YUMIKO`)。エンジン値 `connect:agentic` が公式ドキュメント未掲載だっただけ。
+> - 言語属性 `UpdateContactData { "LanguageCode": "ja-JP" }` は agentic voice でも**引き続き必須**(非 multilingual 日本語ボイスの要件)。
+> - コンソール編集時、音声/言語アクションの Identifier は再生成される(deterministic な `...011`/`...012` → ランダム UUID)。加えて `UpdateContactData { WisdomSessionArn }` が 1 つ自動挿入されるが無害。
+> - **次回以降は完全に API/Terraform で実施可能**: `aws/connect/*.json` の該当ブロックを上記 2 値へ書き換えて `terraform apply`(flows.tf が `file()` で参照)。コンソール操作・再 export は不要。**poc-voice-broker-entry は本 2 値へ変更済み・公開済み・repo JSON 反映済み(terraform plan No changes)**。
+
 実施ステップ(Phase 2 の一部として起案 → 承認後に実施。本ドキュメントは調査であり未実施):
 
 1. コンソールで当インスタンスの Connect Customer 状態を確認 → 未有効なら有効化([手順](https://docs.aws.amazon.com/connect/latest/adminguide/enable-nextgeneration-amazonconnect.html))。**料金体系の変化($0.038/分)をユーザー承認事項とする**

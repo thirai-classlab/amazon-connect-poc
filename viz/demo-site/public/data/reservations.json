@@ -1,0 +1,571 @@
+[
+  {
+    "id": "a06fj00000JS47zAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-06-15",
+    "time": "12:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "402",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47yAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-06-17",
+    "time": "11:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47xAAD",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-06-19",
+    "time": "10:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "201",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47wAAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-06-21",
+    "time": "17:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "305",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47vAAD",
+    "propertyId": "p-verde-musashikosugi",
+    "date": "2026-06-23",
+    "time": "16:00",
+    "propertyName": "ヴェルデ武蔵小杉",
+    "roomNo": "301",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47uAAD",
+    "propertyId": "p-courtyard-ebisu",
+    "date": "2026-06-25",
+    "time": "15:00",
+    "propertyName": "コートヤード恵比寿",
+    "roomNo": "401",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47tAAD",
+    "propertyId": "p-courtyard-ebisu",
+    "date": "2026-06-27",
+    "time": "14:00",
+    "propertyName": "コートヤード恵比寿",
+    "roomNo": "101",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47sAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-06-29",
+    "time": "13:00",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47rAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-01",
+    "time": "12:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47qAAD",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-07-03",
+    "time": "11:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "202",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47pAAD",
+    "propertyId": "p-maison-de-soleil",
+    "date": "2026-07-05",
+    "time": "10:00",
+    "propertyName": "メゾン・ド・ソレイユ",
+    "roomNo": "102",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47oAAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-07-07",
+    "time": "17:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47nAAD",
+    "propertyId": "p-verde-musashikosugi",
+    "date": "2026-07-09",
+    "time": "16:00",
+    "propertyName": "ヴェルデ武蔵小杉",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47mAAD",
+    "propertyId": "p-courtyard-ebisu",
+    "date": "2026-07-11",
+    "time": "15:00",
+    "propertyName": "コートヤード恵比寿",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47lAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-07-13",
+    "time": "14:00",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "303",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47kAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-15",
+    "time": "13:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "402",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47jAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-17",
+    "time": "12:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47iAAD",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-07-19",
+    "time": "11:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "201",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47hAAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-07-21",
+    "time": "10:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "305",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47gAAD",
+    "propertyId": "p-verde-musashikosugi",
+    "date": "2026-07-23",
+    "time": "17:00",
+    "propertyName": "ヴェルデ武蔵小杉",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzioAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-25",
+    "time": "15:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47fAAD",
+    "propertyId": "p-courtyard-ebisu",
+    "date": "2026-07-25",
+    "time": "16:00",
+    "propertyName": "コートヤード恵比寿",
+    "roomNo": "401",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzipAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-26",
+    "time": "16:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "201",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47eAAD",
+    "propertyId": "p-courtyard-ebisu",
+    "date": "2026-07-27",
+    "time": "15:00",
+    "propertyName": "コートヤード恵比寿",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRziqAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-27",
+    "time": "17:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzirAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-28",
+    "time": "18:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "401",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47dAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-07-29",
+    "time": "14:00",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzisAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-29",
+    "time": "19:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "501",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzitAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-07-30",
+    "time": "20:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "101",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JS47cAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-07-31",
+    "time": "13:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRziuAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-07-31",
+    "time": "21:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "201",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzivAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-01",
+    "time": "22:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47bAAD",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-08-02",
+    "time": "12:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "202",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRziwAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-02",
+    "time": "15:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "401",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzixAAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-03",
+    "time": "16:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "501",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47aAAD",
+    "propertyId": "p-maison-de-soleil",
+    "date": "2026-08-04",
+    "time": "11:00",
+    "propertyName": "メゾン・ド・ソレイユ",
+    "roomNo": "102",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRziyAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-04",
+    "time": "17:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JRzizAAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-05",
+    "time": "18:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "201",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JS47ZAAT",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-06",
+    "time": "10:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzj0AAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-06",
+    "time": "19:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "301",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzj1AAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-07",
+    "time": "20:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "401",
+    "status": "実施済"
+  },
+  {
+    "id": "a06fj00000JRzj2AAD",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-08",
+    "time": "21:59",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "501",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47NAAT",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-09",
+    "time": "10:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JRzj3AAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-09",
+    "time": "22:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47OAAT",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-10",
+    "time": "12:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "305",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JXiliAAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-10",
+    "time": "12:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "仮予約",
+    "refNo": "R20260810-00001246"
+  },
+  {
+    "id": "a06fj00000JXilhAAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-10",
+    "time": "15:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "仮予約",
+    "refNo": "R20260810-00001240"
+  },
+  {
+    "id": "a06fj00000JRzj4AAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-10",
+    "time": "15:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "201",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JRju9AAD",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-11",
+    "time": "13:43",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47PAAT",
+    "propertyId": "p-maison-de-soleil",
+    "date": "2026-08-11",
+    "time": "14:00",
+    "propertyName": "メゾン・ド・ソレイユ",
+    "roomNo": "102",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JRzj5AAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-11",
+    "time": "16:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "301",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47QAAT",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-08-12",
+    "time": "16:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "201",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JRzj6AAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-12",
+    "time": "17:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "401",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47RAAT",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-08-13",
+    "time": "10:00",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "202",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JRzj7AAD",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-13",
+    "time": "18:59",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "501",
+    "status": "キャンセル"
+  },
+  {
+    "id": "a06fj00000JYlG5AAL",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-14",
+    "time": "12:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "仮予約"
+  },
+  {
+    "id": "a06fj00000JS47SAAT",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-14",
+    "time": "12:00",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47TAAT",
+    "propertyId": "p-grandmaison-nakameguro",
+    "date": "2026-08-16",
+    "time": "11:30",
+    "propertyName": "グランメゾン中目黒",
+    "roomNo": "202",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47UAAT",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-17",
+    "time": "12:30",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47VAAT",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-18",
+    "time": "13:30",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "301",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47WAAT",
+    "propertyId": "p-parkside-yoyogi",
+    "date": "2026-08-19",
+    "time": "14:30",
+    "propertyName": "パークサイド代々木",
+    "roomNo": "402",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47XAAT",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-20",
+    "time": "15:30",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "101",
+    "status": "確定"
+  },
+  {
+    "id": "a06fj00000JS47YAAT",
+    "propertyId": "p-riviere-yokohama-tammachi",
+    "date": "2026-08-21",
+    "time": "16:30",
+    "propertyName": "リヴェール横浜反町",
+    "roomNo": "303",
+    "status": "確定"
+  }
+]

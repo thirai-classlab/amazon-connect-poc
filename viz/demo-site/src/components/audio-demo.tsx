@@ -13,7 +13,8 @@ function formatTime(seconds: number): string {
 
 /**
  * 「通話デモを聴く」再現音声プレーヤー。
- * 音声は合成音声(TTS)による再現で、実際の通話録音ではないことを明記する。
+ * 音声は Amazon Polly による再現(AI 側 = Kazuha / 実通話フローと同一ボイス、
+ * お客様側 = Takumi)で、実際の通話録音ではないことを明記する。
  * 音源ファイルが無い環境では自動的に非表示になる。
  */
 export function AudioDemo() {
@@ -103,7 +104,7 @@ export function AudioDemo() {
         </div>
       </div>
       <p className="mt-2.5 text-[11px] leading-relaxed text-white/60">
-        ※ AI 音声(音声合成)による再現です。実際の通話録音ではありません(AI 応答側のみ収録)。
+        ※ 音声合成(Amazon Polly)による再現で、実際の通話録音ではありません。AI 側は実際の通話と同じ音声、お客様側も合成音声です。
       </p>
     </div>
   )

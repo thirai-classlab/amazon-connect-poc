@@ -146,8 +146,8 @@
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000011",
       "Type": "UpdateContactTextToSpeechVoice",
       "Parameters": {
-        "TextToSpeechVoice": "Kazuha",
-        "TextToSpeechEngine": "Neural"
+        "TextToSpeechVoice": "AIKO",
+        "TextToSpeechEngine": "connect:agentic"
       },
       "Transitions": {
         "NextAction": "d4e8f7a3-5b20-4c1d-9e3f-000000000012",
@@ -219,7 +219,7 @@
       "Identifier": "d4e8f7a3-5b20-4c1d-9e3f-000000000003",
       "Type": "ConnectParticipantWithLexBot",
       "Parameters": {
-        "Text": "お電話ありがとうございます。AIアシスタントが対応いたします。ご用件をお話しください。",
+        "Text": "お問い合わせありがとうございます。デモ管理会社です。AIアシスタントが承ります。ご用件をお話しください。",
         "LexV2Bot": {
           "AliasArn": "arn:aws:lex:ap-northeast-1:350655711289:bot-alias/FCXLJXQJRZ/D0ZBE2JO8B"
         },

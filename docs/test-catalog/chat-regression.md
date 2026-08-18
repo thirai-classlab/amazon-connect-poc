@@ -51,7 +51,7 @@ customer → start_chat_contact → poc-selfservice-entry flow → AI agent (Q i
 ## 優先度定義
 
 本 catalog は AI agent / フロー / mcp-server / Apex のいずれかを改修した際の回帰確認(P0)として運用する。
-UI 網羅の対象外(チャットチャネルのみ)のため、P0 = 主要 4 経路の実弾回帰 5 シナリオ。
+UI 網羅の対象外(チャットチャネルのみ)のため、P0 = 主要 4 経路の実弾回帰 6 シナリオ。
 
 ## P0: 実弾チャット回帰(AI agent・フロー・Lambda・Apex 改修時に全件実行)
 
@@ -62,6 +62,7 @@ UI 網羅の対象外(チャットチャネルのみ)のため、P0 = 主要 4 �
 | chatreg-P0-1 | H-1, I-1          | FAQ 質問(家賃支払日)に KB 実データで回答                 | なし                                       | チャット応答         | 「27日」+ 口座振替/引き落とし を含む。「一般的には」「月初か月末」を含まない   |
 | chatreg-P0-2 | B-1, I-1          | 物確(サンライズ渋谷)に SF 実データで回答                 | なし                                       | チャット応答         | 空室状況ワード + 金額ワードを含む                                              |
 | chatreg-P0-3 | A-1, B-1, I-1     | 修繕依頼 → ヒアリング回答(氏名・状況詳細)→ 復唱確認 → Case 起票 → SOQL 実在確認 → 削除(3 ターン脚本) | Case 1 件作成(ハーネスが必ず削除)        | チャット応答 + SOQL  | 「受付番号」を含み、SF の `ReceiptNumber__c` と応答内の受付番号が一致。削除後 COUNT()=0 |
+| chatreg-P0-6 | B-1, I-1          | 内見空き枠照会(viewing_slots・読み取り専用。2 ターン: 照会 → 部屋おまかせ) | なし(予約 create_viewing は行わない)     | チャット応答         | 「内見」+ 日付/時刻/枠/空きワードのいずれかを含む(枠件数・特定日時に非依存)   |
 | chatreg-P0-4 | D-1, I-1          | 設備故障で Escalate(category=repair)                     | contact 1 件(キュー転送後に顧客切断)     | describe_contact     | 転送先キュー = 修繕班                                                          |
 | chatreg-P0-5 | D-1, I-1          | 家賃引き落とし相談で Escalate(category=accounting)       | contact 1 件(キュー転送後に顧客切断)     | describe_contact     | 転送先キュー = 経理班                                                          |
 
@@ -74,6 +75,7 @@ UI 網羅の対象外(チャットチャネルのみ)のため、P0 = 主要 4 �
 | chatreg-P0-3 | 未実行     | —    | —             | 同上                                   |
 | chatreg-P0-4 | 未実行     | —    | —             | 同上(AI agent v4 以降が前提)         |
 | chatreg-P0-5 | 未実行     | —    | —             | 同上(AI agent v4 以降が前提)         |
+| chatreg-P0-6 | 2026-08-10 | PASS | ContactId c30db4c6-f44f-42a7-80c5-6d00ad55e13b | シナリオ追加時に実弾実行(AI agent v13・viewing_slots ツール前提) |
 
 ## 既知の制約 / 観測不能項目
 
@@ -103,3 +105,4 @@ UI 網羅の対象外(チャットチャネルのみ)のため、P0 = 主要 4 �
 | 日付       | 変更内容                                             | 変更者 |
 | ---------- | ---------------------------------------------------- | ------ |
 | 2026-08-09 | 初版作成(ハーネス収載時。Gate フェーズ実行前)      | Claude |
+| 2026-08-10 | chatreg-P0-6(viewing-slots・読み取り専用)追加。実弾 PASS 記録 | Claude |

@@ -37,6 +37,19 @@
       ]
     },
     {
+      "id": "viewing-slots",
+      "name": "内見空き枠照会(viewing_slots ツール実行・読み取り専用)",
+      "description": "物件名指定の内見空き枠照会に viewing_slots ツールの実データで回答すること。予約(create_viewing)は行わない。並行データ移行があり得るため、枠の件数や特定日時には依存しない。",
+      "steps": [
+        { "send": "サンライズ渋谷の内見の空き枠を教えてください。予約はまだしないので、空き枠の確認だけお願いします。" },
+        { "send": "部屋の指定はありません。内見できる部屋のうちどれか 1 部屋の空き枠で構いません。" }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["内見"] },
+        { "type": "contains_any", "keywords": ["枠", "空き", "時", "日"] }
+      ]
+    },
+    {
       "id": "create-case",
       "name": "Case 起票(ヒアリング → 確認 → 起票 → SOQL 実在確認 → 削除)",
       "description": "修繕依頼を申告し、bot の追加ヒアリング(氏名・状況詳細)に回答、復唱確認に承諾して起票。応答の受付番号が Salesforce 実レコードの ReceiptNumber__c と一致すること。",
@@ -74,6 +87,17 @@
       ],
       "assertions": [
         { "type": "queue_is", "expected_queue": "経理班" }
+      ]
+    },
+    {
+      "id": "send-doc-material",
+      "name": "資料送付リンク(send_doc → materialUrl をチャットで提示)",
+      "description": "資料送付要求に対し send_doc を実行し、資料表示ページの materialUrl(/u/<unitId>)をチャットでそのまま提示すること。チャット(宛先メール無し)では URL 提示が正の挙動。並行データ移行に依存しないよう URL 形式のみを検証する。",
+      "steps": [
+        { "send": "サンライズ渋谷101号室の募集図面マイソクなど資料のリンクを送ってください。物件と部屋は確定しています。" }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["pmc-poc-demo.vercel.app", "/u/"] }
       ]
     }
   ]

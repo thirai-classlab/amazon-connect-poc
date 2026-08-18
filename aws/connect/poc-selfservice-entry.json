@@ -6,6 +6,15 @@
     "ActionMetadata": {
       "b7c20a51-3a01-4f0e-8c2d-000000000001": { "position": { "x": 180, "y": 200 } },
       "b7c20a51-3a01-4f0e-8c2d-000000000002": { "position": { "x": 420, "y": 200 } },
+      "113dc4f0-df6d-4de7-af4c-0f99fac26327": {
+        "position": { "x": 540, "y": 360 },
+        "parameters": {
+          "LambdaFunctionARN": {
+            "displayName": "arn:aws:lambda:ap-northeast-1:350655711289:function:amazon-connect-poc-qic-session-data"
+          }
+        },
+        "dynamicMetadata": { "channelMode": false, "wisdomSessionArn": false }
+      },
       "b7c20a51-3a01-4f0e-8c2d-000000000003": { "position": { "x": 660, "y": 200 } },
       "b7c20a51-3a01-4f0e-8c2d-000000000004": { "position": { "x": 900, "y": 200 } },
       "b7c20a51-3a01-4f0e-8c2d-00000000000a": { "position": { "x": 1140, "y": 460 } },
@@ -36,7 +45,7 @@
         "WisdomAssistantArn": "arn:aws:wisdom:ap-northeast-1:350655711289:assistant/39192a4e-2f38-436a-b26d-9c5733915323"
       },
       "Transitions": {
-        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000003",
+        "NextAction": "113dc4f0-df6d-4de7-af4c-0f99fac26327",
         "Errors": [
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000005",
@@ -46,10 +55,32 @@
       }
     },
     {
+      "Identifier": "113dc4f0-df6d-4de7-af4c-0f99fac26327",
+      "Type": "InvokeLambdaFunction",
+      "Parameters": {
+        "LambdaFunctionARN": "arn:aws:lambda:ap-northeast-1:350655711289:function:amazon-connect-poc-qic-session-data",
+        "InvocationTimeLimitSeconds": "8",
+        "LambdaInvocationAttributes": {
+          "channelMode": "$.Attributes.HostedWidget-channelMode",
+          "wisdomSessionArn": "$.Wisdom.SessionArn"
+        },
+        "ResponseValidation": { "ResponseType": "STRING_MAP" }
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000003",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000003",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
+    },
+    {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000003",
       "Type": "ConnectParticipantWithLexBot",
       "Parameters": {
-        "Text": "こんにちは。AIアシスタントが対応いたします。ご用件をお知らせください。",
+        "Text": "お問い合わせありがとうございます。デモ管理会社です。AIアシスタントが承ります。ご用件をお知らせください。",
         "LexV2Bot": {
           "AliasArn": "arn:aws:lex:ap-northeast-1:350655711289:bot-alias/FCXLJXQJRZ/D0ZBE2JO8B"
         },

@@ -28,3 +28,8 @@ salesforce/deploy-options.json
 # Probity
 .probity/
 salesforce/manifest/
+
+# Tool caches / test logs / venvs(コミット対象外)
+.serena/
+aws/tests/chat-regression/logs/
+**/.venv/

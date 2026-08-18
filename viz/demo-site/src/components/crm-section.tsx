@@ -5,8 +5,7 @@ import { InquiryPanel } from "@/components/inquiry-panel"
 import { SectionHeading } from "@/components/section-heading"
 import { Button } from "@/components/ui/button"
 import { DEMO_EVENTS } from "@/data/demo-playback"
-import { inquiries as baseInquiries } from "@/data/inquiries"
-import { reservations as baseReservations } from "@/data/reservations"
+import { useInquiries, useReservations } from "@/lib/use-domain-data"
 import type { Inquiry, ViewingReservation } from "@/types"
 
 type PlaybackState = "idle" | "playing" | "done"
@@ -43,6 +42,8 @@ function useAutoPlayOnEnter(
 
 /** CRM 画面セクション: カレンダー + 履歴をウィンドウ風フレームで包み、擬似ライブ再生を提供 */
 export function CrmSection() {
+  const baseInquiries = useInquiries()
+  const baseReservations = useReservations()
   const [playback, setPlayback] = useState<PlaybackState>("idle")
   const [liveInquiries, setLiveInquiries] = useState<readonly Inquiry[]>([])
   const [liveReservations, setLiveReservations] = useState<readonly ViewingReservation[]>([])

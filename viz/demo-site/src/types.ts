@@ -13,6 +13,13 @@ export interface Room {
   commonFee: number
   /** 入居可能日(YYYY-MM-DD)。null = 未設定 */
   availableFrom: string | null
+  /**
+   * 部屋(Unit)の Salesforce レコード Id(18 桁)。資料表示ページ /u/:unitId の照合キー。
+   * SF レコード Id は PII ではない。スナップショット(実データ)にのみ存在し、モックには無いため optional。
+   */
+  unitId?: string
+  /** この部屋に紐づく資料の有無(URL は出さず有無のみ)。無い/モックでは省略される */
+  documents?: PropertyDocument[]
 }
 
 export type RuleCategory = "ゴミ出し" | "ペット" | "設備" | "手続き"
