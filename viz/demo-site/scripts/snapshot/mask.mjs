@@ -276,6 +276,41 @@ export function buildInquiries(caseRecords) {
   })
 }
 
+/**
+ * メールアドレスをマスクする: ローカル部の先頭 2 文字 + "***@" + ドメイン。
+ * 例: "okyakusama@example.com" → "ok***@example.com" / "a@example.com" → "a***@example.com"。
+ * @ が無い・空値は生アドレスを出さず保守的に伏せる。
+ */
+export function maskEmail(email) {
+  if (!email) return null
+  const s = String(email)
+  const at = s.indexOf("@")
+  if (at === -1) return "***"
+  const local = s.slice(0, at)
+  const domain = s.slice(at + 1)
+  return `${local.slice(0, 2)}***@${domain}`
+}
+
+/**
+ * EmailLog__c → 公開メールボックス表示型。To は必ずマスクして生アドレスを出さない。
+ * MaterialUrl__c は Vercel 公開資料ページ(認証不要)のためそのまま出力する。
+ * @param {Array} records
+ */
+export function buildEmails(records) {
+  return records.map((r) => {
+    const { date, time } = toJst(r.SentAt__c)
+    return {
+      id: r.Name,
+      to: maskEmail(r.To__c),
+      subject: r.Subject__c ?? "",
+      materialUrl: r.MaterialUrl__c ?? null,
+      propertyName: r.PropertyName__c ?? null,
+      sentAt: { date: date ?? "", time: time ?? "" },
+      status: r.Status__c ?? null,
+    }
+  })
+}
+
 /** 集計 JSON を作る(行レベル PII ゼロ) */
 export function buildSummary({ properties, reservations, faqs, caseCounts }) {
   const totalUnits = properties.reduce((n, p) => n + p.totalRooms, 0)

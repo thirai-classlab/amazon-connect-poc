@@ -5,12 +5,12 @@
     "vacantUnits": 15
   },
   "reservations": {
-    "total": 63,
+    "total": 64,
     "byStatus": {
       "キャンセル": 11,
       "実施済": 31,
       "確定": 18,
-      "仮予約": 3
+      "仮予約": 4
     }
   },
   "faqs": {

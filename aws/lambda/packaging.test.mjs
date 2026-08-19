@@ -21,7 +21,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 
 const LAMBDA_ROOT = dirname(fileURLToPath(import.meta.url));
 const LAMBDA_TF_PATH = resolve(LAMBDA_ROOT, "../terraform/lambda.tf");
-const FUNCTION_DIRS = ["mcp-server", "faq-sync"];
+const FUNCTION_DIRS = ["mcp-server", "faq-sync", "demo-data-api"];
 const SHARED_DIR = "shared";
 
 const RELATIVE_IMPORT_PATTERN =

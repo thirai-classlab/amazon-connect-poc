@@ -100,3 +100,26 @@ export interface Inquiry {
   status: InquiryStatus
   note?: string
 }
+
+/**
+ * 資料メール送信ログの送信日時。API 実装により `{ date, time }`(分割)か
+ * 単一文字列のいずれかで返るため両対応する。欠落時は undefined。
+ */
+export type EmailSentAt = { date: string; time: string } | string
+
+/**
+ * 資料メール送信ログ(Phase 2: EmailMessage / 送信ログ)。
+ * `to` は API 側でマスク済み(例 `ta***@example.com`)。個人を特定する生アドレスは保持しない。
+ */
+export interface EmailLog {
+  id: string
+  /** マスク済み宛先(例 `ta***@example.com`) */
+  to: string
+  subject: string
+  /** 資料(マイソク / 室内写真 等)への URL */
+  materialUrl: string
+  propertyName: string
+  /** 送信日時。`{ date, time }` か文字列。無い場合は省略 */
+  sentAt?: EmailSentAt
+  status: string
+}

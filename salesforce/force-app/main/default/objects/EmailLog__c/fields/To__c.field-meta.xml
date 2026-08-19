@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>To__c</fullName>
+    <label>送信先</label>
+    <required>false</required>
+    <type>Email</type>
+    <description>資料メールの送信先アドレス(SES 実送信先)。デモのメールボックス表示ではローカル部を伏せて公開する</description>
+</CustomField>

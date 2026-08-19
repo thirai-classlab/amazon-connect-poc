@@ -167,6 +167,21 @@ private class BotRestApiTest {
     }
 
     @IsTest
+    static void doPostLogEmailRecordsEmailLog() {
+        Test.startTest();
+        Map<String, Object> envelope = invokePost(
+            'log-email',
+            '{ "to": "okyakusama@example.com", "subject": "資料のご案内", "materialUrl": "https://pmc-poc-demo.vercel.app/u/a01XX0000001BBB", "propertyName": "サンプルコート", "status": "sent" }'
+        );
+        Test.stopTest();
+
+        System.assertEquals(true, envelope.get('success'), 'success=true');
+        Map<String, Object> data = (Map<String, Object>) envelope.get('data');
+        System.assertEquals(true, data.get('logged'), 'logged:true');
+        System.assertEquals(1, [SELECT COUNT() FROM EmailLog__c WHERE To__c = 'okyakusama@example.com'], 'EmailLog が 1 件作成される');
+    }
+
+    @IsTest
     static void doPostUnknownActionReturnsError() {
         Test.startTest();
         Map<String, Object> envelope = invokePost('unknown-action', '{}');

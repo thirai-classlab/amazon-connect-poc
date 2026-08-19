@@ -1348,6 +1348,51 @@ describe("dispatchTool: send-doc SES メール実送信(音声チャネル)", ()
       assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
     });
   });
+
+  test("送信成功(emailSent:true)→ callBotApi が log-email を送信内容で呼ぶ", async () => {
+    const { fn: callBotApi, calls } = createCallBotApiMock(SEND_DOC_APEX_RESULT);
+    const ses = createSendEmailMock();
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.data.emailSent, true);
+      // send-doc 本体 + log-email の 2 回 callBotApi が呼ばれる
+      const logCall = calls.find((c) => c.action === "log-email");
+      assert.ok(logCall, "log-email が呼ばれること");
+      assert.deepEqual(logCall.payload, {
+        to: RECIPIENT_EMAIL,
+        subject: EXPECTED_SUBJECT,
+        materialUrl: EXPECTED_MATERIAL_URL,
+        propertyName: "サンプルコート",
+        status: "sent",
+      });
+      // ログ用の内部フィールド(sentTo 等)は send-doc 応答に混ぜない
+      assert.equal("sentTo" in result.data, false);
+    });
+  });
+
+  test("log-email が失敗しても送信メール応答は成功のまま(best-effort・握りつぶす)", async () => {
+    const ses = createSendEmailMock();
+    const callBotApi = async (action) => {
+      if (action === "log-email") {
+        throw new Error("log insert failed");
+      }
+      return SEND_DOC_APEX_RESULT;
+    };
+    await withEnv({ SES_SENDER: SENDER_EMAIL }, async () => {
+      const result = await dispatchTool(
+        "send-doc",
+        { unitId: "a01XX0000001BBB", recipientEmail: RECIPIENT_EMAIL },
+        { callBotApi, sendEmail: ses.fn },
+      );
+      assert.equal(result.success, true);
+      assert.equal(result.data.emailSent, true);
+      assert.equal(result.data.materialUrl, EXPECTED_MATERIAL_URL);
+    });
+  });
 });
 
 describe("tool-schema.json: send-doc SES 拡張", () => {

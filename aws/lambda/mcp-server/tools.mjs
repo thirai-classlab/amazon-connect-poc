@@ -161,7 +161,8 @@ function resolveNonEmptyEnv(name) {
  * @param {string} recipientEmail 送信先メール(呼び出し側で簡易検証済み)
  * @param {string} materialUrl 資料表示ページ URL
  * @param {(input: object) => Promise<unknown>} sendEmail SendEmail 実装(テストで注入)
- * @returns {Promise<{ emailSent: boolean, emailReason?: string }>}
+ * @returns {Promise<{ emailSent: boolean, emailReason?: string, sentTo?: string }>}
+ *   sentTo は送信成功時の実宛先(サンドボックス上書き適用後)。呼び出し側のログ記録に使う(応答には混ぜない)。
  */
 async function sendMaterialEmail(recipientEmail, materialUrl, sendEmail) {
   const sender = resolveNonEmptyEnv("SES_SENDER");
@@ -193,7 +194,7 @@ async function sendMaterialEmail(recipientEmail, materialUrl, sendEmail) {
         ConfigurationSetName: resolveNonEmptyEnv("SES_CONFIGURATION_SET"),
       }),
     );
-    return { emailSent: true };
+    return { emailSent: true, sentTo: actualTo };
   } catch (error) {
     console.error("send-doc: 資料リンクのメール送信に失敗しました(照会応答は成功のまま返します):", error);
     return { emailSent: false, emailReason: "send-failed" };
@@ -217,8 +218,47 @@ async function decorateSendDoc(response, recipientEmail, deps) {
     return withUrl;
   }
   const sendEmail = deps.sendEmail ?? defaultSendEmail;
-  const emailResult = await sendMaterialEmail(recipientEmail, materialUrl, sendEmail);
+  // sentTo は実宛先(ログ記録用)。応答データには混ぜず emailResult(emailSent/emailReason)だけを合成する。
+  const { sentTo, ...emailResult } = await sendMaterialEmail(recipientEmail, materialUrl, sendEmail);
+  if (emailResult.emailSent === true) {
+    // 送信成功時のみ、送信内容を Salesforce(EmailLog__c)へ best-effort で記録する。
+    await logSentMaterialEmail(deps.callBotApi, {
+      to: sentTo,
+      materialUrl,
+      propertyName: withUrl.data?.unit?.propertyName,
+    });
+  }
   return { ...withUrl, data: { ...withUrl.data, ...emailResult } };
+}
+
+/**
+ * 資料メール送信の記録(/bot/log-email)を best-effort で行う。
+ * ログ失敗は send-doc の照会・送信結果に影響させない(握りつぶして続行する)。
+ *
+ * @param {(action: string, payload: object) => Promise<unknown>} callBotApi
+ * @param {{ to?: string, materialUrl: string, propertyName?: string }} record
+ */
+async function logSentMaterialEmail(callBotApi, { to, materialUrl, propertyName }) {
+  if (typeof callBotApi !== "function") {
+    return;
+  }
+  try {
+    await callBotApi(
+      "log-email",
+      pruneUndefined({
+        to,
+        subject: SEND_DOC_EMAIL_SUBJECT,
+        materialUrl,
+        propertyName,
+        status: "sent",
+      }),
+    );
+  } catch (error) {
+    console.error(
+      "send-doc: 送信メールログ(log-email)の記録に失敗しました(メール送信自体は成功しています):",
+      error,
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------

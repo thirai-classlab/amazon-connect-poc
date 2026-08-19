@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { MonitorCheck, Play, RotateCcw } from "lucide-react"
 import { CalendarPanel } from "@/components/calendar-panel"
 import { InquiryPanel } from "@/components/inquiry-panel"
+import { MailboxPanel } from "@/components/mailbox-panel"
 import { SectionHeading } from "@/components/section-heading"
 import { Button } from "@/components/ui/button"
 import { DEMO_EVENTS } from "@/data/demo-playback"
@@ -152,6 +153,11 @@ export function CrmSection() {
           <div className="reveal" data-reveal>
             <CrmWindow title="問い合わせ履歴(本日)" url="crm.example.co.jp/inquiries">
               <InquiryPanel inquiries={mergedInquiries} highlightIds={liveIds} />
+            </CrmWindow>
+          </div>
+          <div className="reveal" data-reveal>
+            <CrmWindow title="資料メール送信ボックス" url="crm.example.co.jp/mailbox">
+              <MailboxPanel />
             </CrmWindow>
           </div>
         </div>

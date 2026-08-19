@@ -72,3 +72,8 @@ output "connect_voice_broker_flow_id" {
   description = "poc-voice-broker-entry contact flow ID (broker-only property-check voice entry; dedicated US DID is associated via API)"
   value       = aws_connect_contact_flow.voice_broker_entry.contact_flow_id
 }
+
+output "demo_data_api_endpoint" {
+  description = "Public demo data API base URL. Set as the demo site VITE_API_BASE; call GET <endpoint>/data/{domain} (domain in properties/faqs/reservations/inquiries/summary)"
+  value       = trimsuffix(aws_lambda_function_url.demo_data_api.function_url, "/")
+}

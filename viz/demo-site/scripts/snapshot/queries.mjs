@@ -62,6 +62,19 @@ export const CASE_SOQL = `
   LIMIT 12
 `
 
+/**
+ * 送信メールログ: デモの「メールボックス」表示用。最新 50 件に限定。
+ * To__c(送信先メール)は PII だが、メールボックス表示に不可欠なため SELECT する。
+ * 生アドレスは公開せず、出力段階(mask.mjs buildEmails)で必ずマスクする(ローカル部先頭2文字 + ***@ドメイン)。
+ * MaterialUrl__c は Vercel 公開資料ページ(認証不要)のため出力可(SF 内部 URL とは異なる)。
+ */
+export const EMAIL_LOG_SOQL = `
+  SELECT Name, To__c, Subject__c, MaterialUrl__c, PropertyName__c, SentAt__c, Status__c
+  FROM EmailLog__c
+  ORDER BY SentAt__c DESC
+  LIMIT 50
+`
+
 /** 集計(行レベル PII ゼロ・COUNT のみ) */
 export const CASE_COUNT_BY_CATEGORY_SOQL = `
   SELECT RecordType.Name cat, COUNT(Id) c FROM Case GROUP BY RecordType.Name

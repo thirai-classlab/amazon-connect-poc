@@ -497,15 +497,6 @@
     "status": "キャンセル"
   },
   {
-    "id": "a06fj00000JYlG5AAL",
-    "propertyId": "p-sunrise-shibuya",
-    "date": "2026-08-14",
-    "time": "12:00",
-    "propertyName": "サンライズ渋谷",
-    "roomNo": "101",
-    "status": "仮予約"
-  },
-  {
     "id": "a06fj00000JS47SAAT",
     "propertyId": "p-parkside-yoyogi",
     "date": "2026-08-14",
@@ -513,6 +504,15 @@
     "propertyName": "パークサイド代々木",
     "roomNo": "101",
     "status": "確定"
+  },
+  {
+    "id": "a06fj00000JYlG5AAL",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-14",
+    "time": "12:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "仮予約"
   },
   {
     "id": "a06fj00000JS47TAAT",
@@ -531,6 +531,15 @@
     "propertyName": "パークサイド代々木",
     "roomNo": "101",
     "status": "確定"
+  },
+  {
+    "id": "a06fj00000K3OfVAAV",
+    "propertyId": "p-sunrise-shibuya",
+    "date": "2026-08-18",
+    "time": "12:00",
+    "propertyName": "サンライズ渋谷",
+    "roomNo": "101",
+    "status": "仮予約"
   },
   {
     "id": "a06fj00000JS47VAAT",

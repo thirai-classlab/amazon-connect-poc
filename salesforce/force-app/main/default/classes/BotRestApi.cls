@@ -60,9 +60,12 @@ global with sharing class BotRestApi {
             when 'link-email' {
                 return BotLinkEmailService.linkEmail(params);
             }
+            when 'log-email' {
+                return BotEmailLogService.logEmail(params);
+            }
             when else {
                 throw new BotValidationException(
-                    '不明なアクションです: ' + action + '(指定可能: identify / unit-availability / create-case / send-doc / rent-status / property-rule / viewing-slots / create-viewing / link-email)'
+                    '不明なアクションです: ' + action + '(指定可能: identify / unit-availability / create-case / send-doc / rent-status / property-rule / viewing-slots / create-viewing / link-email / log-email)'
                 );
             }
         }
