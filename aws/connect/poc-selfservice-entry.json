@@ -80,7 +80,7 @@
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000003",
       "Type": "ConnectParticipantWithLexBot",
       "Parameters": {
-        "Text": "お問い合わせありがとうございます。デモ管理会社です。AIアシスタントが承ります。ご用件をお知らせください。",
+        "Text": "お問い合わせありがとうございます。デモ管理会社です。AIアシスタントが承ります。ご用件をお知らせください(日本語・English・中文・한국어 などでお気軽にどうぞ)。\nThank you for contacting Demo Property Management. Our AI assistant can help in your language — please tell us how we can help.",
         "LexV2Bot": {
           "AliasArn": "arn:aws:lex:ap-northeast-1:350655711289:bot-alias/FCXLJXQJRZ/D0ZBE2JO8B"
         },

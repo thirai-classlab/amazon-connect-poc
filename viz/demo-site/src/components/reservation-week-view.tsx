@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { CALENDAR_MONTH, CALENDAR_YEAR, TODAY_DATE } from "@/data/reservations"
+import { TODAY_DATE } from "@/data/reservations"
 import { cn } from "@/lib/utils"
 import type { ReservationStatus, ViewingReservation } from "@/types"
 
@@ -96,18 +96,32 @@ interface ReservationWeekViewProps {
   reservations: readonly ViewingReservation[]
 }
 
+/** 物件の予約から表示起点日を選ぶ: 今日以降で最も近い予約、無ければ直近の予約、無ければ今日 */
+function pickFocusDate(reservations: readonly ViewingReservation[]): string {
+  const dates = reservations
+    .map((reservation) => reservation.date)
+    .filter(Boolean)
+    .sort()
+  if (dates.length === 0) return TODAY_DATE
+  return dates.find((date) => date >= TODAY_DATE) ?? dates[dates.length - 1]
+}
+
 /** 物件詳細モーダル用の内見予約 週表示: 30 分枠グリッド + 週内予約リスト */
 export function ReservationWeekView({ reservations }: ReservationWeekViewProps) {
-  const weeks = buildWeeks(CALENDAR_YEAR, CALENDAR_MONTH)
+  // 動的な「今週」ではなく、この物件の予約がある月/週を起点に表示する(空表示を避ける)
+  const focusIso = pickFocusDate(reservations)
+  const focusYear = Number(focusIso.slice(0, 4))
+  const focusMonth = Number(focusIso.slice(5, 7))
+  const weeks = buildWeeks(focusYear, focusMonth)
   const [weekIndex, setWeekIndex] = useState(() =>
     Math.max(
       0,
-      weeks.findIndex((week) => week.includes(TODAY_DATE)),
+      weeks.findIndex((week) => week.includes(focusIso)),
     ),
   )
   const week = weeks[weekIndex]
   const occupancy = buildOccupancy(reservations)
-  const monthPrefix = `${CALENDAR_YEAR}-${String(CALENDAR_MONTH).padStart(2, "0")}`
+  const monthPrefix = `${focusYear}-${String(focusMonth).padStart(2, "0")}`
 
   const statusCounts: Record<ReservationStatus, number> = { 仮予約: 0, 確定: 0, 実施済: 0, キャンセル: 0 }
   for (const reservation of reservations) statusCounts[reservation.status] += 1
@@ -119,7 +133,7 @@ export function ReservationWeekView({ reservations }: ReservationWeekViewProps) 
       {/* 月サマリ + 凡例 */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">
-          {CALENDAR_MONTH}月の予約 {reservations.length} 件
+          {focusMonth}月の内見予約 {reservations.length} 件
         </span>
         <ul className="flex flex-wrap items-center gap-3" aria-label="凡例">
           {(Object.keys(STATUS_BLOCK_CLASS) as Array<keyof typeof STATUS_BLOCK_CLASS>).map((status) => (

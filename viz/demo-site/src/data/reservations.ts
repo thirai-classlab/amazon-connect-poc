@@ -1,10 +1,17 @@
 import type { ViewingReservation } from "@/types"
 
-/** カレンダー表示の基準月(2026 年 8 月) */
-export const CALENDAR_YEAR = 2026
-export const CALENDAR_MONTH = 8
-/** デモ上の「今日」 */
-export const TODAY_DATE = "2026-08-10"
+/**
+ * 実行時の現在日付(JST)。SPA なので module 評価時に一度だけ算出し、
+ * リロードで更新される。`sv-SE` ロケールは `YYYY-MM-DD` 形式を返す。
+ */
+const TODAY_ISO_JST = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" })
+
+/** カレンダー表示の基準年(今年・JST) */
+export const CALENDAR_YEAR = Number(TODAY_ISO_JST.slice(0, 4))
+/** カレンダー表示の基準月(今月・1-12・JST) */
+export const CALENDAR_MONTH = Number(TODAY_ISO_JST.slice(5, 7))
+/** 「今日」(YYYY-MM-DD・JST) */
+export const TODAY_DATE = TODAY_ISO_JST
 
 /**
  * 内見予約モックデータ(2026 年 8 月・27 件)。

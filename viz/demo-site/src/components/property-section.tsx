@@ -29,7 +29,7 @@ export function PropertySection() {
 
       <div className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {properties.map((property) => (
-          <div key={property.id} className="reveal" data-reveal>
+          <div key={property.id}>
             <PropertyCard property={property} onOpenDetail={setSelectedProperty} />
           </div>
         ))}

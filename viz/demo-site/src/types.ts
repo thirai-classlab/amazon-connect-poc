@@ -91,7 +91,9 @@ export type InquiryStatus = "完了" | "対応中" | "転送済み"
 /** 問い合わせ履歴(Phase 2: Case + ContactTraceRecord)。個人名・電話番号は保持しない */
 export interface Inquiry {
   id: string
-  /** HH:mm(本日分のみのモック) */
+  /** YYYY-MM-DD(SF の実作成日。未設定なら空) */
+  date?: string
+  /** HH:mm */
   time: string
   channel: InquiryChannel
   category: string

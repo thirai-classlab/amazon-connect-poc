@@ -8,7 +8,6 @@
  * 公開フロントに SF 認証情報を出さず、マスク済み JSON 配列のみを扱う。
  */
 import type { EmailLog, Faq, Inquiry, Property, ViewingReservation } from "@/types"
-import { emails as mockEmails } from "@/data/emails"
 import { faqs as mockFaqs } from "@/data/faqs"
 import { inquiries as mockInquiries } from "@/data/inquiries"
 import { properties as mockProperties } from "@/data/properties"
@@ -59,5 +58,6 @@ export function fetchInquiries(): Promise<readonly Inquiry[]> {
 }
 
 export function fetchEmails(): Promise<readonly EmailLog[]> {
-  return fetchDomain<EmailLog>("emails", mockEmails)
+  // メールボックスは SF(EmailLog)実データのみ。空でもモックにフォールバックしない
+  return fetchDomain<EmailLog>("emails", [])
 }

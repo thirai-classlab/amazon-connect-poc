@@ -99,6 +99,19 @@
       "assertions": [
         { "type": "contains_any", "keywords": ["pmc-poc-demo.vercel.app", "/u/"] }
       ]
+    },
+    {
+      "id": "multilingual-en",
+      "name": "多言語(チャット・英語): 顧客言語で応答 + 実データ",
+      "description": "英語で空室照会 → AI が英語で応答し、SF 実データ(空室・賃料)を返すこと。物件名は日本語を併記して照合ブレを避ける。音声は日本語のままでチャットのみ多言語。",
+      "steps": [
+        { "send": "Hello. Do you have any vacant rooms at サンライズ渋谷 (Sunrise Shibuya)? Please tell me the rent, in English." }
+      ],
+      "assertions": [
+        { "type": "contains_any", "keywords": ["vacant", "available", "room", "rent", "yen"] },
+        { "type": "contains_any", "keywords": ["101", "95", "yen", "¥"] },
+        { "type": "not_contains", "keywords": ["空室でございます", "ご案内いたします"] }
+      ]
     }
   ]
 }

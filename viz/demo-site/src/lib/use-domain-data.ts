@@ -10,7 +10,6 @@
  */
 import { useEffect, useState } from "react"
 import type { EmailLog, Faq, Inquiry, Property, ViewingReservation } from "@/types"
-import { emails as mockEmails } from "@/data/emails"
 import { faqs as mockFaqs } from "@/data/faqs"
 import { inquiries as mockInquiries } from "@/data/inquiries"
 import { properties as mockProperties } from "@/data/properties"
@@ -71,5 +70,5 @@ export function useInquiries(): readonly Inquiry[] {
 }
 
 export function useEmails(): readonly EmailLog[] {
-  return useDomainData(mockEmails, fetchEmails)
+  return useDomainData([], fetchEmails)
 }

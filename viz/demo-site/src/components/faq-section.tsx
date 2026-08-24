@@ -26,8 +26,7 @@ export function FaqSection() {
           {faqs.map((faq) => (
             <article
               key={faq.question}
-              data-reveal
-              className="reveal flex flex-col rounded-2xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand-navy/10"
+              className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand-navy/10"
             >
               <Badge
                 variant="outline"

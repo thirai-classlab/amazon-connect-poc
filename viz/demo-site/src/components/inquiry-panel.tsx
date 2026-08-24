@@ -29,7 +29,15 @@ interface InquiryPanelProps {
   highlightIds: ReadonlySet<string>
 }
 
-/** 問い合わせ履歴パネル(CRM ウィンドウ内・本日分) */
+/** 実作成日(YYYY-MM-DD)を M/D に整形し「M/D HH:mm」で返す。日付が無ければ時刻のみ */
+function formatInquiryWhen(inquiry: Inquiry): string {
+  if (!inquiry.date) return inquiry.time
+  const parts = inquiry.date.split("-")
+  const monthDay = parts.length === 3 ? `${Number(parts[1])}/${Number(parts[2])}` : inquiry.date
+  return `${monthDay} ${inquiry.time}`.trim()
+}
+
+/** 問い合わせ履歴パネル(CRM ウィンドウ内・最新の問い合わせ) */
 export function InquiryPanel({ inquiries, highlightIds }: InquiryPanelProps) {
   return (
     <div className="p-4 sm:p-5">
@@ -39,7 +47,7 @@ export function InquiryPanel({ inquiries, highlightIds }: InquiryPanelProps) {
           個人名・電話番号は表示しない設計
         </Badge>
         <p className="text-xs text-muted-foreground">
-          入居者ダイヤル・仲介ダイヤル・チャットの 3 系統が 1 つの履歴に集約されます(2026/08/10 分)。
+          入居者ダイヤル・仲介ダイヤル・チャットの 3 系統が 1 つの履歴に集約されます(最新の問い合わせ)。
         </p>
       </div>
 
@@ -47,7 +55,7 @@ export function InquiryPanel({ inquiries, highlightIds }: InquiryPanelProps) {
         <Table className="min-w-[780px]">
           <TableHeader>
             <TableRow className="bg-muted/40 hover:bg-muted/40">
-              <TableHead className="w-24">時刻</TableHead>
+              <TableHead className="w-28">日時</TableHead>
               <TableHead>チャネル</TableHead>
               <TableHead>種別</TableHead>
               <TableHead>物件</TableHead>
@@ -69,10 +77,10 @@ export function InquiryPanel({ inquiries, highlightIds }: InquiryPanelProps) {
                           <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-teal-strong opacity-60" />
                           <span className="relative inline-flex size-2 rounded-full bg-brand-teal-strong" />
                         </span>
-                        {inquiry.time}
+                        {formatInquiryWhen(inquiry)}
                       </span>
                     ) : (
-                      inquiry.time
+                      formatInquiryWhen(inquiry)
                     )}
                   </TableCell>
                   <TableCell>

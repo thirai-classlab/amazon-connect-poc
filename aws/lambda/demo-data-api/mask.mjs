@@ -266,11 +266,12 @@ function noteFor(category, status) {
 /** Case → Inquiry[]。氏名・電話・件名・本文・SMS 履歴は取得も出力もしない */
 export function buildInquiries(caseRecords) {
   return caseRecords.map((c) => {
-    const { time } = toJst(c.CreatedDate)
+    const { date, time } = toJst(c.CreatedDate)
     const category = rel(c, ["RecordType", "Name"]) ?? "その他"
     const status = toInquiryStatus(c.Status, c.EscalatedToHuman__c)
     return {
       id: c.Id,
+      date: date ?? "",
       time: time ?? "",
       channel: toInquiryChannel(c.Channel__c, category),
       category,
