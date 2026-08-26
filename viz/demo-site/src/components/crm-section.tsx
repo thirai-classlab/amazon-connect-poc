@@ -17,7 +17,7 @@ export function CrmSection() {
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 md:py-24">
         <div className="reveal" data-reveal>
           <SectionHeading
-            index="04"
+            index="05"
             title="お問い合わせは CRM に自動記録されます"
             lead="管理会社側には、こう見えます。"
             description="AI が受け付けた内見予約と問い合わせ履歴は、管理会社の CRM(顧客管理システム)に自動記録されます。この画面は Salesforce のライブデータを 10 秒ごとに自動更新して表示しています。"

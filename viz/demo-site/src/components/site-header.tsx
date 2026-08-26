@@ -4,8 +4,9 @@ import { cn } from "@/lib/utils"
 
 const NAV_ITEMS = [
   { id: "scenarios", label: "試せる機能" },
+  { id: "line", label: "LINE で試す" },
+  { id: "matrix", label: "対応表" },
   { id: "properties", label: "物件・空室" },
-  { id: "faq", label: "FAQ" },
   { id: "crm", label: "CRM 画面" },
   { id: "how-it-works", label: "仕組み" },
 ] as const

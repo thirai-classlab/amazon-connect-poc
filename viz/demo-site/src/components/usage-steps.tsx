@@ -3,8 +3,8 @@ import { ArrowRight, Bot, MonitorCheck, PhoneCall, PlayCircle } from "lucide-rea
 const STEPS = [
   {
     icon: PhoneCall,
-    title: "電話 か チャットで質問",
-    body: "上の「チャットで AI に質問する」か「電話で試す」から、「サンライズ渋谷の空室は?」のように話しかけるだけ。",
+    title: "電話・チャット・LINE で質問",
+    body: "上の「チャット」「LINE で試す」「電話で試す」のどれからでも、「サンライズ渋谷の空室は?」のように話しかけるだけ。どの窓口も同じ AI です。",
   },
   {
     icon: Bot,

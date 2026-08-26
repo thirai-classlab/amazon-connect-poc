@@ -29,7 +29,7 @@ const CHANNELS: readonly ChannelSummary[] = [
     langs: "日本語のみ",
     audience: "入居者 / 仲介(番号2系統)",
     escalation: "カテゴリ別キューへ転送",
-    doc: "SES メールで送付",
+    doc: "メールで送付",
   },
   {
     key: "chat",
@@ -37,7 +37,7 @@ const CHANNELS: readonly ChannelSummary[] = [
     icon: MessageSquare,
     color: "#122a52",
     langs: "多言語(顧客言語に追従)",
-    audience: "入居者 / 仲介(channelMode)",
+    audience: "入居者 / 仲介",
     escalation: "カテゴリ別キューへ転送",
     doc: "リンク表示",
   },
@@ -49,7 +49,7 @@ const CHANNELS: readonly ChannelSummary[] = [
     langs: "多言語(ja/en + zh/ko 翻訳)",
     audience: "入居者向け(仲介は将来)",
     escalation: "転送せず折り返し電話",
-    doc: "Flex カードで送付",
+    doc: "カード形式で送付",
   },
 ]
 
@@ -123,7 +123,7 @@ export function CapabilityMatrix() {
     <section id="matrix" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 md:py-24">
       <div className="reveal" data-reveal>
         <SectionHeading
-          index="06"
+          index="03"
           title="対応マトリクス"
           lead="どのチャネルで・誰が・何を・何語で使えるかの一覧です。"
           description="電話・Web チャット・LINE は同一の AI エージェントを共有し、チャネル差は「言語・対象者・有人対応・資料送付」に現れます。"
@@ -204,7 +204,7 @@ export function CapabilityMatrix() {
           </table>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          LINE の中国語・韓国語は Amazon Translate による日本語ブリッジ翻訳(受付番号・URL は保全)。
+          LINE の中国語・韓国語は自動翻訳で対応(受付番号やリンクはそのまま保持)。
         </p>
       </div>
 

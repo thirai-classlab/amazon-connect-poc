@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react"
 import { MessageCircle, Phone, PlayCircle } from "lucide-react"
+import { LINE_ADD_URL } from "@/components/line-cta"
 import { TENANT_PHONE_TEL } from "@/components/phone-cta"
 import { openChatWidget } from "@/lib/connect-widget"
 import { useChatReadiness } from "@/lib/use-chat-ready"
+
+const LINE_GREEN = "#06C755"
 
 const SHOW_AFTER_SCROLL_PX = 560
 
@@ -55,12 +58,23 @@ export function MobileCtaBar() {
           )}
         </button>
         <a
+          href={LINE_ADD_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          tabIndex={isVisible ? 0 : -1}
+          className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl text-sm font-bold text-white shadow-md active:scale-[0.98]"
+          style={{ backgroundColor: LINE_GREEN }}
+        >
+          <MessageCircle className="size-4.5" aria-hidden="true" />
+          LINE
+        </a>
+        <a
           href={TENANT_PHONE_TEL}
           tabIndex={isVisible ? 0 : -1}
-          className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 text-sm font-bold text-white active:scale-[0.98]"
+          aria-label="電話で試す(米国番号・国際通話料)"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-white active:scale-[0.98]"
         >
           <Phone className="size-4.5" aria-hidden="true" />
-          電話で試す
         </a>
       </div>
     </div>

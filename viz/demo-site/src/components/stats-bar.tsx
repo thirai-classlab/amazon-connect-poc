@@ -8,8 +8,9 @@ interface FactItem {
   label: string
 }
 
-/** PoC 実測の数値(モック統計ではなく事実のみ) */
+/** 実測の数値(モック統計ではなく事実のみ) */
 const FACTS: FactItem[] = [
+  { value: 3, unit: "チャネル", label: "電話・チャット・LINE" },
   { value: 24, unit: "時間", label: "AI 応対(年中無休)" },
   { value: 9, unit: "機能", label: "試せる対応機能" },
   { value: 60, unit: "室", prefix: "8棟", label: "物件データ収載" },
@@ -32,7 +33,7 @@ function CountUpValue({ fact }: { fact: FactItem }) {
 export function StatsBar() {
   return (
     <div className="relative z-10 mx-auto -mt-12 max-w-6xl px-4 sm:px-6">
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xl shadow-brand-navy/10 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-border shadow-xl shadow-brand-navy/10 md:grid-cols-5">
         {FACTS.map((fact) => (
           <div key={fact.label} className="bg-card px-5 py-5 text-center">
             <dd>
@@ -48,7 +49,7 @@ export function StatsBar() {
               全シナリオ合格
             </span>
           </dd>
-          <dt className="mt-1 text-xs font-medium text-muted-foreground">回帰テスト(PoC 実測)</dt>
+          <dt className="mt-1 text-xs font-medium text-muted-foreground">全シナリオ 動作確認済み</dt>
         </div>
       </dl>
     </div>

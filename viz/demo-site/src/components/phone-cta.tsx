@@ -8,7 +8,8 @@ export const BROKER_PHONE_DISPLAY = "+1 347-758-5073"
 export const BROKER_PHONE_TEL = "tel:+13477585073"
 
 /** 国際通話に関する注記(番号カード共通の表記) */
-export const INTERNATIONAL_CALL_NOTE = "※ 米国番号のため国際通話料がかかります(PoC 検証用)。"
+export const INTERNATIONAL_CALL_NOTE =
+  "※ デモ回線が米国番号のため、日本から発信すると国際通話料がかかります。無料で試すにはチャットまたは LINE をご利用ください。"
 
 /** 電話インライン表示セクションのアンカー(ヒーロー副 CTA のスクロール先) */
 export const PHONE_SECTION_ID = "phone"

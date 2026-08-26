@@ -8,8 +8,8 @@ const STEPS = [
   {
     image: stepIntake,
     alt: "電話とチャットの問い合わせを AI が受け付けるイラスト",
-    title: "電話・チャットで受付",
-    body: "入居者ダイヤル / 仲介ダイヤル / Web チャットの 3 チャネルを AI コンタクトセンター(Amazon Connect)が 24 時間受付。",
+    title: "電話・チャット・LINE で受付",
+    body: "電話(入居者・仲介の 2 ダイヤル)・Web チャット・LINE の 3 チャネルを AI コンタクトセンター(Amazon Connect)が 24 時間受付。",
   },
   {
     image: stepAnswer,
@@ -31,7 +31,7 @@ export function HowItWorks() {
     <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 md:py-24">
       <div className="reveal" data-reveal>
         <SectionHeading
-          index="05"
+          index="06"
           title="仕組み"
           lead="このデモの裏側は、3 ステップで動いています。"
         />

@@ -52,7 +52,7 @@ export function Hero() {
       <div className="mx-auto max-w-6xl px-4 pt-16 pb-24 sm:px-6 md:pt-24 md:pb-32">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-1 font-mono text-xs tracking-wide text-white/90 backdrop-blur">
           <Sparkles className="size-3.5 text-teal-300" aria-hidden="true" />
-          Proof of Concept — Amazon Connect + CRM
+          触って試せるデモ ｜ Amazon Connect + Salesforce
         </span>
 
         <h1 className="mt-7 max-w-3xl text-[2.6rem] font-extrabold leading-[1.12] tracking-[-0.02em] text-balance sm:text-6xl md:text-7xl">
@@ -64,8 +64,10 @@ export function Hero() {
           代行する。
         </h1>
         <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/85 md:text-lg">
-          賃貸管理会社への問い合わせを AI が電話とチャットで受け付け、CRM
-          へ自動記録するデモです。
+          賃貸管理会社への問い合わせを、
+          <span className="font-semibold text-white">電話・Web チャット・LINE の 3 つの窓口</span>
+          で AI が受け付け、CRM へ自動記録するデモです。どの窓口も
+          <span className="font-semibold text-white">同じ AI</span>。
           <span className="font-semibold text-white">いま、この場で試せます。</span>
         </p>
 
@@ -97,10 +99,10 @@ export function Hero() {
         </div>
         <p className="mt-4 text-xs leading-relaxed text-white/60">
           {isChatReady
-            ? "無料・登録不要。電話と同じ AI がチャットで応対します。"
+            ? "無料・登録不要。電話・LINE でも同じ AI が応対します(LINE は通話料もかかりません)。"
             : isChatUnavailable
-              ? "チャットは現在準備中です。「電話で試す」か、CRM デモ再生で流れをご覧いただけます。"
-              : "チャットの起動確認をしています。お電話でもお試しいただけます。"}
+              ? "チャットは現在準備中です。「LINE で試す」「電話で試す」か、CRM 録画で流れをご覧いただけます。"
+              : "チャットの起動確認をしています。LINE や電話でもお試しいただけます。"}
         </p>
 
         {/* 再現音声プレーヤー(かける前に聞ける) */}
