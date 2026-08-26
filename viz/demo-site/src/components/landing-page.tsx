@@ -1,4 +1,5 @@
 import { useEffect } from "react"
+import { CapabilityMatrix } from "@/components/capability-matrix"
 import { CrmSection } from "@/components/crm-section"
 import { FaqSection } from "@/components/faq-section"
 import { Hero } from "@/components/hero"
@@ -33,6 +34,7 @@ export function LandingPage() {
         <PropertySection />
         <PhoneInlineSection />
         <LineInlineSection />
+        <CapabilityMatrix />
         <FaqSection />
         <CrmSection />
         <HowItWorks />
