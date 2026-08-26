@@ -74,6 +74,12 @@ variable "qconnect_assistant_id" {
   type        = string
 }
 
+variable "line_secret_name" {
+  description = "Secrets Manager secret name holding the LINE Messaging API credentials (channelSecret / channelAccessToken). Populate the value manually (see line.tf)"
+  type        = string
+  default     = "connect-poc/line"
+}
+
 variable "kb_bucket_force_destroy" {
   description = "Allow destroying the KB bucket even when it contains objects (PoC convenience; set false for production)"
   type        = bool

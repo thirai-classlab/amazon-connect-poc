@@ -1,6 +1,7 @@
 import { ArrowDown, MessageCircle, Sparkles } from "lucide-react"
 import heroBg from "@/assets/design/hero-bg.jpg"
 import { AudioDemo } from "@/components/audio-demo"
+import { LineCta } from "@/components/line-cta"
 import { PhoneCta } from "@/components/phone-cta"
 import { openChatWidget } from "@/lib/connect-widget"
 import { useChatReadiness } from "@/lib/use-chat-ready"
@@ -91,6 +92,7 @@ export function Hero() {
               </>
             )}
           </button>
+          <LineCta />
           <PhoneCta />
         </div>
         <p className="mt-4 text-xs leading-relaxed text-white/60">

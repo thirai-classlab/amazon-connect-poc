@@ -1,0 +1,28 @@
+{
+  "size": { "width": 2500, "height": 1686 },
+  "selected": true,
+  "name": "入居者メニュー v1",
+  "chatBarText": "メニュー",
+  "areas": [
+    {
+      "bounds": { "x": 0, "y": 0, "width": 833, "height": 843 },
+      "action": { "type": "message", "text": "家賃の支払日と支払方法を教えてください" }
+    },
+    {
+      "bounds": { "x": 833, "y": 0, "width": 834, "height": 843 },
+      "action": { "type": "message", "text": "設備の不具合で修繕を依頼したいです" }
+    },
+    {
+      "bounds": { "x": 1667, "y": 0, "width": 833, "height": 843 },
+      "action": { "type": "message", "text": "契約の更新・解約の手続きを教えてください" }
+    },
+    {
+      "bounds": { "x": 0, "y": 843, "width": 1250, "height": 843 },
+      "action": { "type": "message", "text": "ゴミ出しと物件のルールを教えてください" }
+    },
+    {
+      "bounds": { "x": 1250, "y": 843, "width": 1250, "height": 843 },
+      "action": { "type": "message", "text": "家賃の引き落とし状況を確認したいです" }
+    }
+  ]
+}

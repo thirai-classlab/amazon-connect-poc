@@ -3,6 +3,7 @@ import { CrmSection } from "@/components/crm-section"
 import { FaqSection } from "@/components/faq-section"
 import { Hero } from "@/components/hero"
 import { HowItWorks } from "@/components/how-it-works"
+import { LineInlineSection } from "@/components/line-cta"
 import { MobileCtaBar } from "@/components/mobile-cta-bar"
 import { PhoneInlineSection } from "@/components/phone-cta"
 import { PropertySection } from "@/components/property-section"
@@ -31,6 +32,7 @@ export function LandingPage() {
         <ScenarioSection />
         <PropertySection />
         <PhoneInlineSection />
+        <LineInlineSection />
         <FaqSection />
         <CrmSection />
         <HowItWorks />

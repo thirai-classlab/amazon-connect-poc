@@ -77,3 +77,18 @@ output "demo_data_api_endpoint" {
   description = "Public demo data API base URL. Set as the demo site VITE_API_BASE; call GET <endpoint>/data/{domain} (domain in properties/faqs/reservations/inquiries/summary)"
   value       = trimsuffix(aws_lambda_function_url.demo_data_api.function_url, "/")
 }
+
+output "line_webhook_url" {
+  description = "LINE webhook endpoint (Lambda Function URL). Register this as the Messaging API webhook URL in the LINE Developers Console"
+  value       = trimsuffix(aws_lambda_function_url.line_webhook.function_url, "/")
+}
+
+output "line_sessions_table_name" {
+  description = "DynamoDB table name for LINE <-> Connect chat session mapping (TTL + contactId-index)"
+  value       = aws_dynamodb_table.line_sessions.name
+}
+
+output "line_credentials_secret_arn" {
+  description = "Secrets Manager ARN for the LINE credentials (populate channelSecret / channelAccessToken manually, see line.tf)"
+  value       = aws_secretsmanager_secret.line_credentials.arn
+}

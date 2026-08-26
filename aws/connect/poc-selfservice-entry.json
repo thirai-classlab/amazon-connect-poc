@@ -2,41 +2,146 @@
   "Version": "2019-10-30",
   "StartAction": "b7c20a51-3a01-4f0e-8c2d-000000000001",
   "Metadata": {
-    "entryPointPosition": { "x": 40, "y": 200 },
+    "entryPointPosition": {
+      "x": 40,
+      "y": 200
+    },
     "ActionMetadata": {
-      "b7c20a51-3a01-4f0e-8c2d-000000000001": { "position": { "x": 180, "y": 200 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000002": { "position": { "x": 420, "y": 200 } },
+      "b7c20a51-3a01-4f0e-8c2d-000000000001": {
+        "position": {
+          "x": 180,
+          "y": 200
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000002": {
+        "position": {
+          "x": 420,
+          "y": 200
+        }
+      },
       "113dc4f0-df6d-4de7-af4c-0f99fac26327": {
-        "position": { "x": 540, "y": 360 },
+        "position": {
+          "x": 540,
+          "y": 360
+        },
         "parameters": {
           "LambdaFunctionARN": {
             "displayName": "arn:aws:lambda:ap-northeast-1:350655711289:function:amazon-connect-poc-qic-session-data"
           }
         },
-        "dynamicMetadata": { "channelMode": false, "wisdomSessionArn": false }
+        "dynamicMetadata": {
+          "channelMode": false,
+          "wisdomSessionArn": false
+        }
       },
-      "b7c20a51-3a01-4f0e-8c2d-000000000003": { "position": { "x": 660, "y": 200 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000004": { "position": { "x": 900, "y": 200 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000a": { "position": { "x": 1140, "y": 460 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000005": { "position": { "x": 1380, "y": 460 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000b": { "position": { "x": 1620, "y": 460 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000c": { "position": { "x": 1860, "y": 160 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000d": { "position": { "x": 1860, "y": 280 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000e": { "position": { "x": 1860, "y": 400 } },
-      "b7c20a51-3a01-4f0e-8c2d-00000000000f": { "position": { "x": 1860, "y": 520 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000010": { "position": { "x": 1860, "y": 640 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000006": { "position": { "x": 1860, "y": 760 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000007": { "position": { "x": 2100, "y": 460 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000008": { "position": { "x": 2100, "y": 660 } },
-      "b7c20a51-3a01-4f0e-8c2d-000000000009": { "position": { "x": 2340, "y": 200 } }
+      "b7c20a51-3a01-4f0e-8c2d-000000000003": {
+        "position": {
+          "x": 660,
+          "y": 200
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000004": {
+        "position": {
+          "x": 900,
+          "y": 200
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000a": {
+        "position": {
+          "x": 1140,
+          "y": 460
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000005": {
+        "position": {
+          "x": 1380,
+          "y": 460
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000b": {
+        "position": {
+          "x": 1620,
+          "y": 460
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000c": {
+        "position": {
+          "x": 1860,
+          "y": 160
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000d": {
+        "position": {
+          "x": 1860,
+          "y": 280
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000e": {
+        "position": {
+          "x": 1860,
+          "y": 400
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-00000000000f": {
+        "position": {
+          "x": 1860,
+          "y": 520
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000010": {
+        "position": {
+          "x": 1860,
+          "y": 640
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000006": {
+        "position": {
+          "x": 1860,
+          "y": 760
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000007": {
+        "position": {
+          "x": 2100,
+          "y": 460
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000008": {
+        "position": {
+          "x": 2100,
+          "y": 660
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000009": {
+        "position": {
+          "x": 2340,
+          "y": 200
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000020": {
+        "position": {
+          "x": 1200,
+          "y": 900
+        }
+      },
+      "b7c20a51-3a01-4f0e-8c2d-000000000021": {
+        "position": {
+          "x": 1500,
+          "y": 900
+        }
+      }
     }
   },
   "Actions": [
     {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000001",
       "Type": "UpdateFlowLoggingBehavior",
-      "Parameters": { "FlowLoggingBehavior": "Enabled" },
-      "Transitions": { "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000002" }
+      "Parameters": {
+        "FlowLoggingBehavior": "Enabled"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000002"
+      }
     },
     {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000002",
@@ -64,7 +169,9 @@
           "channelMode": "$.Attributes.HostedWidget-channelMode",
           "wisdomSessionArn": "$.Wisdom.SessionArn"
         },
-        "ResponseValidation": { "ResponseType": "STRING_MAP" }
+        "ResponseValidation": {
+          "ResponseType": "STRING_MAP"
+        }
       },
       "Transitions": {
         "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000003",
@@ -105,17 +212,29 @@
     {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000004",
       "Type": "Compare",
-      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.Tool" },
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.Tool"
+      },
       "Transitions": {
         "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
         "Conditions": [
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
-            "Condition": { "Operator": "Equals", "Operands": ["Complete"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Complete"
+              ]
+            }
           },
           {
-            "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000a",
-            "Condition": { "Operator": "Equals", "Operands": ["Escalate"] }
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000020",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "Escalate"
+              ]
+            }
           }
         ],
         "Errors": [
@@ -148,7 +267,9 @@
     {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000005",
       "Type": "MessageParticipant",
-      "Parameters": { "Text": "担当者におつなぎいたします。少々お待ちください。" },
+      "Parameters": {
+        "Text": "担当者におつなぎいたします。少々お待ちください。"
+      },
       "Transitions": {
         "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000b",
         "Errors": [
@@ -162,29 +283,56 @@
     {
       "Identifier": "b7c20a51-3a01-4f0e-8c2d-00000000000b",
       "Type": "Compare",
-      "Parameters": { "ComparisonValue": "$.Lex.SessionAttributes.category" },
+      "Parameters": {
+        "ComparisonValue": "$.Lex.SessionAttributes.category"
+      },
       "Transitions": {
         "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000006",
         "Conditions": [
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000c",
-            "Condition": { "Operator": "Equals", "Operands": ["emergency"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "emergency"
+              ]
+            }
           },
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000d",
-            "Condition": { "Operator": "Equals", "Operands": ["repair"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "repair"
+              ]
+            }
           },
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000e",
-            "Condition": { "Operator": "Equals", "Operands": ["contract"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "contract"
+              ]
+            }
           },
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000f",
-            "Condition": { "Operator": "Equals", "Operands": ["accounting"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "accounting"
+              ]
+            }
           },
           {
             "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000010",
-            "Condition": { "Operator": "Equals", "Operands": ["brokerage"] }
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "brokerage"
+              ]
+            }
           }
         ],
         "Errors": [
@@ -330,6 +478,49 @@
       "Type": "DisconnectParticipant",
       "Parameters": {},
       "Transitions": {}
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000020",
+      "Type": "Compare",
+      "Parameters": {
+        "ComparisonValue": "$.Attributes.channel"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000a",
+        "Conditions": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000021",
+            "Condition": {
+              "Operator": "Equals",
+              "Operands": [
+                "line"
+              ]
+            }
+          }
+        ],
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-00000000000a",
+            "ErrorType": "NoMatchingCondition"
+          }
+        ]
+      }
+    },
+    {
+      "Identifier": "b7c20a51-3a01-4f0e-8c2d-000000000021",
+      "Type": "MessageParticipant",
+      "Parameters": {
+        "Text": "お問い合わせを承りました。担当者より折り返しお電話いたします。"
+      },
+      "Transitions": {
+        "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+        "Errors": [
+          {
+            "NextAction": "b7c20a51-3a01-4f0e-8c2d-000000000009",
+            "ErrorType": "NoMatchingError"
+          }
+        ]
+      }
     }
   ]
 }
